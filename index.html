@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>hyshi yay</title>
+  <title>imnxt hyshi</title>
   <style>
     :root {
       --bg: #f6f7f9;
@@ -396,27 +396,8 @@
     const PLAYLISTS_KEY = 'hyshi_travel_playlists_v1';
     const ALL_TAB = '全部文章';
 
-    const DEFAULT_PLAYLISTS = ['東京散策', '鎌倉拍照', '海鮮美食', '行程隨筆'];
-    const DEFAULT_POSTS = [
-      {
-        id: Date.now() - 10000,
-        title: '靠海平交道與傍晚光線筆記',
-        playlist: '鎌倉拍照',
-        spot: '鎌倉高校前／江之島',
-        content: '傍晚太陽慢慢往海面靠攏時，電車經過的瞬間光影最乾淨。比起人潮最多的正中午，提前半小時先找好側邊構圖點會輕鬆很多。',
-        visited: false,
-        createdAt: '2026-12-03'
-      },
-      {
-        id: Date.now() - 5000,
-        title: '想排進行程的海鮮丼與湯品清單',
-        playlist: '海鮮美食',
-        spot: '北海道／港口市場',
-        content: '把想吃的蟹肉、鮭魚卵與現煮熱湯記在這裡，出發前再依當天路線順路挑一間去，不用硬塞太多家。',
-        visited: false,
-        createdAt: '2026-12-03'
-      }
-    ];
+    const DEFAULT_PLAYLISTS = [];
+    const DEFAULT_POSTS = [];
 
     let activePlaylist = ALL_TAB;
     let editingId = null;
@@ -429,7 +410,7 @@
           return [...DEFAULT_PLAYLISTS];
         }
         const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : [...DEFAULT_PLAYLISTS];
+        return Array.isArray(parsed) ? parsed : [...DEFAULT_PLAYLISTS];
       } catch {
         return [...DEFAULT_PLAYLISTS];
       }
@@ -647,7 +628,7 @@
               </button>
               <button type="button" class="link-btn" onclick="startEdit(${p.id})">edit</button>
             </div>
-            <button type="button" class="link-btn del" onclick="deletePost(${p.id})">delect</button>
+            <button type="button" class="link-btn del" onclick="deletePost(${p.id})">delete</button>
           </div>
         </article>
       `).join('');
