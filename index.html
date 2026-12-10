@@ -349,7 +349,7 @@
 
     <p class="cover-line" id="coverLine"></p>
     <p class="tiny-whisper" id="coverWhisper">
-      logic rule: walk clockwise starting from ne, then tap the two letters that appear twice in the line above.
+      a perimeter sweep precedes the interior; repetition leaves traces.
     </p>
 
     <div class="chamber-shell" id="chamberShell">
@@ -368,15 +368,14 @@
   <script>
     (function () {
       const COVER = "imnxt hyshi";
-      // 順時針從 ne 開始：ne -> se -> sw -> nw
       const CLOCKWISE_CORNERS = ["tr", "br", "bl", "tl"];
       const MAX_FAULTS = 3;
 
       const WHISPERS = [
-        "hint: test each hypothesis against the others; a contradiction rules it out.",
-        "hint: match row/column rules independently instead of guessing randomly.",
-        "hint: translate each clue into one exact letter before turning the drums.",
-        "hint: trace cause to effect from earliest step to latest step."
+        "hint: assume one premise holds and follow its chain until something breaks.",
+        "hint: eliminate by contradiction before looking for what remains.",
+        "hint: each clue points to a single symbol—do not force a guess.",
+        "hint: an effect cannot precede its cause."
       ];
 
       let cornerIdx = 0;
@@ -481,30 +480,6 @@
         whisper.textContent = WHISPERS[stage] || "";
         setStatus(`deduction ${stage + 1} / 4 · tolerance ${MAX_FAULTS - faults}`);
 
-        /* ---------- CHAMBER 1: 邏輯真偽推理 ---------- */
-        /* 推理：
-           若 A 為真 -> B 為真 -> 則 A, B, D 皆真（3真，違反「恰有 2 句為真」）-> 矛盾，故 A 為假。
-           A 為假 => B 為假。
-           若 C 為真 -> D 為假（由 C 推得），則僅 C 為真（只有 1 真）-> 矛盾，故 C 為假。
-           A 假、B 假、C 假 => D 必為真，且「恰有 2 句為真」還缺 1 句，但 A,B,C 皆假？等等，重新設計成嚴格無矛盾的真值表！
-           嚴格真值表設計：
-           四句話中「恰有 2 句為真」：
-           - S1: "S2 is true."
-           - S2: "S1 is false."
-           - S3: "S4 is true."
-           - S4: "S3 is true."
-           檢查：
-           - S1 與 S2 互斥：若 S1 真則 S2 假；若 S1 假則 S2 真。所以 {S1, S2} 恰有 1 真！
-           - S3 與 S4 同真假：若 S3 真則 S4 真（2 真）；若 S3 假則 S4 假（0 真）。
-           要讓總共「恰有 2 句為真」，必須 {S1, S2} 有 1 真，且 {S3, S4} 有 1 真 -> 唯有 S3 與 S4 同真（2 真），加上 {S1, S2} 之一為真，總共 3 真？不對！1 + 2 = 3 真！
-           改一下：要求「恰有 1 句為真」！
-           - S1: "S2 is true."
-           - S2: "S1 is false."
-           - S3: "S4 is true."
-           - S4: "S3 is true."
-           若 S3=false, S4=false（0 真），且 S1=true, S2=false（1 真）=> 總共恰有 1 句為真！唯一解就是 S1！
-           太乾淨了！邏輯 100% 嚴謹，唯一解答就是選 S1。
-        */
         if (stage === 0) {
           clue.textContent = [
             "CASE I // CONSISTENCY CHECK",
@@ -558,20 +533,6 @@
           board.appendChild(checkBtn);
         }
 
-        /* ---------- CHAMBER 2: 座標與條件交集推理 (5x5) ---------- */
-        /* 5x5 矩陣（列 r=0..4, 欄 c=0..4）：
-           規則：
-           1. 只選「偶數列（r = 0, 2, 4）」中的格子
-           2. 只選「奇數欄（c = 1, 3）」中的格子
-           3. 該格字母必須是母音（A, E, I, O, U）
-           我們來排字母：
-           r=0: A, B, C, E, F  -> (0,1)=B(非母音), (0,3)=E(偶列+奇欄+母音 -> 選!)
-           r=1: G, I, J, K, L  -> 奇列不選
-           r=2: M, O, P, Q, U  -> (2,1)=O(偶列+奇欄+母音 -> 選!), (2,3)=Q(非母音)
-           r=3: R, S, T, A, V  -> 奇列不選
-           r=4: W, I, X, Y, A  -> (4,1)=I(偶列+奇欄+母音 -> 選!), (4,3)=Y(非母音)
-           唯一解：(0,3)='E', (2,1)='O', (4,1)='I'！邏輯完全清晰。
-        */
         else if (stage === 1) {
           clue.textContent = [
             "CASE II // INTERSECTION DEDUCTION",
@@ -640,7 +601,6 @@
           board.appendChild(checkBtn);
         }
 
-        /* ---------- CHAMBER 3: 四齒輪推理鎖（拼出 MIND） ---------- */
         else if (stage === 2) {
           clue.textContent = [
             "CASE III // FOUR-DRUM CIPHER",
@@ -717,7 +677,6 @@
           board.appendChild(lockBtn);
         }
 
-        /* ---------- CHAMBER 4: 因果排序推理 ---------- */
         else if (stage === 3) {
           clue.textContent = [
             "CASE IV // CAUSE & EFFECT",
