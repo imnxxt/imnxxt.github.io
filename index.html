@@ -14,6 +14,7 @@
       --text-main: #181c24;
       --text-sub: #646d7d;
       --text-dim: #9aa3b2;
+      --whisper: #b6becb;
       --danger: #dc2626;
     }
 
@@ -24,56 +25,88 @@
       background-color: var(--bg);
       color: var(--text-main);
       min-height: 100vh;
+      overflow-x: hidden;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ================= 機關層 ================= */
+    /* ================= 全版面機關層 ================= */
     #gateLayer {
+      position: relative;
       min-height: 100vh;
+      width: 100%;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 28px 20px;
+      padding: 44px 20px;
       text-align: center;
     }
+
+    /* 四個角落的可互動隱藏字元（全版面運用） */
+    .corner-sigil {
+      position: fixed;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.14em;
+      color: #c2cad6;
+      cursor: pointer;
+      padding: 6px 8px;
+      transition: color 0.2s ease, transform 0.2s ease;
+      z-index: 5;
+    }
+    .corner-sigil:hover { color: var(--text-sub); }
+    .corner-sigil.armed {
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .sigil-tl { top: 14px; left: 16px; }
+    .sigil-tr { top: 14px; right: 16px; }
+    .sigil-bl { bottom: 14px; left: 16px; }
+    .sigil-br { bottom: 14px; right: 16px; }
 
     .cover-line {
       font-size: 1.55rem;
       letter-spacing: 0.06em;
       font-weight: 500;
+      z-index: 2;
     }
 
     .c-char {
       display: inline-block;
-      cursor: default;
-      transition: transform 0.25s ease, color 0.25s ease, opacity 0.25s ease;
+      cursor: pointer;
+      transition: transform 0.22s ease, color 0.22s ease;
     }
-
-    .c-char.shifted {
-      transform: translateY(-3px);
-      color: #7c8596;
+    .c-char.mark-a {
+      transform: translateY(-4px);
+      color: #5b6578;
+    }
+    .c-char.mark-b {
+      transform: translateY(4px);
+      color: #181c24;
+      font-weight: 700;
     }
 
     .tiny-whisper {
       margin-top: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.7rem;
-      color: #b5bdc9;
+      color: var(--whisper);
       letter-spacing: 0.04em;
-      max-width: 460px;
-      line-height: 1.6;
+      max-width: 520px;
+      line-height: 1.65;
     }
 
     .chamber-shell {
       margin-top: 28px;
-      max-width: 540px;
+      max-width: 620px;
       width: 100%;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.6s ease, transform 0.6s ease;
+      transition: opacity 0.55s ease, transform 0.55s ease;
       pointer-events: none;
+      z-index: 2;
     }
 
     .chamber-shell.open {
@@ -84,7 +117,7 @@
 
     .clue-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-sub);
       line-height: 1.85;
       white-space: pre-line;
@@ -95,139 +128,150 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
       margin-bottom: 16px;
     }
 
-    .glyph-grid {
+    /* Layer 1: 5x5 矩陣 */
+    .matrix-5 {
       display: grid;
-      grid-template-columns: repeat(4, 52px);
-      gap: 10px;
+      grid-template-columns: repeat(5, 48px);
+      gap: 8px;
     }
 
-    .tile-btn {
-      height: 52px;
+    .cell-5 {
+      height: 48px;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 9px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       color: var(--text-main);
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: all 0.14s ease;
     }
-
-    .tile-btn:hover { border-color: #aeb8c9; }
-
-    .tile-btn.engaged {
+    .cell-5:hover { border-color: #9aa5b8; }
+    .cell-5.on {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
     }
 
-    .dial-row {
+    /* Layer 2: 散落/分段可點選單字 */
+    .lexicon-field {
       display: flex;
-      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 10px;
+      max-width: 540px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .lex-word {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .lex-word:hover {
+      background: #eaedf3;
+      border-color: var(--border);
+    }
+    .lex-word.selected {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    /* Layer 3: 5 組字母轉盤 */
+    .tumbler-bank {
+      display: flex;
+      gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
     }
 
-    .dial-unit {
+    .tumbler {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
-    .dial-arrow {
-      background: transparent;
+    .step-btn {
+      width: 42px;
+      height: 24px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      color: var(--text-sub);
-      width: 44px;
-      height: 26px;
       border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
+      color: var(--text-sub);
       cursor: pointer;
     }
-
-    .dial-arrow:hover {
+    .step-btn:hover {
       border-color: var(--text-main);
       color: var(--text-main);
     }
 
-    .dial-face {
-      width: 44px;
-      height: 46px;
+    .drum {
+      width: 42px;
+      height: 44px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       display: grid;
       place-items: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       font-weight: 600;
     }
 
-    .sentence-box {
+    /* Layer 4: 共鳴節點陣列 */
+    .node-ring {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .pulse-node {
+      min-width: 68px;
+      height: 44px;
+      padding: 0 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.94rem;
-      line-height: 2.1;
-      max-width: 460px;
+      font-size: 0.82rem;
       color: var(--text-main);
-    }
-
-    .word-token {
-      display: inline-block;
-      padding: 1px 5px;
-      margin: 0 1px;
-      border-radius: 5px;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease;
+      transition: all 0.15s ease;
     }
-
-    .word-token:hover { background: #e9edf4; }
-
-    .word-token.picked {
+    .pulse-node.active {
       background: var(--text-main);
       color: #ffffff;
+      border-color: var(--text-main);
     }
 
-    .action-word {
+    .pill-action {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 7px 18px;
       border-radius: 999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       letter-spacing: 0.12em;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-
-    .action-word:hover {
+    .pill-action:hover {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
-    }
-
-    .short-key {
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid #c5cedb;
-      text-align: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1rem;
-      letter-spacing: 0.22em;
-      width: 150px;
-      padding: 6px;
-      color: var(--text-main);
-    }
-
-    .short-key:focus {
-      outline: none;
-      border-bottom-color: var(--text-main);
     }
 
     .status-line {
@@ -237,10 +281,9 @@
       min-height: 1.3em;
       letter-spacing: 0.05em;
     }
-
     .status-line.warn { color: var(--danger); }
 
-    .sealed-msg {
+    .burned-screen {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.92rem;
       color: var(--danger);
@@ -248,7 +291,7 @@
       letter-spacing: 0.08em;
     }
 
-    /* ================= 真正的網站（純白空白 + why?） ================= */
+    /* ================= 真正的網站 ================= */
     #realSite {
       display: none;
       min-height: 100vh;
@@ -258,9 +301,7 @@
       color: var(--text-main);
       animation: fadeIn 0.6s ease;
     }
-
     #realSite.unlocked { display: grid; }
-
     #realSite p {
       font-size: 1.5rem;
       letter-spacing: 0.04em;
@@ -277,7 +318,6 @@
       border: none;
       cursor: pointer;
     }
-
     .relock:hover { color: var(--text-main); }
 
     @keyframes fadeIn {
@@ -289,8 +329,15 @@
 <body>
 
   <div id="gateLayer">
+    <span class="corner-sigil sigil-tl" data-corner="tl">nw</span>
+    <span class="corner-sigil sigil-tr" data-corner="tr">ne</span>
+    <span class="corner-sigil sigil-bl" data-corner="bl">sw</span>
+    <span class="corner-sigil sigil-br" data-corner="br">se</span>
+
     <p class="cover-line" id="coverLine"></p>
-    <p class="tiny-whisper" id="coverWhisper">not every letter above is silent; four steps in order wake the mechanism.</p>
+    <p class="tiny-whisper" id="coverWhisper">
+      corners hold cardinal bearings; the center line answers only when those bearings align in order.
+    </p>
 
     <div class="chamber-shell" id="chamberShell">
       <p class="clue-text" id="clueText"></p>
@@ -308,20 +355,40 @@
   <script>
     (function () {
       const COVER = "imnxt hyshi";
-      const ENTRY_SEQ = [1, 4, 8, 10];
-      const MAX_FAULTS = 4;
+      // 角落順序：ne -> sw -> se -> nw，接著點中央字元索引 2 與 7
+      const CORNER_ORDER = ["tr", "bl", "br", "tl"];
+      const CENTER_KEYS = [2, 7];
+      const MAX_FAULTS = 3;
 
-      const STAGE_WHISPERS = [
-        "hint: work from corners inward; wrong taps reset on error.",
-        "hint: count the letters of each word carefully before tapping.",
-        "hint: A is 1st, Z is 26th; mirror means 27 minus position.",
-        "hint: count only the letters, ignoring the space."
+      const WHISPERS = [
+        "hint: toggling a cell flips its row and column cross; parity decides the end.",
+        "hint: vowels vs consonants and word length both matter; watch the sum.",
+        "hint: shifting one drum can nudge its neighbor; watch which gears couple.",
+        "hint: pair the outer corners with the inner nodes; rhythm beats haste."
       ];
 
-      let entryStep = 0;
+      let cornerStep = 0;
+      let centerStep = 0;
       let faults = 0;
-      let burned = false;
-      let opened = false;
+      let dead = false;
+      let unlockedGate = false;
+
+      const sigils = document.querySelectorAll(".corner-sigil");
+      sigils.forEach(el => {
+        el.addEventListener("click", () => {
+          if (dead || unlockedGate) return;
+          const c = el.getAttribute("data-corner");
+          if (c === CORNER_ORDER[cornerStep]) {
+            el.classList.add("armed");
+            cornerStep++;
+          } else {
+            cornerStep = 0;
+            centerStep = 0;
+            sigils.forEach(s => s.classList.remove("armed"));
+            document.querySelectorAll(".c-char").forEach(ch => ch.classList.remove("mark-a", "mark-b"));
+          }
+        });
+      });
 
       const coverEl = document.getElementById("coverLine");
       COVER.split("").forEach((ch, idx) => {
@@ -329,278 +396,347 @@
         span.textContent = ch === " " ? "\u00A0" : ch;
         span.className = "c-char";
         span.addEventListener("click", () => {
-          if (burned || opened) return;
-          if (idx === ENTRY_SEQ[entryStep]) {
-            span.classList.add("shifted");
-            entryStep++;
-            if (entryStep === ENTRY_SEQ.length) {
-              opened = true;
+          if (dead || unlockedGate) return;
+          if (cornerStep < CORNER_ORDER.length) {
+            cornerStep = 0;
+            centerStep = 0;
+            sigils.forEach(s => s.classList.remove("armed"));
+            return;
+          }
+          if (idx === CENTER_KEYS[centerStep]) {
+            span.classList.add(centerStep === 0 ? "mark-a" : "mark-b");
+            centerStep++;
+            if (centerStep === CENTER_KEYS.length) {
+              unlockedGate = true;
+              sigils.forEach(s => (s.style.display = "none"));
               document.getElementById("coverWhisper").style.display = "none";
               document.getElementById("chamberShell").classList.add("open");
-              loadChamber(0);
+              loadStage(0);
             }
           } else {
-            entryStep = 0;
-            document.querySelectorAll(".c-char").forEach(el => el.classList.remove("shifted"));
+            cornerStep = 0;
+            centerStep = 0;
+            sigils.forEach(s => s.classList.remove("armed"));
+            document.querySelectorAll(".c-char").forEach(g => g.classList.remove("mark-a", "mark-b"));
           }
         });
         coverEl.appendChild(span);
       });
 
-      function registerFault(msg) {
+      function fault(reason) {
         faults++;
         const left = MAX_FAULTS - faults;
         if (left <= 0) {
-          burned = true;
+          dead = true;
           document.getElementById("gateLayer").innerHTML = `
-            <p class="sealed-msg">
-              MECHANISM TRIPPED.<br>
-              FALSE SEQUENCE RECORDED.<br>
-              RELOAD TO RESET.
+            <p class="burned-screen">
+              LOCKDOWN ENGAGED.<br>
+              TOO MANY FALSE MOVES.<br>
+              RELOAD TO REBUILD.
             </p>
           `;
           return true;
         }
         const st = document.getElementById("statusLine");
         st.classList.add("warn");
-        st.textContent = `${msg} (${left} left)`;
+        st.textContent = `${reason} · ${left} left`;
         return false;
       }
 
-      function setStatus(msg) {
+      function status(msg) {
         const st = document.getElementById("statusLine");
         st.classList.remove("warn");
         st.textContent = msg;
       }
 
-      function unlockAll() {
+      function enterWhy() {
         document.getElementById("gateLayer").style.display = "none";
         document.getElementById("realSite").classList.add("unlocked");
       }
 
-      function loadChamber(stage) {
+      function loadStage(stage) {
         const clue = document.getElementById("clueText");
         const board = document.getElementById("mechBoard");
         const whisper = document.getElementById("stageWhisper");
         board.innerHTML = "";
-        whisper.textContent = STAGE_WHISPERS[stage] || "";
-        setStatus(`layer ${stage + 1} / 4  ·  tolerance ${MAX_FAULTS - faults}`);
+        whisper.textContent = WHISPERS[stage] || "";
+        status(`chamber ${stage + 1} / 4 · tolerance ${MAX_FAULTS - faults}`);
 
+        /* ---------- CHAMBER 1: 5x5 十字聯動矩陣 ---------- */
         if (stage === 0) {
           clue.textContent = [
-            "I // ALIGN THE SILENCE",
-            "Every touch flips a glyph and its four orthogonal neighbors.",
-            "Extinguish all sixteen marks."
+            "CHAMBER I // CROSS PHASE",
+            "Tapping a glyph inverts itself and its four neighbors.",
+            "Clear every engaged mark to advance."
           ].join("\n");
 
-          const labels = [
-            "N", "O", "T", "E",
-            "H", "I", "D", "E",
-            "L", "O", "C", "K",
-            "V", "O", "I", "D"
+          const glyphs = [
+            "A", "B", "C", "D", "E",
+            "F", "G", "H", "I", "J",
+            "K", "L", "M", "N", "O",
+            "P", "Q", "R", "S", "T",
+            "U", "V", "W", "X", "Y"
           ];
-          const state = [
-            1, 1, 0, 0,
-            1, 0, 0, 0,
-            0, 0, 0, 1,
-            0, 0, 1, 1
+          const gridState = [
+            1, 0, 1, 0, 1,
+            0, 1, 0, 1, 0,
+            1, 0, 0, 0, 1,
+            0, 1, 0, 1, 0,
+            1, 0, 1, 0, 1
           ];
 
-          const grid = document.createElement("div");
-          grid.className = "glyph-grid";
+          const box = document.createElement("div");
+          box.className = "matrix-5";
 
-          function toggleCell(i) {
-            const r = Math.floor(i / 4);
-            const c = i % 4;
-            const targets = [
+          function flip(i) {
+            const r = Math.floor(i / 5);
+            const c = i % 5;
+            const list = [
               i,
-              r > 0 ? i - 4 : -1,
-              r < 3 ? i + 4 : -1,
+              r > 0 ? i - 5 : -1,
+              r < 4 ? i + 5 : -1,
               c > 0 ? i - 1 : -1,
-              c < 3 ? i + 1 : -1
+              c < 4 ? i + 1 : -1
             ];
-            targets.forEach(t => {
-              if (t >= 0) state[t] = state[t] ? 0 : 1;
+            list.forEach(idx => {
+              if (idx >= 0) gridState[idx] = gridState[idx] ? 0 : 1;
             });
-            renderGrid();
-            if (state.every(v => v === 0)) {
-              setTimeout(() => loadChamber(1), 350);
+            paint();
+            if (gridState.every(v => v === 0)) {
+              setTimeout(() => loadStage(1), 320);
             }
           }
 
-          function renderGrid() {
-            grid.innerHTML = "";
-            state.forEach((on, idx) => {
+          function paint() {
+            box.innerHTML = "";
+            gridState.forEach((on, idx) => {
               const btn = document.createElement("button");
               btn.type = "button";
-              btn.className = "tile-btn" + (on ? " engaged" : "");
-              btn.textContent = labels[idx];
-              btn.onclick = () => toggleCell(idx);
-              grid.appendChild(btn);
+              btn.className = "cell-5" + (on ? " on" : "");
+              btn.textContent = glyphs[idx];
+              btn.onclick = () => flip(idx);
+              box.appendChild(btn);
             });
           }
 
-          renderGrid();
-          board.appendChild(grid);
+          paint();
+          board.appendChild(box);
         }
 
+        /* ---------- CHAMBER 2: 單字條件與順序鎖 ---------- */
         else if (stage === 1) {
           clue.textContent = [
-            "II // EXTRACT THE RULE",
-            "Select the four words whose lengths form the sequence 2 - 4 - 3 - 5.",
-            "Order of selection matters."
+            "CHAMBER II // LEXICON CHAIN",
+            "Pick 4 words in exact order:",
+            "1st: 3 letters starting with a vowel",
+            "2nd: 5 letters with no 'e'",
+            "3rd: 4 letters ending with 't'",
+            "4th: 6 letters starting with 's'"
           ].join("\n");
 
-          const words = [
-            "We", "never", "hide", "truth",
-            "inside", "any", "empty", "page",
-            "unless", "eyes", "watch", "closely"
+          const pool = [
+            "orb", "night", "lost", "shadow",
+            "air", "ghost", "drift", "secret",
+            "echo", "light", "mist", "silence",
+            "end", "spark", "vast", "thread"
           ];
-          const picked = [];
+          const chosen = [];
 
-          const box = document.createElement("div");
-          box.className = "sentence-box";
+          const field = document.createElement("div");
+          field.className = "lexicon-field";
 
-          words.forEach((w) => {
-            const tok = document.createElement("span");
-            tok.className = "word-token";
-            tok.textContent = w;
-            tok.onclick = () => {
-              if (tok.classList.contains("picked")) return;
-              tok.classList.add("picked");
-              picked.push(w.length);
-              if (picked.length === 4) {
-                if (picked.join("-") === "2-4-3-5") {
-                  setTimeout(() => loadChamber(2), 300);
-                } else {
-                  if (!registerFault("sequence rejected")) {
-                    picked.length = 0;
-                    box.querySelectorAll(".word-token").forEach(el => el.classList.remove("picked"));
-                  }
-                }
+          function checkChain() {
+            const [w1, w2, w3, w4] = chosen;
+            const ok1 = w1 && w1.length === 3 && /^[aeiou]/i.test(w1);
+            const ok2 = w2 && w2.length === 5 && !/e/i.test(w2);
+            const ok3 = w3 && w3.length === 4 && /t$/i.test(w3);
+            const ok4 = w4 && w4.length === 6 && /^s/i.test(w4);
+
+            if (ok1 && ok2 && ok3 && ok4) {
+              setTimeout(() => loadStage(2), 300);
+            } else {
+              if (!fault("chain mismatch")) {
+                chosen.length = 0;
+                field.querySelectorAll(".lex-word").forEach(el => el.classList.remove("selected"));
+              }
+            }
+          }
+
+          pool.forEach(word => {
+            const span = document.createElement("span");
+            span.className = "lex-word";
+            span.textContent = word;
+            span.onclick = () => {
+              if (span.classList.contains("selected") || chosen.length >= 4) return;
+              span.classList.add("selected");
+              chosen.push(word);
+              if (chosen.length === 4) {
+                checkChain();
               }
             };
-            box.appendChild(tok);
-            box.appendChild(document.createTextNode(" "));
+            field.appendChild(span);
           });
 
-          const resetBtn = document.createElement("button");
-          resetBtn.type = "button";
-          resetBtn.className = "action-word";
-          resetBtn.textContent = "clear";
-          resetBtn.onclick = () => {
-            picked.length = 0;
-            box.querySelectorAll(".word-token").forEach(el => el.classList.remove("picked"));
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "pill-action";
+          clearBtn.textContent = "reset selection";
+          clearBtn.onclick = () => {
+            chosen.length = 0;
+            field.querySelectorAll(".lex-word").forEach(el => el.classList.remove("selected"));
           };
 
-          board.appendChild(box);
-          board.appendChild(resetBtn);
+          board.appendChild(field);
+          board.appendChild(clearBtn);
         }
 
+        /* ---------- CHAMBER 3: 聯動五齒輪字母鎖 ---------- */
         else if (stage === 2) {
           clue.textContent = [
-            "III // MECHANICAL TUMBLER",
-            "First, the letter between C and E.",
-            "Second, the mirror of Z in the alphabet.",
-            "Third, the initial of nothingness.",
-            "Fourth, one step before O."
+            "CHAMBER III // COUPLED TUMBLERS",
+            "Dial the 5 gears to spell a 5-letter word meaning 'trace'.",
+            "Gear 2 advances Gear 3 when stepped forward (+)."
           ].join("\n");
 
-          const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-          const dials = [0, 12, 7, 18];
-          const target = "DAZN";
+          const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+          // 目標單字為 "T R A C E"（索引 19, 17, 0, 2, 4）
+          const gears = [2, 14, 5, 7, 1];
+          const target = "TRACE";
 
-          const row = document.createElement("div");
-          row.className = "dial-row";
+          const bank = document.createElement("div");
+          bank.className = "tumbler-bank";
+          const faces = [];
 
-          dials.forEach((val, dIdx) => {
+          function refreshFaces() {
+            gears.forEach((v, i) => {
+              faces[i].textContent = ABC[(v + 2600) % 26];
+            });
+          }
+
+          gears.forEach((_, idx) => {
             const unit = document.createElement("div");
-            unit.className = "dial-unit";
+            unit.className = "tumbler";
 
             const up = document.createElement("button");
             up.type = "button";
-            up.className = "dial-arrow";
+            up.className = "step-btn";
             up.textContent = "+";
 
             const face = document.createElement("div");
-            face.className = "dial-face";
-            face.textContent = alphabet[val];
+            face.className = "drum";
+            faces.push(face);
 
-            const down = document.createElement("button");
-            down.type = "button";
-            down.className = "dial-arrow";
-            down.textContent = "-";
+            const dn = document.createElement("button");
+            dn.type = "button";
+            dn.className = "step-btn";
+            dn.textContent = "-";
 
             up.onclick = () => {
-              dials[dIdx] = (dials[dIdx] + 1) % 26;
-              face.textContent = alphabet[dials[dIdx]];
+              gears[idx] = (gears[idx] + 1) % 26;
+              if (idx === 1) {
+                gears[2] = (gears[2] + 1) % 26;
+              }
+              refreshFaces();
             };
-            down.onclick = () => {
-              dials[dIdx] = (dials[dIdx] + 25) % 26;
-              face.textContent = alphabet[dials[dIdx]];
+
+            dn.onclick = () => {
+              gears[idx] = (gears[idx] + 25) % 26;
+              refreshFaces();
             };
 
             unit.appendChild(up);
             unit.appendChild(face);
-            unit.appendChild(down);
-            row.appendChild(unit);
+            unit.appendChild(dn);
+            bank.appendChild(unit);
           });
 
-          const verifyBtn = document.createElement("button");
-          verifyBtn.type = "button";
-          verifyBtn.className = "action-word";
-          verifyBtn.textContent = "turn";
-          verifyBtn.onclick = () => {
-            const current = dials.map(i => alphabet[i]).join("");
-            if (current === target) {
-              loadChamber(3);
+          refreshFaces();
+
+          const lockBtn = document.createElement("button");
+          lockBtn.type = "button";
+          lockBtn.className = "pill-action";
+          lockBtn.textContent = "engage";
+          lockBtn.onclick = () => {
+            const word = gears.map(i => ABC[i]).join("");
+            if (word === target) {
+              loadStage(3);
             } else {
-              registerFault("tumbler jammed");
+              fault("gears misaligned");
             }
           };
 
-          board.appendChild(row);
-          board.appendChild(verifyBtn);
+          board.appendChild(bank);
+          board.appendChild(lockBtn);
         }
 
+        /* ---------- CHAMBER 4: 全版面共鳴四重奏 ---------- */
         else if (stage === 3) {
           clue.textContent = [
-            "IV // FINAL SEAL",
-            "Count the total letters in the cover phrase,",
-            "then write that number in English."
+            "CHAMBER IV // FINAL RESONANCE",
+            "Activate all four nodes in ascending order of",
+            "how many letters each label has, then seal."
           ].join("\n");
 
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.className = "short-key";
-          inp.maxLength = 6;
-          inp.autocomplete = "off";
-          inp.spellcheck = false;
+          const nodes = [
+            { label: "why", count: 3 },
+            { label: "echoes", count: 6 },
+            { label: "no", count: 2 },
+            { label: "still", count: 5 }
+          ];
+          const pressed = [];
 
-          const confirmBtn = document.createElement("button");
-          confirmBtn.type = "button";
-          confirmBtn.className = "action-word";
-          confirmBtn.textContent = "open";
+          const ring = document.createElement("div");
+          ring.className = "node-ring";
 
-          function checkFinal() {
-            const v = inp.value.trim().toLowerCase();
-            if (!v) return;
-            if (v === atob("dGVu")) {
-              unlockAll();
-            } else {
-              inp.value = "";
-              registerFault("seal intact");
-            }
-          }
+          nodes.forEach(item => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "pulse-node";
+            btn.textContent = item.label;
+            btn.onclick = () => {
+              if (btn.classList.contains("active")) return;
+              btn.classList.add("active");
+              pressed.push(item.count);
+            };
+            ring.appendChild(btn);
+          });
 
-          inp.onkeydown = (e) => {
-            if (e.key === "Enter") checkFinal();
+          const resetN = document.createElement("button");
+          resetN.type = "button";
+          resetN.className = "pill-action";
+          resetN.textContent = "clear";
+          resetN.onclick = () => {
+            pressed.length = 0;
+            ring.querySelectorAll(".pulse-node").forEach(b => b.classList.remove("active"));
           };
-          confirmBtn.onclick = checkFinal;
 
-          board.appendChild(inp);
-          board.appendChild(confirmBtn);
-          setTimeout(() => inp.focus(), 80);
+          const sealBtn = document.createElement("button");
+          sealBtn.type = "button";
+          sealBtn.className = "pill-action";
+          sealBtn.textContent = "unlock";
+          sealBtn.onclick = () => {
+            const sorted = pressed.length === 4 &&
+              pressed[0] < pressed[1] &&
+              pressed[1] < pressed[2] &&
+              pressed[2] < pressed[3];
+            if (sorted) {
+              enterWhy();
+            } else {
+              if (!fault("resonance broken")) {
+                pressed.length = 0;
+                ring.querySelectorAll(".pulse-node").forEach(b => b.classList.remove("active"));
+              }
+            }
+          };
+
+          const actionWrap = document.createElement("div");
+          actionWrap.style.display = "flex";
+          actionWrap.style.gap = "10px";
+          actionWrap.appendChild(resetN);
+          actionWrap.appendChild(sealBtn);
+
+          board.appendChild(ring);
+          board.appendChild(actionWrap);
         }
       }
     })();
