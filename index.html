@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>L vs Kira — 深度推理版</title>
+  <title>L vs Kira — 全打字深度推理</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -13,7 +13,7 @@
       --surface-alt: #eef2f6;
       --border: #d5dde8;
       --text-main: #141820;
-      --text-sub: #4b5565;
+      --text-sub: #465060;
       --text-dim: #8b95a5;
       --whisper: #b3bcc9;
       --accent: #1d4ed8;
@@ -75,12 +75,12 @@
     }
 
     .case-panel {
-      max-width: 840px;
+      max-width: 880px;
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 26px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
     }
 
@@ -91,7 +91,7 @@
       flex-wrap: wrap;
       gap: 10px;
       padding-bottom: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
     }
@@ -136,10 +136,10 @@
     .brief-box {
       background: var(--surface-alt);
       border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 15px 17px;
+      border-radius: 12px;
+      padding: 16px 18px;
       font-size: 0.89rem;
-      line-height: 1.9;
+      line-height: 1.92;
       color: var(--text-sub);
       white-space: pre-line;
       margin-bottom: 18px;
@@ -152,45 +152,6 @@
       margin-bottom: 14px;
     }
 
-    .card-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(240px, 1fr));
-      gap: 10px;
-      user-select: none;
-    }
-    @media (max-width: 580px) {
-      .card-grid-3 { grid-template-columns: 1fr; }
-    }
-
-    .option-card {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 13px;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .option-card:hover { border-color: #9aa5b8; }
-    .option-card.picked {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-    }
-
-    .card-head {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.74rem;
-      font-weight: 700;
-      opacity: 0.75;
-      margin-bottom: 3px;
-    }
-
-    .card-text {
-      font-size: 0.85rem;
-      line-height: 1.55;
-    }
-
-    /* 審訊室與打字推理區 */
     .suspect-bar {
       display: flex;
       gap: 7px;
@@ -203,7 +164,7 @@
       color: var(--text-sub);
       padding: 6px 13px;
       border-radius: 999px;
-      font-size: 0.79rem;
+      font-size: 0.8rem;
       cursor: pointer;
       transition: all 0.14s ease;
     }
@@ -219,12 +180,12 @@
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px 14px;
-      min-height: 125px;
-      max-height: 215px;
+      padding: 13px 15px;
+      min-height: 130px;
+      max-height: 225px;
       overflow-y: auto;
-      font-size: 0.83rem;
-      line-height: 1.78;
+      font-size: 0.84rem;
+      line-height: 1.8;
       color: var(--text-main);
       white-space: pre-line;
     }
@@ -237,12 +198,12 @@
 
     .text-field {
       flex: 1;
-      min-width: 220px;
+      min-width: 240px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-size: 0.85rem;
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 0.86rem;
       color: var(--text-main);
     }
     .text-field:focus {
@@ -251,70 +212,13 @@
       background: var(--surface);
     }
 
-    /* 監視矩陣 */
-    .cam-wrap {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
-      align-items: flex-start;
-      justify-content: center;
-    }
-
-    .cam-matrix {
-      display: grid;
-      grid-template-columns: repeat(5, 50px);
-      gap: 7px;
-      user-select: none;
-    }
-
-    .cam-slot {
-      height: 50px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--text-main);
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .cam-slot:hover { border-color: #9aa5b8; }
-    .cam-slot.marked {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-    }
-
-    .memo-box {
-      flex: 1;
-      min-width: 260px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      font-size: 0.82rem;
-      line-height: 1.8;
-      color: var(--text-sub);
-      white-space: pre-line;
-    }
-
-    .action-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 4px;
-    }
-
     .btn-dark {
       background: var(--text-main);
       border: 1px solid var(--text-main);
       color: #ffffff;
-      padding: 8px 18px;
+      padding: 9px 20px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       letter-spacing: 0.06em;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -328,9 +232,9 @@
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 8px 16px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.83rem;
       cursor: pointer;
       transition: all 0.15s ease;
     }
@@ -431,12 +335,12 @@
       const MAX_MISTAKES = 4;
 
       const HINTS = [
-        "提示：把廣播挑釁的「關東＋17:00後＋心臟麻痺」拆開逐一比對，注意假警報與跨區干擾。",
-        "提示：同時符合奇偶行列與字母條件的格子才算，別漏掉任何一項限制。",
-        "提示：多問幾句具體問題（時間、門禁、目擊者、心臟麻痺時間），抓出前後矛盾的人，再在下方輸入他的代號或名稱。",
-        "提示：六條規則互相牽制，從「恰有一條真」或「互相否定」的群組開始反推。",
-        "提示：先算清楚字數與字母限制，再輸入你推導出來的關鍵詞彙。",
-        "提示：把前面線索串起來，輸入 L 最後鎖定的四個字母代號（KIRA）。"
+        "提示：把「關東地區」、「17:00 之後（不含 17:00）」與「心臟麻痺」三項條件同時套用，逐一列出符合的編號。",
+        "提示：先把第 1、3、5 列與第 2、4 欄的交會格找出來，再看哪些格子的字母是母音，按行列順序寫出。",
+        "提示：切換四名嫌疑人打字追問時間、門禁與心臟麻痺細節，抓出矛盾的人後輸入他的代號（如 S2）。",
+        "提示：先看哪幾句話互相否定或同生共死，假設其中一條為真往下推，找出唯一不自相矛盾的代號。",
+        "提示：先把字數剛好 4 個的詞挑出來，再用「不含 E/O/U」與「含 I」篩選，輸入符合的詞。",
+        "提示：照著四個字母位置推算，打字輸入 L 最終鎖定的代號。"
       ];
 
       let mistakes = 0;
@@ -451,10 +355,10 @@
       function renderPills(current) {
         const titles = [
           "01 廣播與時間差",
-          "02 5×5 監視死角",
-          "03 打字審訊與指認",
-          "04 六條規則推演",
-          "05 密碼與字數推理",
+          "02 監視死角座標",
+          "03 審訊與打字指認",
+          "04 六條規則反推",
+          "05 多重條件解碼",
           "06 最終打字指控"
         ];
         document.getElementById("stagePills").innerHTML = titles.map((t, i) => {
@@ -508,221 +412,150 @@
         hint.textContent = HINTS[stage] || "";
         setStatus(`第 ${stage + 1} / 6 關 · 剩餘容錯 ${MAX_MISTAKES - mistakes}`);
 
-        /* ---------- 第 1 關：6 筆案件，混合時間、地區、死因與干擾 ---------- */
-        /* 規則：Kira 只在「17:00 之後（含 17:01 起）」於「關東」以「心臟麻痺」下手。
-           E1: 17:38 · 關東 · 心臟麻痺 -> 符合（選）
-           E2: 09:20 · 關東 · 心臟麻痺 -> 上午，排除
-           E3: 18:12 · 關西 · 心臟麻痺 -> 關西，排除
-           E4: 19:04 · 關東 · 交通事故 -> 非心臟麻痺，排除
-           E5: 20:27 · 關東 · 心臟麻痺 -> 符合（選）
-           E6: 16:58 · 關東 · 心臟麻痺 -> 未滿 17:00，排除
+        /* ---------- 第 1 關：純打字篩選案件編號 ---------- */
+        /* 案件：
+           E1: 17:38 · 關東 · 心臟麻痺 -> 符合
+           E2: 09:20 · 關東 · 心臟麻痺 -> 上午
+           E3: 18:12 · 關西 · 心臟麻痺 -> 關西
+           E4: 19:04 · 關東 · 交通事故 -> 非心臟麻痺
+           E5: 20:27 · 關東 · 心臟麻痺 -> 符合
+           E6: 17:00 · 關東 · 心臟麻痺 -> 剛好 17:00，題目要求「17:00 之後」
+           正確編號：E1、E5
         */
         if (stage === 0) {
           brief.textContent = [
             "第一關 // 廣播挑釁與作案時間窗分析",
-            "L 在關東地區播出特別廣播挑釁後，調查小組整理出六筆突發死亡紀錄。",
-            "根據前期推論，Kira 的核心作案特徵必須同時滿足三項條件：",
-            "1. 死亡時間在 17:00 之後（17:00 以前不算）",
-            "2. 案發地點位於「關東」",
-            "3. 死因為「心臟麻痺」",
+            "L 針對「關東地區」在「17:00 之後（不含 17:00 整）」播出直播挑釁，",
+            "觀察 Kira 是否以「心臟麻痺」作出回應。調查小組整理出六筆紀錄如下：",
             "",
-            "請從下方六筆紀錄中，勾選出所有同時符合上述三項條件的案件。"
+            "· E1：17:38 · 關東 · 心臟麻痺",
+            "· E2：09:20 · 關東 · 心臟麻痺",
+            "· E3：18:12 · 關西 · 心臟麻痺",
+            "· E4：19:04 · 關東 · 交通事故",
+            "· E5：20:27 · 關東 · 心臟麻痺",
+            "· E6：17:00 · 關東 · 心臟麻痺",
+            "",
+            "請仔細比對時間、地區與死因三項條件，在下方打字輸入所有符合的案件編號（例如：E1, E5）。"
           ].join("\n");
 
-          const cases = [
-            { id: "E1", text: "17:38 · 關東 · 心臟麻痺", ok: true },
-            { id: "E2", text: "09:20 · 關東 · 心臟麻痺", ok: false },
-            { id: "E3", text: "18:12 · 關西 · 心臟麻痺", ok: false },
-            { id: "E4", text: "19:04 · 關東 · 交通事故", ok: false },
-            { id: "E5", text: "20:27 · 關東 · 心臟麻痺", ok: true },
-            { id: "E6", text: "16:58 · 關東 · 心臟麻痺", ok: false }
-          ];
-          const picked = new Set();
+          const row = document.createElement("div");
+          row.className = "input-row";
 
-          const grid = document.createElement("div");
-          grid.className = "card-grid-3";
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "text-field";
+          inp.placeholder = "打字輸入符合的編號（例如：E1, E5）";
 
-          cases.forEach(c => {
-            const card = document.createElement("div");
-            card.className = "option-card";
-            card.innerHTML = `<div class="card-head">${c.id}</div><div class="card-text">${c.text}</div>`;
-            card.onclick = () => {
-              if (picked.has(c.id)) {
-                picked.delete(c.id);
-                card.classList.remove("picked");
-              } else {
-                picked.add(c.id);
-                card.classList.add("picked");
-              }
-            };
-            grid.appendChild(card);
-          });
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-dark";
+          btn.textContent = "提交推論";
 
-          const bar = document.createElement("div");
-          bar.className = "action-bar";
-
-          const clr = document.createElement("button");
-          clr.type = "button";
-          clr.className = "btn-light";
-          clr.textContent = "清除重選";
-          clr.onclick = () => {
-            picked.clear();
-            grid.querySelectorAll(".option-card").forEach(el => el.classList.remove("picked"));
-          };
-
-          const go = document.createElement("button");
-          go.type = "button";
-          go.className = "btn-dark";
-          go.textContent = "鎖定作案模式";
-          go.onclick = () => {
-            const want = cases.filter(x => x.ok).map(x => x.id);
-            const pass = picked.size === want.length && want.every(id => picked.has(id));
-            if (pass) {
+          function checkStage1() {
+            const tokens = inp.value
+              .toUpperCase()
+              .split(/[^A-Z0-9]+/)
+              .filter(Boolean);
+            const uniq = [...new Set(tokens)].sort();
+            if (uniq.length === 2 && uniq[0] === "E1" && uniq[1] === "E5") {
               setTimeout(() => loadStage(1), 220);
-            } else if (!fail("作案模式比對有誤")) {
-              picked.clear();
-              grid.querySelectorAll(".option-card").forEach(el => el.classList.remove("picked"));
+            } else if (!fail("案件編號推論有誤")) {
+              inp.value = "";
             }
+          }
+
+          btn.onclick = checkStage1;
+          inp.onkeydown = (e) => {
+            if (e.key === "Enter") checkStage1();
           };
 
-          bar.appendChild(clr);
-          bar.appendChild(go);
-          area.appendChild(grid);
-          area.appendChild(bar);
+          row.appendChild(inp);
+          row.appendChild(btn);
+          area.appendChild(row);
         }
 
-        /* ---------- 第 2 關：5×5 監視器死角推理 ---------- */
-        /* 條件：
-           1. 列數為「奇數列」（第 1、3、5 列）
-           2. 欄數為「偶數欄」（第 2、4 欄）
-           3. 格子字母為「母音」（A, E, I, O, U）
-           5x5 矩陣（每列 5 格）：
-           Row 1 (idx 0..4):   A, E, B, I, C -> Col 2='E'(母音->選), Col 4='I'(母音->選)
-           Row 2 (idx 5..9):   O, U, D, A, F -> 偶數列略
-           Row 3 (idx 10..14): G, O, H, E, J -> Col 2='O'(母音->選), Col 4='E'(母音->選)
-           Row 4 (idx 15..19): K, I, L, U, M -> 偶數列略
-           Row 5 (idx 20..24): N, A, P, Y, Q -> Col 2='A'(母音->選), Col 4='Y'(非母音)
-           共 5 格：idx 1 ('E'), idx 3 ('I'), idx 11 ('O'), idx 13 ('E'), idx 21 ('A')
+        /* ---------- 第 2 關：5×5 監視器死角純打字推演 ---------- */
+        /* 5x5 矩陣（由上到下第 1～5 列，由左到右第 1～5 欄）：
+           第 1 列：A, E, B, I, C -> 第2欄 'E'(母音), 第4欄 'I'(母音)
+           第 2 列：O, U, D, A, F -> 偶數列排除
+           第 3 列：G, O, H, E, J -> 第2欄 'O'(母音), 第4欄 'E'(母音)
+           第 4 列：K, I, L, U, M -> 偶數列排除
+           第 5 列：N, A, P, Y, Q -> 第2欄 'A'(母音), 第4欄 'Y'(非母音)
+           符合條件的格子（奇數列 + 偶數欄 + 母音）：E, I, O, E, A（共 5 個字母）。
+           玩家打字輸入這 5 個字母（例如：E, I, O, E, A 或 EIOEA）。
         */
         else if (stage === 1) {
           brief.textContent = [
             "第二關 // 5×5 監視器死角與行動路徑",
-            "調查小組在目標街區部署了 5×5 監視網格（由上到下第 1～5 列，由左到右第 1～5 欄）。",
-            "監控報告指出，只有同時符合以下三項條件的監視格存在死角：",
-            "1. 位於「奇數列」（第 1、第 3、或第 5 列）",
-            "2. 位於「偶數欄」（第 2 或第 4 欄）",
-            "3. 格子內的字母是「母音」（A、E、I、O、U）",
+            "監控中心將目標街區劃分為 5×5 網格（由上到下第 1～5 列，由左到右第 1～5 欄）：",
             "",
-            "請標記所有符合條件的監視格。"
+            "第 1 列：A E B I C",
+            "第 2 列：O U D A F",
+            "第 3 列：G O H E J",
+            "第 4 列：K I L U M",
+            "第 5 列：N A P Y Q",
+            "",
+            "監視盲區只出現在同時符合以下三項條件的格子：",
+            "1. 位於「奇數列」（第 1、第 3、第 5 列）",
+            "2. 位於「偶數欄」（第 2、第 4 欄）",
+            "3. 該格字母是「母音」（A、E、I、O、U）",
+            "",
+            "請依照「由上到下、由左到右」的順序，在下方打字輸入這些盲區格子的字母（例如：E, I, O, E, A）。"
           ].join("\n");
 
-          const letters = [
-            "A", "E", "B", "I", "C",
-            "O", "U", "D", "A", "F",
-            "G", "O", "H", "E", "J",
-            "K", "I", "L", "U", "M",
-            "N", "A", "P", "Y", "Q"
-          ];
-          const vowels = new Set(["A", "E", "I", "O", "U"]);
-          const ans = new Set();
-          for (let i = 0; i < 25; i++) {
-            const r = Math.floor(i / 5) + 1;
-            const c = (i % 5) + 1;
-            if (r % 2 === 1 && c % 2 === 0 && vowels.has(letters[i])) {
-              ans.add(i);
+          const row = document.createElement("div");
+          row.className = "input-row";
+
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "text-field";
+          inp.placeholder = "打字輸入盲區字母序列（例如：E, I, O, E, A）";
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "btn-dark";
+          btn.textContent = "確認盲區";
+
+          function checkStage2() {
+            const letters = inp.value
+              .toUpperCase()
+              .replace(/[^A-Z]/g, "")
+              .split("");
+            const expected = ["E", "I", "O", "E", "A"];
+            if (
+              letters.length === expected.length &&
+              letters.every((ch, idx) => ch === expected[idx])
+            ) {
+              setTimeout(() => loadStage(2), 220);
+            } else if (!fail("監視盲區字母序列有誤")) {
+              inp.value = "";
             }
           }
 
-          const marked = new Set();
-          const wrap = document.createElement("div");
-          wrap.className = "cam-wrap";
-
-          const matrix = document.createElement("div");
-          matrix.className = "cam-matrix";
-
-          letters.forEach((ch, idx) => {
-            const slot = document.createElement("button");
-            slot.type = "button";
-            slot.className = "cam-slot";
-            slot.textContent = ch;
-            slot.onclick = () => {
-              if (marked.has(idx)) {
-                marked.delete(idx);
-                slot.classList.remove("marked");
-              } else {
-                marked.add(idx);
-                slot.classList.add("marked");
-              }
-            };
-            matrix.appendChild(slot);
-          });
-
-          const memo = document.createElement("div");
-          memo.className = "memo-box";
-          memo.textContent = [
-            "監視死角推演條件：",
-            "· 奇數列：第 1、3、5 列",
-            "· 偶數欄：第 2、4 欄",
-            "· 母音字母：A、E、I、O、U",
-            "· 必須三項條件同時成立"
-          ].join("\n");
-
-          wrap.appendChild(matrix);
-          wrap.appendChild(memo);
-
-          const bar = document.createElement("div");
-          bar.className = "action-bar";
-
-          const clr = document.createElement("button");
-          clr.type = "button";
-          clr.className = "btn-light";
-          clr.textContent = "清除標記";
-          clr.onclick = () => {
-            marked.clear();
-            matrix.querySelectorAll(".cam-slot").forEach(s => s.classList.remove("marked"));
+          btn.onclick = checkStage2;
+          inp.onkeydown = (e) => {
+            if (e.key === "Enter") checkStage2();
           };
 
-          const go = document.createElement("button");
-          go.type = "button";
-          go.className = "btn-dark";
-          go.textContent = "鎖定死角";
-          go.onclick = () => {
-            const pass = marked.size === ans.size && [...marked].every(x => ans.has(x));
-            if (pass) {
-              setTimeout(() => loadStage(2), 220);
-            } else if (!fail("監視死角判斷有誤")) {
-              marked.clear();
-              matrix.querySelectorAll(".cam-slot").forEach(s => s.classList.remove("marked"));
-            }
-          };
-
-          bar.appendChild(clr);
-          bar.appendChild(go);
-          area.appendChild(wrap);
-          area.appendChild(bar);
+          row.appendChild(inp);
+          row.appendChild(btn);
+          area.appendChild(row);
         }
 
         /* ---------- 第 3 關：四名嫌疑人打字審訊＋打字輸入指認 ---------- */
-        /* 嫌疑人：
-           S1（高中生）：16:00-19:30 在關東圖書館，18:15 櫃檯蓋章，有同學與館員可核對。
-           S2（警視廳分析官）：聲稱 17:00-21:00 在關東檔案室，但 17:30 門禁斷線、無人目擊，卻能精準說出心臟麻痺發作分鐘數，且聲稱「不需要接觸受害者就能判斷死因」。
-           S3（新聞主播）：17:30-19:00 在關西攝影棚直播，棚內有導播與攝影師。
-           S4（大學生）：17:00-20:00 在關東咖啡廳打工，有收銀機與店長作證。
-           矛盾核心在 S2。玩家需在下方打字輸入 "S2" 或 "分析官" 指控。
-        */
         else if (stage === 2) {
           brief.textContent = [
             "第三關 // 嫌疑人審訊與打字指認",
-            "目前鎖定四名嫌疑人（S1 高中生、S2 警視廳分析官、S3 新聞主播、S4 大學生）。",
-            "請切換不同對象並「打字提問」，追問他們 17:00 之後的行蹤、",
-            "門禁或目擊證人、以及對心臟麻痺案件的說法。",
-            "找出證詞出現重大矛盾的那一人後，在下方輸入他的代號（如 S2）並提交指控。"
+            "目前鎖定四名嫌疑人：S1（高中生）、S2（警視廳分析官）、S3（新聞主播）、S4（大學生）。",
+            "請先切換不同對象並「打字提問」，追問他們 17:00 之後的行蹤、",
+            "門禁刷卡或監視紀錄、目擊證人，以及對心臟麻痺案件的說法。",
+            "抓出證詞出現明顯矛盾或破綻的那一人後，在下方打字輸入他的代號（例如 S2）並提交指控。"
           ].join("\n");
 
           const suspects = {
             S1: {
               label: "S1 · 高中生",
-              hello: "S1：你可以問我幾點在、在哪裡，或是誰能證明。",
+              hello: "S1：你可以問我幾點在、在哪裡，或是誰能替我作證。",
               reply(q) {
                 if (/幾點|時間|下午|晚上|傍晚|17|18|19|多久|離開/i.test(q)) {
                   return "S1：我 16:00 到 19:30 都在關東區的圖書館自習。";
@@ -768,336 +601,4 @@
                 if (/證人|作證|誰|證明|團隊|工作人員|導播|攝影/i.test(q)) {
                   return "S3：直播時棚內有導播、攝影師和十幾位工作人員全程在場。";
                 }
-                return "S3：你可以問我直播時間、所在地區，或棚內工作人員。";
-              }
-            },
-            S4: {
-              label: "S4 · 大學生",
-              hello: "S4：那段時間我都在咖啡廳打工。",
-              reply(q) {
-                if (/幾點|時間|下午|晚上|傍晚|17|18|19|20|打工|班表/i.test(q)) {
-                  return "S4：我的班表是 17:00 到 20:00。";
-                }
-                if (/哪裡|地點|位置|關東|咖啡/i.test(q)) {
-                  return "S4：在關東車站附近的一間咖啡廳櫃檯。";
-                }
-                if (/證人|作證|誰|證明|店長|收銀|客人/i.test(q)) {
-                  return "S4：店長跟收銀機交易紀錄都能證明我一直在櫃檯結帳。";
-                }
-                return "S4：你可以問我的打工時間、店鋪位置或店長證詞。";
-              }
-            }
-          };
-
-          let curId = "S1";
-          const logs = {
-            S1: [suspects.S1.hello],
-            S2: [suspects.S2.hello],
-            S3: [suspects.S3.hello],
-            S4: [suspects.S4.hello]
-          };
-
-          const tabBar = document.createElement("div");
-          tabBar.className = "suspect-bar";
-
-          const logBox = document.createElement("div");
-          logBox.className = "chat-log";
-
-          const askBar = document.createElement("div");
-          askBar.className = "input-row";
-
-          const qInput = document.createElement("input");
-          qInput.type = "text";
-          qInput.className = "text-field";
-          qInput.placeholder = "打字提問，例如：17:30 門禁有紀錄嗎？有人看到你嗎？";
-
-          const askBtn = document.createElement("button");
-          askBtn.type = "button";
-          askBtn.className = "btn-light";
-          askBtn.textContent = "送出提問";
-
-          function paintLog() {
-            logBox.textContent = logs[curId].join("\n");
-            logBox.scrollTop = logBox.scrollHeight;
-          }
-
-          function sendAsk() {
-            const q = qInput.value.trim();
-            if (!q) return;
-            logs[curId].push(`L：${q}`);
-            logs[curId].push(suspects[curId].reply(q));
-            qInput.value = "";
-            paintLog();
-          }
-
-          askBtn.onclick = sendAsk;
-          qInput.onkeydown = (e) => {
-            if (e.key === "Enter") sendAsk();
-          };
-
-          askBar.appendChild(qInput);
-          askBar.appendChild(askBtn);
-
-          ["S1", "S2", "S3", "S4"].forEach((id, idx) => {
-            const tab = document.createElement("button");
-            tab.type = "button";
-            tab.className = "pill-btn" + (idx === 0 ? " active" : "");
-            tab.textContent = suspects[id].label;
-            tab.onclick = () => {
-              curId = id;
-              tabBar.querySelectorAll(".pill-btn").forEach((b, i) => {
-                b.classList.toggle("active", i === idx);
-              });
-              paintLog();
-            };
-            tabBar.appendChild(tab);
-          });
-
-          const accuseRow = document.createElement("div");
-          accuseRow.className = "input-row";
-
-          const accInput = document.createElement("input");
-          accInput.type = "text";
-          accInput.className = "text-field";
-          accInput.placeholder = "輸入你推論出有矛盾的嫌疑人代號（例如 S2）";
-
-          const accBtn = document.createElement("button");
-          accBtn.type = "button";
-          accBtn.className = "btn-dark";
-          accBtn.textContent = "提交指控";
-
-          function submitAccuse() {
-            const val = accInput.value.trim().toUpperCase();
-            if (val === "S2") {
-              setTimeout(() => loadStage(3), 220);
-            } else {
-              if (!fail("嫌疑人指認有誤")) {
-                accInput.value = "";
-              }
-            }
-          }
-
-          accBtn.onclick = submitAccuse;
-          accInput.onkeydown = (e) => {
-            if (e.key === "Enter") submitAccuse();
-          };
-
-          accuseRow.appendChild(accInput);
-          accuseRow.appendChild(accBtn);
-
-          area.appendChild(tabBar);
-          area.appendChild(logBox);
-          area.appendChild(askBar);
-          area.appendChild(accuseRow);
-          paintLog();
-        }
-
-        /* ---------- 第 4 關：六條規則推演（找出唯一為真的規則，並打字輸入代號） ---------- */
-        /* 設計六條規則，其中「恰有一條為真」：
-           - R1：R2 是真的。
-           - R2：R1 是假的，且 R3 是假的。
-           - R3：R4 是真的。
-           - R4：R3 是真的。
-           - R5：R1 是真的。
-           - R6：R2 是真的。
-           檢驗：
-           - 若 R1 真 -> R5 真、R6 真，至少 3 條真，違反「恰有一條真」。
-           - 若 R3 真 -> R4 真，至少 2 條真，違反「恰有一條真」。
-           - 若 R2 真 -> R1 假、R3 假、R4 假、R5 假、R6 假 -> 恰有 1 條真（R2）！完全自洽。
-           唯一解：R2。
-        */
-        else if (stage === 3) {
-          brief.textContent = [
-            "第四關 // 六條筆記規則的真偽推演",
-            "調查小組在疑似線索中發現六條互相引用的規則，已知其中「恰有一條是真的」，",
-            "其餘五條都是假的。請仔細反推每一條規則的真假關係，",
-            "找出唯一沒有自相矛盾的那一條，並在下方打字輸入其代號（例如 R2）。"
-          ].join("\n");
-
-          const rules = [
-            { id: "R1", text: "R2 是真的。" },
-            { id: "R2", text: "R1 是假的，且 R3 是假的。" },
-            { id: "R3", text: "R4 是真的。" },
-            { id: "R4", text: "R3 是真的。" },
-            { id: "R5", text: "R1 是真的。" },
-            { id: "R6", text: "R2 是真的。" }
-          ];
-
-          const grid = document.createElement("div");
-          grid.className = "card-grid-3";
-
-          rules.forEach(r => {
-            const card = document.createElement("div");
-            card.className = "option-card";
-            card.style.cursor = "default";
-            card.innerHTML = `<div class="card-head">${r.id}</div><div class="card-text">${r.text}</div>`;
-            grid.appendChild(card);
-          });
-
-          const row = document.createElement("div");
-          row.className = "input-row";
-
-          const rInput = document.createElement("input");
-          rInput.type = "text";
-          rInput.className = "text-field";
-          rInput.placeholder = "輸入唯一為真的規則代號（例如 R2）";
-
-          const rBtn = document.createElement("button");
-          rBtn.type = "button";
-          rBtn.className = "btn-dark";
-          rBtn.textContent = "驗證規則";
-
-          function checkRule() {
-            const ans = rInput.value.trim().toUpperCase();
-            if (ans === "R2") {
-              setTimeout(() => loadStage(4), 220);
-            } else {
-              if (!fail("規則真偽推演出現矛盾")) {
-                rInput.value = "";
-              }
-            }
-          }
-
-          rBtn.onclick = checkRule;
-          rInput.onkeydown = (e) => {
-            if (e.key === "Enter") checkRule();
-          };
-
-          row.appendChild(rInput);
-          row.appendChild(rBtn);
-
-          area.appendChild(grid);
-          area.appendChild(row);
-        }
-
-        /* ---------- 第 5 關：多線索字數與字母推理（打字輸入答案） ---------- */
-        /* 設計：提供六組候選詞彙與四條推理條件：
-           - 詞彙長度必須是 4 個字母
-           - 不可包含字母 E、O、U（不分大小寫）
-           - 必須包含字母 I
-           候選：
-           - KIRA（4字母，無 E/O/U，有 I -> 符合）
-           - NOTE（4字母，含 E/O -> 不符）
-           - LIND（4字母，無 E/O/U，有 I -> 符合）
-           - LLAW（4字母，無 E/O/U，但無 I -> 不符）
-           - SHINIGAMI（9字母 -> 不符）
-           - RYUK（4字母，含 U -> 不符）
-           要求玩家在下方輸入其中一個符合條件的英文代號（KIRA 或 LIND）。
-        */
-        else if (stage === 4) {
-          brief.textContent = [
-            "第五關 // 多重條件篩選與打字解碼",
-            "卷宗裡列出了六個代號：KIRA、NOTE、LIND、LLAW、SHINIGAMI、RYUK。",
-            "請根據以下推理條件找出符合的代號：",
-            "1. 字母總數剛好是 4 個",
-            "2. 不包含母音 E、O、U（不分大小寫）",
-            "3. 必須包含字母 I（不分大小寫）",
-            "",
-            "在下方打字輸入其中一個符合全部條件的代號並確認。"
-          ].join("\n");
-
-          const pool = [
-            { id: "W1", text: "候選代號：KIRA" },
-            { id: "W2", text: "候選代號：NOTE" },
-            { id: "W3", text: "候選代號：LIND" },
-            { id: "W4", text: "候選代號：LLAW" },
-            { id: "W5", text: "候選代號：SHINIGAMI" },
-            { id: "W6", text: "候選代號：RYUK" }
-          ];
-
-          const grid = document.createElement("div");
-          grid.className = "card-grid-3";
-          pool.forEach(p => {
-            const card = document.createElement("div");
-            card.className = "option-card";
-            card.style.cursor = "default";
-            card.innerHTML = `<div class="card-head">${p.id}</div><div class="card-text">${p.text}</div>`;
-            grid.appendChild(card);
-          });
-
-          const row = document.createElement("div");
-          row.className = "input-row";
-
-          const wInput = document.createElement("input");
-          wInput.type = "text";
-          wInput.className = "text-field";
-          wInput.placeholder = "輸入符合條件的 4 字母代號（例如 KIRA 或 LIND）";
-
-          const wBtn = document.createElement("button");
-          wBtn.type = "button";
-          wBtn.className = "btn-dark";
-          wBtn.textContent = "確認代號";
-
-          function checkWord() {
-            const val = wInput.value.trim().toUpperCase();
-            if (val === "KIRA" || val === "LIND") {
-              setTimeout(() => loadStage(5), 220);
-            } else {
-              if (!fail("代號不符合全部推理條件")) {
-                wInput.value = "";
-              }
-            }
-          }
-
-          wBtn.onclick = checkWord;
-          wInput.onkeydown = (e) => {
-            if (e.key === "Enter") checkWord();
-          };
-
-          row.appendChild(wInput);
-          row.appendChild(wBtn);
-
-          area.appendChild(grid);
-          area.appendChild(row);
-        }
-
-        /* ---------- 第 6 關：最終打字指控（輸入 KIRA） ---------- */
-        else if (stage === 5) {
-          brief.textContent = [
-            "第六關 // 最終對決與打字指認",
-            "經過廣播陷阱、監視死角、嫌疑人審訊與規則推演後，",
-            "L 已經把目標縮小到最終代號：",
-            "· 第 1 個字母：英文字母表第 11 個字母",
-            "· 第 2 個字母：英文字母表第 9 個字母",
-            "· 第 3 個字母：英文字母表第 18 個字母",
-            "· 第 4 個字母：英文字母表第 1 個字母",
-            "",
-            "請在下方打字輸入這四個字母組成的代號，按下「最終指控」。"
-          ].join("\n");
-
-          const row = document.createElement("div");
-          row.className = "input-row";
-
-          const fInput = document.createElement("input");
-          fInput.type = "text";
-          fInput.className = "text-field";
-          fInput.placeholder = "打字輸入最終代號";
-
-          const fBtn = document.createElement("button");
-          fBtn.type = "button";
-          fBtn.className = "btn-dark";
-          fBtn.textContent = "最終指控";
-
-          function checkFinal() {
-            const val = fInput.value.trim().toUpperCase();
-            if (val === "KIRA") {
-              unlockWhy();
-            } else {
-              fail("最終指控未能命中目標");
-            }
-          }
-
-          fBtn.onclick = checkFinal;
-          fInput.onkeydown = (e) => {
-            if (e.key === "Enter") checkFinal();
-          };
-
-          row.appendChild(fInput);
-          row.appendChild(fBtn);
-          area.appendChild(row);
-        }
-      }
-    })();
-  </script>
-</body>
-</html>
+                return "S3：你可以問我直播
