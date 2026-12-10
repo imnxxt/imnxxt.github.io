@@ -39,11 +39,10 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 44px 20px;
+      padding: 48px 20px;
       text-align: center;
     }
 
-    /* 四個角落的可互動隱藏字元（全版面運用） */
     .corner-sigil {
       position: fixed;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -94,13 +93,13 @@
       font-size: 0.7rem;
       color: var(--whisper);
       letter-spacing: 0.04em;
-      max-width: 520px;
+      max-width: 540px;
       line-height: 1.65;
     }
 
     .chamber-shell {
       margin-top: 28px;
-      max-width: 620px;
+      max-width: 640px;
       width: 100%;
       opacity: 0;
       transform: translateY(10px);
@@ -119,7 +118,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.84rem;
       color: var(--text-sub);
-      line-height: 1.85;
+      line-height: 1.88;
       white-space: pre-line;
       margin-bottom: 22px;
     }
@@ -132,7 +131,7 @@
       margin-bottom: 16px;
     }
 
-    /* Layer 1: 5x5 矩陣 */
+    /* Chamber 1: 5x5 規則推理方陣 */
     .matrix-5 {
       display: grid;
       grid-template-columns: repeat(5, 48px);
@@ -157,13 +156,13 @@
       border-color: var(--text-main);
     }
 
-    /* Layer 2: 散落/分段可點選單字 */
+    /* Chamber 2: 證詞與線索單字 */
     .lexicon-field {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
       gap: 8px 10px;
-      max-width: 540px;
+      max-width: 560px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.92rem;
     }
@@ -185,7 +184,7 @@
       border-color: var(--text-main);
     }
 
-    /* Layer 3: 5 組字母轉盤 */
+    /* Chamber 3: 五齒輪字母鎖 */
     .tumbler-bank {
       display: flex;
       gap: 10px;
@@ -229,7 +228,7 @@
       font-weight: 600;
     }
 
-    /* Layer 4: 共鳴節點陣列 */
+    /* Chamber 4: 共鳴節點 */
     .node-ring {
       display: flex;
       gap: 12px;
@@ -238,7 +237,7 @@
     }
 
     .pulse-node {
-      min-width: 68px;
+      min-width: 72px;
       height: 44px;
       padding: 0 12px;
       background: var(--surface);
@@ -336,7 +335,7 @@
 
     <p class="cover-line" id="coverLine"></p>
     <p class="tiny-whisper" id="coverWhisper">
-      corners hold cardinal bearings; the center line answers only when those bearings align in order.
+      even a locked desk drawer has blind spots; set the corners first, then test the center line.
     </p>
 
     <div class="chamber-shell" id="chamberShell">
@@ -355,16 +354,15 @@
   <script>
     (function () {
       const COVER = "imnxt hyshi";
-      // 角落順序：ne -> sw -> se -> nw，接著點中央字元索引 2 與 7
       const CORNER_ORDER = ["tr", "bl", "br", "tl"];
       const CENTER_KEYS = [2, 7];
       const MAX_FAULTS = 3;
 
       const WHISPERS = [
-        "hint: toggling a cell flips its row and column cross; parity decides the end.",
-        "hint: vowels vs consonants and word length both matter; watch the sum.",
-        "hint: shifting one drum can nudge its neighbor; watch which gears couple.",
-        "hint: pair the outer corners with the inner nodes; rhythm beats haste."
+        "hint: rules on paper bend when you flip a cross; clear every mark without tripping.",
+        "hint: alibis contradict each other; match each step to the exact constraint.",
+        "hint: a decoy looks convincing until you check which gear couples forward.",
+        "hint: the final lock obeys order, not noise; silence the false echoes."
       ];
 
       let cornerStep = 0;
@@ -430,9 +428,9 @@
           dead = true;
           document.getElementById("gateLayer").innerHTML = `
             <p class="burned-screen">
-              LOCKDOWN ENGAGED.<br>
-              TOO MANY FALSE MOVES.<br>
-              RELOAD TO REBUILD.
+              THE TRAP SPRANG.<br>
+              EVERY PAGE WAS BURNED IN TIME.<br>
+              RELOAD TO RECONSTRUCT.
             </p>
           `;
           return true;
@@ -460,22 +458,22 @@
         const whisper = document.getElementById("stageWhisper");
         board.innerHTML = "";
         whisper.textContent = WHISPERS[stage] || "";
-        status(`chamber ${stage + 1} / 4 · tolerance ${MAX_FAULTS - faults}`);
+        status(`note ${stage + 1} / 4 · margin ${MAX_FAULTS - faults}`);
 
-        /* ---------- CHAMBER 1: 5x5 十字聯動矩陣 ---------- */
+        /* ---------- CHAMBER 1: 筆記規則矩陣 ---------- */
         if (stage === 0) {
           clue.textContent = [
-            "CHAMBER I // CROSS PHASE",
-            "Tapping a glyph inverts itself and its four neighbors.",
-            "Clear every engaged mark to advance."
+            "RULE I // THE WRITTEN CROSS",
+            "A name written in ink inverts itself and its four adjacent cells.",
+            "Leave no marked glyph standing to turn the page."
           ].join("\n");
 
           const glyphs = [
-            "A", "B", "C", "D", "E",
-            "F", "G", "H", "I", "J",
-            "K", "L", "M", "N", "O",
-            "P", "Q", "R", "S", "T",
-            "U", "V", "W", "X", "Y"
+            "K", "I", "R", "A", "L",
+            "N", "O", "T", "E", "S",
+            "R", "U", "L", "E", "S",
+            "T", "R", "A", "P", "S",
+            "E", "N", "D", "O", "W"
           ];
           const gridState = [
             1, 0, 1, 0, 1,
@@ -523,11 +521,11 @@
           board.appendChild(box);
         }
 
-        /* ---------- CHAMBER 2: 單字條件與順序鎖 ---------- */
+        /* ---------- CHAMBER 2: 推理證詞與條件鏈 ---------- */
         else if (stage === 1) {
           clue.textContent = [
-            "CHAMBER II // LEXICON CHAIN",
-            "Pick 4 words in exact order:",
+            "DEDUCTION II // CONTRADICTIONS",
+            "Select 4 words in exact order to reconstruct the alibi:",
             "1st: 3 letters starting with a vowel",
             "2nd: 5 letters with no 'e'",
             "3rd: 4 letters ending with 't'",
@@ -555,7 +553,7 @@
             if (ok1 && ok2 && ok3 && ok4) {
               setTimeout(() => loadStage(2), 300);
             } else {
-              if (!fault("chain mismatch")) {
+              if (!fault("flawed deduction")) {
                 chosen.length = 0;
                 field.querySelectorAll(".lex-word").forEach(el => el.classList.remove("selected"));
               }
@@ -580,7 +578,7 @@
           const clearBtn = document.createElement("button");
           clearBtn.type = "button";
           clearBtn.className = "pill-action";
-          clearBtn.textContent = "reset selection";
+          clearBtn.textContent = "clear witness";
           clearBtn.onclick = () => {
             chosen.length = 0;
             field.querySelectorAll(".lex-word").forEach(el => el.classList.remove("selected"));
@@ -590,16 +588,15 @@
           board.appendChild(clearBtn);
         }
 
-        /* ---------- CHAMBER 3: 聯動五齒輪字母鎖 ---------- */
+        /* ---------- CHAMBER 3: 聯動五齒輪鎖 ---------- */
         else if (stage === 2) {
           clue.textContent = [
-            "CHAMBER III // COUPLED TUMBLERS",
-            "Dial the 5 gears to spell a 5-letter word meaning 'trace'.",
-            "Gear 2 advances Gear 3 when stepped forward (+)."
+            "CIPHER III // COUPLED GEARS",
+            "Align the 5 drums to spell a 5-letter word meaning 'trace'.",
+            "Stepping Gear 2 forward (+) nudges Gear 3 forward as well."
           ].join("\n");
 
           const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-          // 目標單字為 "T R A C E"（索引 19, 17, 0, 2, 4）
           const gears = [2, 14, 5, 7, 1];
           const target = "TRACE";
 
@@ -655,13 +652,13 @@
           const lockBtn = document.createElement("button");
           lockBtn.type = "button";
           lockBtn.className = "pill-action";
-          lockBtn.textContent = "engage";
+          lockBtn.textContent = "test key";
           lockBtn.onclick = () => {
             const word = gears.map(i => ABC[i]).join("");
             if (word === target) {
               loadStage(3);
             } else {
-              fault("gears misaligned");
+              fault("false key");
             }
           };
 
@@ -669,12 +666,12 @@
           board.appendChild(lockBtn);
         }
 
-        /* ---------- CHAMBER 4: 全版面共鳴四重奏 ---------- */
+        /* ---------- CHAMBER 4: 最終共鳴鎖 ---------- */
         else if (stage === 3) {
           clue.textContent = [
-            "CHAMBER IV // FINAL RESONANCE",
-            "Activate all four nodes in ascending order of",
-            "how many letters each label has, then seal."
+            "FINAL VERDICT IV // ECHOES",
+            "Engage the four words in ascending order of",
+            "their letter count, then unseal the final page."
           ].join("\n");
 
           const nodes = [
@@ -713,7 +710,7 @@
           const sealBtn = document.createElement("button");
           sealBtn.type = "button";
           sealBtn.className = "pill-action";
-          sealBtn.textContent = "unlock";
+          sealBtn.textContent = "unseal";
           sealBtn.onclick = () => {
             const sorted = pressed.length === 4 &&
               pressed[0] < pressed[1] &&
@@ -722,7 +719,7 @@
             if (sorted) {
               enterWhy();
             } else {
-              if (!fault("resonance broken")) {
+              if (!fault("verdict failed")) {
                 pressed.length = 0;
                 ring.querySelectorAll(".pulse-node").forEach(b => b.classList.remove("active"));
               }
