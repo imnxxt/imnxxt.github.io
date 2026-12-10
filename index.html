@@ -3,21 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JOJO 替身刷怪：黃金之風狂潮</title>
+  <title>JOJO：黃金之波 (GOLDEN WAVE / 黄金の波)</title>
   <style>
     :root {
-      --bg: #0b0d14;
-      --panel: rgba(16, 20, 32, 0.88);
-      --panel-border: rgba(255, 255, 255, 0.14);
-      --gold: #f5c542;
-      --gold-2: #ff8a2b;
-      --pink: #ff4fa3;
-      --cyan: #38bdf8;
-      --purple: #a855f7;
-      --red: #ef4444;
-      --green: #22c55e;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #121018;
+      --ink: #09080c;
+      --panel: rgba(20, 17, 30, 0.92);
+      --gold: #ffd43b;
+      --gold-deep: #f59f00;
+      --magenta: #ff2a85;
+      --cyan: #00e5ff;
+      --violet: #b15eff;
+      --green: #38d9a9;
+      --red: #ff4d4f;
+      --paper: #fffdf5;
     }
 
     * {
@@ -33,8 +32,8 @@
       height: 100%;
       overflow: hidden;
       background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--paper);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
     #gameCanvas {
@@ -47,218 +46,337 @@
       touch-action: none;
     }
 
-    /* 頂部 HUD */
+    /* 荒木配色反轉濾鏡層 */
+    #colorShiftLayer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 6;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      mix-blend-mode: exclusion;
+      background: radial-gradient(circle at 50% 50%, #ff2a85, #38d9a9 55%, #ffd43b);
+    }
+    #colorShiftLayer.active {
+      opacity: 0.58;
+    }
+
+    /* 漫畫分鏡外框裝飾 */
+    .manga-frame {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      border: 6px solid #09080c;
+      box-shadow: inset 0 0 0 2px rgba(255, 212, 59, 0.25);
+      z-index: 12;
+    }
+
+    /* 頂部漫畫分鏡 HUD */
     .hud-top {
       position: fixed;
       top: 12px;
-      left: 12px;
-      right: 12px;
+      left: 14px;
+      right: 14px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 10px;
       pointer-events: none;
-      z-index: 15;
+      z-index: 18;
     }
 
-    .hud-left, .hud-right {
+    .hud-col {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .hud-box {
+    .comic-box {
       pointer-events: auto;
       background: var(--panel);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--panel-border);
-      border-radius: 12px;
-      padding: 10px 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      border: 3px solid #09080c;
+      box-shadow: 4px 4px 0 #09080c, 0 0 0 1px rgba(255, 212, 59, 0.35);
+      padding: 8px 13px;
+      transform: skewX(-3deg);
     }
 
-    .stat-line {
+    .comic-box > * {
+      transform: skewX(3deg);
+    }
+
+    .comic-box.danger-pulse {
+      animation: boxShake 0.18s infinite;
+      border-color: var(--red);
+      box-shadow: 4px 4px 0 var(--red);
+    }
+
+    @keyframes boxShake {
+      0%, 100% { transform: skewX(-3deg) translate(0, 0); }
+      25% { transform: skewX(-3deg) translate(-2px, 1px); }
+      75% { transform: skewX(-3deg) translate(2px, -1px); }
+    }
+
+    .stat-row {
       display: flex;
       align-items: center;
       gap: 12px;
+      font-weight: 900;
       font-size: 0.85rem;
-      font-weight: 700;
+      letter-spacing: 0.03em;
       flex-wrap: wrap;
     }
 
-    .hp-wrap {
-      width: 190px;
-      height: 10px;
-      background: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
+    .bar-track {
+      width: 210px;
+      height: 11px;
+      background: #1e1b29;
+      border: 2px solid #09080c;
+      margin-top: 5px;
       overflow: hidden;
-      margin-top: 6px;
+      position: relative;
     }
 
-    .hp-bar {
+    .bar-fill-hp {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ef4444, #22c55e);
-      transition: width 0.12s linear;
+      background: linear-gradient(90deg, #ff4d4f, #ffd43b 65%, #38d9a9);
+      transition: width 0.1s linear;
     }
 
-    .stand-badge {
-      display: inline-flex;
+    .bar-fill-sp {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00e5ff, #b15eff);
+      transition: width 0.1s linear;
+    }
+
+    .bar-fill-overload {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ffd43b, #ff2a85);
+      transition: width 0.1s linear;
+    }
+
+    .stand-slots {
+      display: flex;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stand-chip {
       padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .btn-mini {
-      pointer-events: auto;
+      font-size: 0.8rem;
+      font-weight: 900;
+      border: 2px solid #09080c;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: var(--text);
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      box-shadow: 2px 2px 0 #09080c;
+    }
+
+    .stand-chip.active {
+      outline: 2px solid var(--gold);
+    }
+
+    .btn-jojo {
+      pointer-events: auto;
+      background: #231f33;
+      color: var(--paper);
+      border: 2px solid #09080c;
+      box-shadow: 2px 2px 0 #09080c;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 900;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: transform 0.1s ease, background 0.12s ease;
+    }
+    .btn-jojo:hover {
+      background: #342e4d;
+      transform: translate(-1px, -1px);
+    }
+    .btn-jojo.purge {
+      background: #4a1525;
+      color: #ff9ebb;
+      border-color: var(--magenta);
+    }
+    .btn-jojo.gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #09080c;
     }
 
-    .btn-mini:hover {
-      background: rgba(255, 255, 255, 0.18);
-      transform: translateY(-1px);
+    /* 連擊數計數器 */
+    .combo-box {
+      text-align: right;
+      min-width: 150px;
     }
-
-    .btn-mini.danger {
-      border-color: rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-    }
-    .btn-mini.danger:hover {
-      background: rgba(239, 68, 68, 0.25);
-    }
-
-    .btn-mini.gold {
-      border-color: rgba(245, 197, 66, 0.6);
+    .combo-num {
+      font-size: 1.75rem;
+      font-weight: 900;
+      font-style: italic;
       color: var(--gold);
+      text-shadow: 3px 3px 0 #09080c;
+      line-height: 1;
     }
-    .btn-mini.gold:hover {
-      background: rgba(245, 197, 66, 0.2);
+    .combo-sfx {
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: var(--magenta);
+      letter-spacing: 0.08em;
+      text-shadow: 2px 2px 0 #09080c;
     }
 
-    /* 底部替身技能列 */
+    /* 底部技能操作列 */
     .hud-bottom {
       position: fixed;
       left: 50%;
       bottom: 14px;
       transform: translateX(-50%);
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
       background: var(--panel);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--panel-border);
-      padding: 8px 12px;
-      border-radius: 14px;
-      z-index: 15;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      max-width: calc(100vw - 24px);
+      border: 3px solid #09080c;
+      box-shadow: 5px 5px 0 #09080c;
+      padding: 7px 10px;
+      z-index: 18;
+      max-width: calc(100vw - 20px);
       overflow-x: auto;
     }
 
-    .skill-slot {
-      position: relative;
-      min-width: 112px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 10px;
-      padding: 7px 10px;
-      cursor: pointer;
-      transition: all 0.14s ease;
+    .skill-btn {
+      min-width: 102px;
+      background: #1b1729;
+      border: 2px solid #09080c;
+      box-shadow: 2px 2px 0 #09080c;
+      padding: 6px 9px;
       text-align: left;
+      cursor: pointer;
+      color: var(--paper);
+      transition: transform 0.1s ease;
     }
-
-    .skill-slot:hover {
+    .skill-btn:hover {
       border-color: var(--gold);
-      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+    .skill-key {
+      font-size: 0.68rem;
+      font-weight: 900;
+      color: var(--gold);
+    }
+    .skill-title {
+      font-size: 0.78rem;
+      font-weight: 900;
+      margin-top: 2px;
+      white-space: nowrap;
+    }
+    .skill-status {
+      font-size: 0.68rem;
+      color: #a5b4fc;
+      margin-top: 1px;
     }
 
-    .skill-key {
-      font-size: 0.7rem;
-      font-weight: 800;
+    /* 橫幅提示 */
+    .banner-toast {
+      position: fixed;
+      top: 104px;
+      left: 50%;
+      transform: translateX(-50%) skewX(-6deg);
+      background: #09080c;
+      border: 2px solid var(--gold);
+      box-shadow: 4px 4px 0 var(--magenta);
+      color: var(--gold);
+      padding: 6px 18px;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      z-index: 26;
+      white-space: nowrap;
+    }
+    .banner-toast.show {
+      opacity: 1;
+    }
+
+    /* To Be Continued 結算條 */
+    .tbc-banner {
+      position: fixed;
+      bottom: 96px;
+      left: 24px;
+      background: #3d2e14;
+      border: 3px solid #09080c;
+      box-shadow: 5px 5px 0 #09080c;
+      color: #f8e4a0;
+      padding: 8px 20px;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 900;
+      font-size: 1.15rem;
+      letter-spacing: 0.06em;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateX(-30px);
+      transition: all 0.3s ease;
+    }
+    .tbc-banner.show {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* 彈窗：升級 / 塔羅牌 / 開始結束 */
+    .modal-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 8, 12, 0.85);
+      backdrop-filter: blur(4px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-mask.open {
+      display: flex;
+    }
+
+    .manga-modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #161324;
+      border: 4px solid #09080c;
+      box-shadow: 8px 8px 0 var(--gold);
+      padding: 20px;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid rgba(255, 212, 59, 0.3);
+    }
+
+    .modal-h1 {
+      font-size: 1.15rem;
+      font-weight: 900;
       color: var(--gold);
       letter-spacing: 0.05em;
     }
 
-    .skill-name {
-      font-size: 0.8rem;
-      font-weight: 800;
-      margin-top: 2px;
-      white-space: nowrap;
-    }
-
-    .skill-cd {
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    /* 升級商店 Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(5, 7, 13, 0.78);
-      backdrop-filter: blur(6px);
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 30;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 680px;
-      max-height: 86vh;
-      overflow-y: auto;
-      background: #121726;
-      border: 1px solid rgba(245, 197, 66, 0.35);
-      border-radius: 16px;
-      padding: 20px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
-    }
-
-    .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .modal-title {
-      font-size: 1.05rem;
-      font-weight: 900;
-      color: var(--gold);
-      letter-spacing: 0.04em;
-    }
-
-    .upgrade-grid {
+    .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
     }
 
-    .upg-item {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 12px;
+    .card-disc {
+      background: #201c33;
+      border: 3px solid #09080c;
+      box-shadow: 4px 4px 0 #09080c;
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -266,834 +384,1123 @@
       gap: 10px;
     }
 
-    .upg-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
-
-    .upg-desc {
-      font-size: 0.78rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .upg-buy {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #0b0d14;
-      border: none;
-      border-radius: 8px;
-      padding: 7px 12px;
+    .card-disc h3 {
+      font-size: 0.92rem;
       font-weight: 900;
-      font-size: 0.8rem;
+      color: var(--cyan);
+    }
+
+    .card-disc p {
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .tarot-card {
+      background: linear-gradient(160deg, #27213d, #151222);
+      border: 3px solid var(--gold);
+      box-shadow: 5px 5px 0 #09080c;
+      padding: 16px 14px;
+      text-align: center;
       cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .tarot-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      border-color: var(--magenta);
     }
 
-    .upg-buy:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    /* 開始 / 結束覆蓋層 */
-    .overlay-screen {
+    .overlay-full {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 35%, rgba(245, 197, 66, 0.14), rgba(11, 13, 20, 0.94) 65%);
+      background: radial-gradient(circle at 50% 35%, rgba(255, 42, 133, 0.22), rgba(9, 8, 12, 0.96) 70%);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 24px;
-      z-index: 40;
+      z-index: 50;
     }
-
-    .overlay-screen.hidden {
+    .overlay-full.hidden {
       display: none;
     }
 
-    .jojo-logo {
-      font-size: clamp(2rem, 6vw, 3.5rem);
+    .title-main {
+      font-size: clamp(2.1rem, 6vw, 3.7rem);
       font-weight: 900;
       letter-spacing: 0.08em;
-      background: linear-gradient(135deg, #fff3b0, #f5c542, #ff4fa3);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      margin-bottom: 10px;
+      color: var(--gold);
+      text-shadow: 4px 4px 0 #09080c, 7px 7px 0 var(--magenta);
+      margin-bottom: 12px;
     }
 
-    .jojo-sub {
-      max-width: 580px;
-      font-size: 0.92rem;
-      color: #cbd5e1;
-      line-height: 1.75;
+    .title-desc {
+      max-width: 650px;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: #e2e8f0;
       margin-bottom: 22px;
     }
 
-    .start-cta {
-      background: linear-gradient(135deg, var(--gold), var(--gold-2));
-      color: #090b10;
-      border: none;
-      padding: 14px 36px;
-      border-radius: 999px;
-      font-size: 1rem;
+    .cta-big {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #09080c;
+      border: 3px solid #09080c;
+      box-shadow: 5px 5px 0 var(--magenta);
+      padding: 13px 36px;
+      font-size: 1.05rem;
       font-weight: 900;
       letter-spacing: 0.12em;
       cursor: pointer;
-      box-shadow: 0 12px 30px rgba(245, 197, 66, 0.35);
-      transition: transform 0.16s ease;
     }
-
-    .start-cta:hover {
-      transform: scale(1.04);
-    }
-
-    .toast-banner {
-      position: fixed;
-      top: 96px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--gold);
-      color: var(--gold);
-      padding: 7px 18px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-      z-index: 25;
-      white-space: nowrap;
-    }
-
-    .toast-banner.show {
-      opacity: 1;
+    .cta-big:hover {
+      transform: translate(-2px, -2px);
     }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
+  <div id="colorShiftLayer"></div>
+  <div class="manga-frame"></div>
 
-  <div class="toast-banner" id="toastBanner"></div>
+  <div class="banner-toast" id="bannerToast"></div>
+  <div class="tbc-banner" id="tbcBanner">◀ To Be Continued...</div>
 
-  <!-- 頂部狀態 -->
+  <!-- 頂部 HUD -->
   <div class="hud-top">
-    <div class="hud-left">
-      <div class="hud-box">
-        <div class="stat-line">
-          <span id="waveText">波次 1</span>
-          <span id="moneyText" style="color: var(--gold);">💰 $0</span>
-          <span id="killText" style="color: var(--cyan);">擊破 0</span>
+    <div class="hud-col">
+      <div class="comic-box" id="vitalBox">
+        <div class="stat-row">
+          <span id="waveHud" style="color:var(--cyan);">WAVE 1</span>
+          <span id="moneyHud" style="color:var(--gold);">￥0</span>
+          <span id="killHud">擊破 0</span>
+          <span id="tarotHud" style="color:#f0abfc; font-size:0.76rem;"></span>
         </div>
-        <div class="hp-wrap">
-          <div class="hp-bar" id="hpBar"></div>
+        <div class="bar-track" title="生命值 HP">
+          <div class="bar-fill-hp" id="hpFill"></div>
         </div>
-        <div style="font-size: 0.74rem; color: var(--muted); margin-top: 4px;" id="hpLabel">生命 100 / 100</div>
+        <div class="bar-track" style="height:7px; margin-top:4px;" title="替身精神能量 SP">
+          <div class="bar-fill-sp" id="spFill"></div>
+        </div>
+        <div class="bar-track" id="overloadTrack" style="height:6px; margin-top:4px; display:none;" title="雙替身精神負荷">
+          <div class="bar-fill-overload" id="overloadFill"></div>
+        </div>
+        <div style="font-size:0.72rem; color:#cbd5e1; margin-top:4px;" id="vitalText">HP 120/120 ・ SP 100/100</div>
       </div>
 
-      <div class="hud-box">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <span class="stand-badge" id="standBadge">無替身（肉身波紋）</span>
-          <button class="btn-mini danger" id="purgeStandBtn" title="消除替身 (X)">消除替身 [X]</button>
-          <button class="btn-mini gold" id="openShopBtn" title="替身技能升級 (U)">技能升級 [U]</button>
+      <div class="comic-box">
+        <div class="stand-slots">
+          <span class="stand-chip active" id="slotPrimaryChip">主替身：無（波紋肉搏）</span>
+          <span class="stand-chip" id="slotSubChip">副光碟槽：空</span>
+          <button class="btn-jojo" id="btnSwap" title="雙槽快速切換 [Q]">切換 [Q]</button>
+          <button class="btn-jojo" id="btnFuse" title="雙替身共鳴融合 [C]">共鳴融合 [C]</button>
+          <button class="btn-jojo purge" id="btnPurge" title="消除替身／完美擋刀 [X]">消除替身 [X]</button>
+          <button class="btn-jojo gold" id="btnShop" title="雙軌升級面板 [U]">升級 [U]</button>
         </div>
-        <div style="font-size: 0.74rem; color: var(--muted); margin-top: 6px;" id="standPassiveText">
-          撿起地上「替身光碟 / 替身之箭」獲得替身；按 X 可消除替身換取波紋爆發與資金。
+        <div style="font-size:0.73rem; color:#cbd5e1; margin-top:5px;" id="standDescHud">
+          撿起地上「替身光碟/箭矢」裝備；受擊前 0.2s 按 X 觸發【完美解除】擋刀減速！
         </div>
       </div>
     </div>
 
-    <div class="hud-right">
-      <div class="hud-box" style="text-align:right; font-size:0.75rem; line-height:1.55; color:var(--muted);">
-        <div><strong style="color:#fff;">WASD / 方向鍵</strong> 移動・<strong style="color:#fff;">滑鼠/空白鍵</strong> 歐拉連打</div>
-        <div><strong style="color:#fff;">F</strong> 撿取地上替身/道具・<strong style="color:#fff;">1/2/3/Shift</strong> 替身技能</div>
-        <div><strong style="color:#fff;">X</strong> 消除替身・<strong style="color:#fff;">U</strong> 升級技能</div>
+    <div class="hud-col" style="align-items:flex-end;">
+      <div class="comic-box combo-box">
+        <div class="combo-num" id="comboNum">0 HITS</div>
+        <div class="combo-sfx" id="comboSfx">ゴゴゴゴ</div>
+        <div style="font-size:0.7rem; color:#cbd5e1; margin-top:3px;" id="bountyHud">賞金：無</div>
+      </div>
+      <div class="comic-box" style="font-size:0.71rem; line-height:1.55; color:#cbd5e1; text-align:right;">
+        <div><strong style="color:#fff;">WASD</strong> 移動 ・ <strong style="color:#fff;">左鍵/空白</strong> 連打</div>
+        <div><strong style="color:#fff;">1 / 2 / 3</strong> 替身技 ・ <strong style="color:#fff;">Shift</strong> 閃避</div>
+        <div><strong style="color:#fff;">F</strong> 互動/拾取 ・ <strong style="color:#fff;">G</strong> JOJO站姿回SP</div>
       </div>
     </div>
   </div>
 
-  <!-- 底部替身技能 -->
-  <div class="hud-bottom" id="skillBar">
-    <div class="skill-slot" id="slotRush">
+  <!-- 底部技能快捷列 -->
+  <div class="hud-bottom">
+    <div class="skill-btn" id="actRush">
       <div class="skill-key">[左鍵 / 空白]</div>
-      <div class="skill-name" id="rushName">波紋疾走拳</div>
-      <div class="skill-cd" id="rushInfo">普攻連擊</div>
+      <div class="skill-title" id="nameRush">波紋疾走掌</div>
+      <div class="skill-status" id="cdRush">連打普攻</div>
     </div>
-    <div class="skill-slot" id="slotSkill1">
-      <div class="skill-key">[1]</div>
-      <div class="skill-name" id="s1Name">替身技能 I</div>
-      <div class="skill-cd" id="s1Cd">就緒</div>
+    <div class="skill-btn" id="actS1">
+      <div class="skill-key">[1] 主動技 I</div>
+      <div class="skill-title" id="nameS1">替身技 I</div>
+      <div class="skill-status" id="cdS1">就緒</div>
     </div>
-    <div class="skill-slot" id="slotSkill2">
-      <div class="skill-key">[2]</div>
-      <div class="skill-name" id="s2Name">替身技能 II</div>
-      <div class="skill-cd" id="s2Cd">就緒</div>
+    <div class="skill-btn" id="actS2">
+      <div class="skill-key">[2] 主動技 II</div>
+      <div class="skill-title" id="nameS2">替身技 II</div>
+      <div class="skill-status" id="cdS2">就緒</div>
     </div>
-    <div class="skill-slot" id="slotUlt">
-      <div class="skill-key">[3 / R]</div>
-      <div class="skill-name" id="ultName">覺醒奧義</div>
-      <div class="skill-cd" id="ultCd">就緒</div>
+    <div class="skill-btn" id="actUlt">
+      <div class="skill-key">[3 / R] 覺醒奧義</div>
+      <div class="skill-title" id="nameUlt">奧義領域</div>
+      <div class="skill-status" id="cdUlt">就緒</div>
     </div>
-    <div class="skill-slot" id="slotDash">
+    <div class="skill-btn" id="actPose">
+      <div class="skill-key">[G] 儀式</div>
+      <div class="skill-title">JOJO 站姿</div>
+      <div class="skill-status" id="cdPose">回SP＋威壓</div>
+    </div>
+    <div class="skill-btn" id="actDash">
       <div class="skill-key">[Shift]</div>
-      <div class="skill-name">替身瞬間移動</div>
-      <div class="skill-cd" id="dashCd">就緒</div>
+      <div class="skill-title">替身瞬步</div>
+      <div class="skill-status" id="cdDash">就緒</div>
     </div>
   </div>
 
-  <!-- 替身技能升級商店 -->
-  <div class="modal-backdrop" id="shopModal">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div class="modal-title" id="shopTitle">替身覺醒與技能升級</div>
+  <!-- 雙軌升級面板 -->
+  <div class="modal-mask" id="shopModal">
+    <div class="manga-modal">
+      <div class="modal-header">
+        <div class="modal-h1">白蛇光碟＆命運雙軌升級（時間已暫停）</div>
         <div style="display:flex; align-items:center; gap:10px;">
-          <span id="shopMoney" style="font-weight:900; color:var(--gold);">$0</span>
-          <button class="btn-mini" id="closeShopBtn">關閉 [Esc]</button>
+          <span id="shopMoneyLabel" style="font-weight:900; color:var(--gold);">￥0</span>
+          <button class="btn-jojo" id="closeShopBtn">關閉 [Esc]</button>
         </div>
       </div>
-      <div class="upgrade-grid" id="upgradeGrid"></div>
+      <div style="font-size:0.8rem; color:var(--cyan); font-weight:900; margin-bottom:8px;">【替身專屬技能樹（質變強化）】</div>
+      <div class="grid-2" id="standUpgradeGrid" style="margin-bottom:16px;"></div>
+      <div style="font-size:0.8rem; color:var(--gold); font-weight:900; margin-bottom:8px;">【本體／命運全域強化（跨替身永久生效）】</div>
+      <div class="grid-2" id="globalUpgradeGrid"></div>
+    </div>
+  </div>
+
+  <!-- 開局塔羅牌三選一 -->
+  <div class="modal-mask" id="tarotModal">
+    <div class="manga-modal">
+      <div class="modal-header">
+        <div class="modal-h1">抽取本局命運塔羅牌（選擇一張流派規則）</div>
+      </div>
+      <div class="grid-2" id="tarotGrid"></div>
     </div>
   </div>
 
   <!-- 開始畫面 -->
-  <div class="overlay-screen" id="startScreen">
-    <div class="jojo-logo">STAND SURGE</div>
-    <p class="jojo-sub">
-      開放 2D 競技場迎戰一波又一波敵人！地上會掉落<strong>替身光碟</strong>、<strong>替身之箭</strong>、<strong>生命果實</strong>與<strong>黃金硬幣</strong>。<br>
-      隨時切換替身、按 <strong>X 消除替身</strong>引爆波紋衝擊並回收資金，用打怪賺的錢升級替身技能，打出你的黃金體驗與白金之星！
+  <div class="overlay-full" id="startOverlay">
+    <div class="title-main">JOJO：黃金之波</div>
+    <p class="title-desc">
+      開放式拼接競技場迎戰無盡敵潮！地面隨機掉落<strong>替身光碟</strong>、<strong>替身之箭</strong>、<strong>黃金麵包</strong>與<strong>財團補給箱</strong>。<br>
+      支援<strong>雙槽換替身 [Q]</strong>、<strong>雙替身共鳴融合 [C]</strong>、<strong>主動消除替身爆破／完美擋刀 [X]</strong>，以及<strong>鎮魂曲進化</strong>與<strong>岸邊露伴漫畫改寫</strong>！
     </p>
-    <button class="start-cta" id="startGameBtn">START 覺醒</button>
+    <button class="cta-big" id="btnStart">START 覺醒黃金精神</button>
   </div>
 
   <!-- 結束畫面 -->
-  <div class="overlay-screen hidden" id="endScreen">
-    <div class="jojo-logo" id="endTitle">YOU DIED</div>
-    <p class="jojo-sub" id="endSummary"></p>
-    <button class="start-cta" id="restartGameBtn">再戰一局</button>
+  <div class="overlay-full hidden" id="endOverlay">
+    <div class="title-main" id="endHeader">RETIRED</div>
+    <p class="title-desc" id="endStats"></p>
+    <button class="cta-big" id="btnRestart">再戰一局</button>
   </div>
 
   <script>
     (() => {
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
+      const colorShiftLayer = document.getElementById("colorShiftLayer");
+      const bannerToast = document.getElementById("bannerToast");
+      const tbcBanner = document.getElementById("tbcBanner");
 
-      const toastEl = document.getElementById("toastBanner");
       let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
+      function showBanner(msg) {
+        bannerToast.textContent = msg;
+        bannerToast.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
+        toastTimer = setTimeout(() => bannerToast.classList.remove("show"), 1850);
       }
 
-      // 音效合成器（免外部音檔，點擊後啟用）
+      // 簡易 Web Audio 處刑曲與打擊音效合成
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       let audioCtx = null;
-      function playTone(freq, type = "sawtooth", duration = 0.09, vol = 0.08, slideTo = null) {
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
-        gain.gain.setValueAtTime(vol, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(now);
-        osc.stop(now + duration);
-      }
-
       function ensureAudio() {
-        if (!audioCtx && AudioCtx) {
-          audioCtx = new AudioCtx();
-        }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
+        if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      }
+      function sfx(freq, type = "sawtooth", dur = 0.08, vol = 0.07, endFreq = null) {
+        if (!audioCtx) return;
+        const t = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
       }
 
-      // 替身資料庫
-      const STANDS = {
+      // 5 大經典替身系譜
+      const STAND_DB = {
         star: {
           id: "star",
           name: "白金之星",
-          cry: "歐啦歐啦歐啦！",
-          color: "#a855f7",
-          glow: "rgba(168, 85, 247, 0.45)",
-          passive: "精密力量：連打攻速極快，暴擊機率與擊退力大幅提升。",
-          rushName: "流星指刺・歐拉連打",
-          s1Name: "星塵拳擊",
-          s1CdMax: 3.2,
-          s2Name: "深呼吸吸氣",
-          s2CdMax: 6.0,
-          ultName: "THE WORLD（時停 3.2s）",
-          ultCdMax: 13.0
+          reqName: "白金之星・鎮魂曲",
+          cry: "オラオラオラオラ！",
+          color: "#b15eff",
+          palette: "#38d9a9",
+          desc: "近戰高速連打型：超高攻速、氣壓震波、消除時釋放連打殘影龍捲風。",
+          rush: "白金歐拉連打",
+          s1: "流星指刺貫穿",
+          s1Cd: 3.0,
+          s2: "白金氣壓震波",
+          s2Cd: 5.2,
+          ult: "白金覺醒・時間暫停",
+          ultCd: 13.0
         },
-        gold: {
-          id: "gold",
-          name: "黃金體驗",
-          cry: "木達木達木達！",
-          color: "#f5c542",
-          glow: "rgba(245, 197, 66, 0.45)",
-          passive: "生命賦予：攻擊命中有機率生成生命能量，並提升金幣掉落加成。",
-          rushName: "生命賦予・木達連打",
-          s1Name: "生命磁場重擊",
-          s1CdMax: 3.5,
-          s2Name: "生命治癒湧泉",
-          s2CdMax: 7.0,
-          ultName: "鎮魂曲・黃金風暴",
-          ultCdMax: 14.0
-        },
-        sticky: {
-          id: "sticky",
-          name: "鋼鏈手指",
-          cry: "阿里阿里阿里！",
-          color: "#38bdf8",
-          glow: "rgba(56, 189, 248, 0.45)",
-          passive: "拉鍊空間：伸長拳擊射程更遠，並可撕裂敵人防禦。",
-          rushName: "拉鍊伸縮・阿里連打",
-          s1Name: "拉鍊空間斬",
-          s1CdMax: 3.0,
-          s2Name: "拉鍊分離衝刺",
-          s2CdMax: 5.0,
-          ultName: "次元拉鍊絞殺",
-          ultCdMax: 12.5
+        world: {
+          id: "world",
+          name: "世界 (THE WORLD)",
+          reqName: "世界・超越天堂",
+          cry: "無駄無駄無駄！ザ・ワールド！",
+          color: "#ffd43b",
+          palette: "#ff2a85",
+          desc: "時間操控型：凍結全場敵人與彈幕並投擲大量飛刀，消除觸發延遲時間爆傷。",
+          rush: "木大高速重拳",
+          s1: "時間停滯飛刀雨",
+          s1Cd: 3.2,
+          s2: "空間瞬移重踢",
+          s2Cd: 5.0,
+          ult: "THE WORLD（全場時停 3.5s）",
+          ultCd: 13.5
         },
         killer: {
           id: "killer",
           name: "殺手皇后",
-          cry: "看招！第一炸彈！",
-          color: "#ff4fa3",
-          glow: "rgba(255, 79, 163, 0.45)",
-          passive: "爆破觸媒：擊殺敵人會引發連鎖爆破，清群怪極度爽快。",
-          rushName: "空氣炸彈・連環爆拳",
-          s1Name: "穿心攻擊（自動追擊）",
-          s1CdMax: 4.0,
-          s2Name: "炸彈觸發引爆",
-          s2CdMax: 5.5,
-          ultName: "敗者食塵・時間回溯爆",
-          ultCdMax: 14.5
+          reqName: "殺手皇后・敗者食塵",
+          cry: "キラークイーン！第一の爆弾！",
+          color: "#ff2a85",
+          palette: "#ffd43b",
+          desc: "爆破陷阱型：擊殺敵人連鎖爆炸，消除替身瞬間引爆全場未爆標記與地雷。",
+          rush: "空氣爆破連拳",
+          s1: "埋設空氣接觸彈",
+          s1Cd: 2.8,
+          s2: "枯萎穿心攻擊",
+          s2Cd: 5.5,
+          ult: "敗者食塵・全場連環爆破",
+          ultCd: 14.0
+        },
+        hierophant: {
+          id: "hierophant",
+          name: "綠色法皇",
+          reqName: "法皇結界・全領域",
+          cry: "エメラルドスプラッシュ！",
+          color: "#38d9a9",
+          palette: "#00e5ff",
+          desc: "遠程彈幕牽引型：扇形綠寶石水花掃射與絲線聚怪，消除將標記敵人拉向中心壓扁。",
+          rush: "綠寶石水花連射",
+          s1: "半徑 20m 法皇結界網",
+          s1Cd: 3.6,
+          s2: "絲線牽引聚怪",
+          s2Cd: 5.0,
+          ult: "全方位綠寶石暴雨",
+          ultCd: 12.5
+        },
+        hand: {
+          id: "hand",
+          name: "轟炸空間",
+          reqName: "轟炸空間・極限削去",
+          cry: "ガオン！空間を削り取る！",
+          color: "#00e5ff",
+          palette: "#b15eff",
+          desc: "空間削去型：揮手削去前方空間將遠處敵人與道具拉到面前，消除留下持續黑洞。",
+          rush: "右手空間削去掌",
+          s1: "空間折疊瞬拉斬",
+          s1Cd: 3.0,
+          s2: "重力空間壓縮",
+          s2Cd: 5.4,
+          ult: "次元崩塌黑洞",
+          ultCd: 13.0
         }
       };
+      const STAND_IDS = Object.keys(STAND_DB);
 
-      const STAND_KEYS = Object.keys(STANDS);
-
-      // 技能升級項目
-      const UPGRADE_DEFS = [
+      // 開局塔羅牌
+      const TAROT_CARDS = [
         {
-          id: "power",
-          name: "替身破壞力（POW）",
-          desc: "提升所有替身普攻與技能傷害 +24%。",
-          baseCost: 45,
-          step: 35
+          id: "fool",
+          title: "0. 愚者 (THE FOOL)",
+          desc: "移動速度 +22%，閃避無敵時間延長 40%，無替身波紋傷害 +50%。"
         },
         {
-          id: "haste",
-          name: "替身連打與冷卻（SPD）",
-          desc: "提升連打攻速 +14% 並縮短技能冷卻 10%。",
-          baseCost: 50,
-          step: 40
+          id: "world_card",
+          title: "XXI. 世界 (THE WORLD)",
+          desc: "所有替身技能冷卻縮短 22%，且時間停止與減速效果持續時間 +1 秒。"
         },
         {
-          id: "area",
-          name: "替身射程與範圍（RNG）",
-          desc: "擴大歐拉連打判定半徑與技能波及範圍 +18%。",
-          baseCost: 45,
-          step: 35
-        },
-        {
-          id: "vitality",
-          name: "波紋體魄與回復（HP）",
-          desc: "最大生命 +25 並立即回復 35 點生命。",
-          baseCost: 40,
-          step: 30
+          id: "death13",
+          title: "XIII. 死神 13 (DEATH 13)",
+          desc: "所有金幣與光碟掉落率翻倍，暴擊傷害 +45%，但不再自然回復生命。"
         }
       ];
 
-      let worldW = window.innerWidth;
-      let worldH = window.innerHeight;
+      // 雙軌升級定義
+      const STAND_UPGRADES = [
+        { id: "rushLv", name: "連打段數與拳影擴散", desc: "提升普攻連打攻速與拳影震波傷害 +28%。", base: 45, step: 35 },
+        { id: "skillLv", name: "主動必殺技質變", desc: "縮短技能冷卻 12%，並擴大技能範圍與附加燃燒/暈眩。", base: 55, step: 45 },
+        { id: "purgeLv", name: "消除替身爆破強化", desc: "擴大消除替身時的爆裂半徑 +25%，返還更多資金與回血。", base: 40, step: 30 }
+      ];
+
+      const GLOBAL_UPGRADES = [
+        { id: "maxHpLv", name: "黃金精神體魄 (Max HP)", desc: "最大生命 +30 並立即回復 40 點生命。", base: 40, step: 30 },
+        { id: "speedLv", name: "波紋疾走腳力 (Move & Magnet)", desc: "移動速度 +10%，資金與道具磁吸範圍 +25%。", base: 35, step: 25 },
+        { id: "greedLv", name: "收成者財運 (￥ Multiplier)", desc: "所有擊殺與道具獲得的資金 ￥ +20%。", base: 50, step: 40 },
+        { id: "overloadLv", name: "白蛇精神負荷上限", desc: "雙替身共鳴負荷累積速度降低 22%，過載爆發傷害 +35%。", base: 60, step: 45 }
+      ];
+
+      let W = window.innerWidth;
+      let H = window.innerHeight;
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        worldW = window.innerWidth;
-        worldH = window.innerHeight;
-        canvas.width = Math.floor(worldW * dpr);
-        canvas.height = Math.floor(worldH * dpr);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       window.addEventListener("resize", resize);
       resize();
 
-      // 遊戲狀態
-      const state = {
+      // 遊戲核心狀態
+      const G = {
         running: false,
         paused: false,
         wave: 1,
+        waveTimer: 48,
         waveKills: 0,
-        waveTarget: 12,
         totalKills: 0,
-        money: 30,
-        hp: 100,
-        maxHp: 100,
-        standId: null, // null 代表無替身
-        standLevels: { power: 1, haste: 1, area: 1, vitality: 1 },
-        cds: { s1: 0, s2: 0, ult: 0, dash: 0 },
-        timeStopTimer: 0,
-        invulnTimer: 0,
+        money: 40,
+        hp: 120,
+        maxHp: 120,
+        sp: 100,
+        maxSp: 100,
+        combo: 0,
+        comboTimer: 0,
+        tarot: null,
+        // 雙替身槽位與共鳴
+        primaryStand: null,
+        subStand: null,
+        fused: false,
+        requiem: false,
+        overload: 0,
+        purgeChainCount: 0,
+        purgeChainTimer: 0,
+        // 等級
+        standUpgrades: { rushLv: 1, skillLv: 1, purgeLv: 1 },
+        globalUpgrades: { maxHpLv: 1, speedLv: 1, greedLv: 1, overloadLv: 1 },
+        // 計時器
+        cds: { s1: 0, s2: 0, ult: 0, dash: 0, pose: 0 },
+        rushCd: 0,
+        hitstop: 0,
+        timeStop: 0,
+        slowMo: 0,
+        invuln: 0,
+        poseTimer: 0,
         shake: 0,
-        rushTimer: 0,
-        player: {
-          x: 0,
-          y: 0,
-          vx: 0,
-          vy: 0,
-          radius: 18,
-          angle: 0,
-          speed: 245
-        },
-        mouse: { x: worldW / 2, y: worldH / 2, down: false },
+        colorShiftTimer: 0,
+        // 露伴寫入的永久規則（最多3條）
+        rohanRules: [],
+        // 赏金任務
+        bounty: { text: "擊殺 25 名敵人", target: 25, progress: 0, reward: 60 },
+        // 玩家座標
+        player: { x: 0, y: 0, radius: 18, angle: 0, baseSpeed: 245 },
+        mouse: { x: W / 2, y: H / 2, down: false },
         keys: new Set(),
+        // 世界實體
         enemies: [],
         pickups: [],
         projectiles: [],
-        explosions: [],
+        mines: [],
+        blackHoles: [],
+        props: [],       // 可破壞街燈/長椅/販賣機
+        interactables: [], // 露伴原稿點、壓路機紅圈
+        sfxPopups: [],   // 擬聲詞（ゴゴゴゴ、オラオラ、メメタァ）
         particles: [],
-        floatingTexts: [],
-        spawnTimer: 0,
-        pickupSpawnTimer: 4.5
+        spawnCd: 0,
+        dropCd: 4
       };
 
-      function getMults() {
-        const lv = state.standLevels;
-        return {
-          dmg: 1 + (lv.power - 1) * 0.24,
-          spd: 1 + (lv.haste - 1) * 0.14,
-          cdScale: Math.pow(0.9, lv.haste - 1),
-          rng: 1 + (lv.area - 1) * 0.18
-        };
+      const MAP_HALF = 1650;
+
+      function triggerColorShift(sec = 1.2) {
+        G.colorShiftTimer = Math.max(G.colorShiftTimer, sec);
+        colorShiftLayer.classList.add("active");
       }
 
-      function addFloatingText(x, y, text, color = "#fff") {
-        state.floatingTexts.push({
-          x, y, text, color, life: 0.85, maxLife: 0.85
+      function spawnSfxText(x, y, text, color = "#ffd43b", scale = 1) {
+        G.sfxPopups.push({
+          x: x + (Math.random() - 0.5) * 26,
+          y: y - 14 + (Math.random() - 0.5) * 16,
+          text,
+          color,
+          scale,
+          rot: (Math.random() - 0.5) * 0.35,
+          life: 0.75,
+          maxLife: 0.75
         });
       }
 
-      function spawnParticles(x, y, color, count = 10, speed = 150) {
-        for (let i = 0; i < count; i++) {
+      function spawnParticles(x, y, color, n = 10, spd = 160) {
+        for (let i = 0; i < n; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = (0.35 + Math.random() * 0.85) * speed;
-          state.particles.push({
+          const v = (0.3 + Math.random() * 0.8) * spd;
+          G.particles.push({
             x, y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            size: 2.5 + Math.random() * 3.5,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v,
+            size: 3 + Math.random() * 4,
             color,
-            life: 0.35 + Math.random() * 0.3,
-            maxLife: 0.65
+            life: 0.32 + Math.random() * 0.25,
+            maxLife: 0.57
           });
         }
       }
 
-      function spawnPickup(x, y, forcedType = null) {
-        let type = forcedType;
-        if (!type) {
-          const r = Math.random();
-          if (r < 0.24) type = "disc";      // 替身光碟
-          else if (r < 0.34) type = "arrow"; // 替身之箭（隨機覺醒強替身）
-          else if (r < 0.52) type = "heal";  // 生命果實
-          else type = "coin";                // 黃金硬幣
+      function getStatMults() {
+        const su = G.standUpgrades;
+        const gu = G.globalUpgrades;
+        const tarotCd = G.tarot === "world_card" ? 0.78 : 1;
+        const tarotSpd = G.tarot === "fool" ? 1.22 : 1;
+        const rohanMoney = G.rohanRules.includes("撿到的錢雙倍") ? 2 : 1;
+        return {
+          rushDmg: (1 + (su.rushLv - 1) * 0.28) * (G.fused ? 1.35 : 1) * (G.requiem ? 1.55 : 1),
+          rushSpd: 1 + (su.rushLv - 1) * 0.16,
+          skillDmg: (1 + (su.skillLv - 1) * 0.26) * (G.fused ? 1.3 : 1) * (G.requiem ? 1.5 : 1),
+          cdScale: Math.pow(0.88, su.skillLv - 1) * tarotCd,
+          purgeMult: 1 + (su.purgeLv - 1) * 0.25,
+          moveSpeed: G.player.baseSpeed * (1 + (gu.speedLv - 1) * 0.1) * tarotSpd * (G.primaryStand ? 1 : 1.26),
+          magnet: 75 * (1 + (gu.speedLv - 1) * 0.25),
+          moneyMult: (1 + (gu.greedLv - 1) * 0.2) * rohanMoney
+        };
+      }
+
+      function addMoney(baseAmt) {
+        const gain = Math.round(baseAmt * getStatMults().moneyMult);
+        G.money += gain;
+        return gain;
+      }
+
+      function initMapProps() {
+        G.props = [];
+        const types = ["街燈", "長椅", "自動販賣機", "木箱"];
+        for (let i = 0; i < 36; i++) {
+          const x = (Math.random() * 2 - 1) * (MAP_HALF - 140);
+          const y = (Math.random() * 2 - 1) * (MAP_HALF - 140);
+          if (Math.hypot(x, y) < 180) continue;
+          G.props.push({
+            x, y,
+            kind: types[i % types.length],
+            hp: 35,
+            radius: 20
+          });
         }
-        const standKey = STAND_KEYS[Math.floor(Math.random() * STAND_KEYS.length)];
-        state.pickups.push({
+
+        // 岸邊露伴漫畫原稿點
+        G.interactables = [
+          {
+            id: "rohan",
+            name: "岸邊露伴的漫畫原稿桌",
+            x: 360,
+            y: -260,
+            radius: 34,
+            cost: 80
+          }
+        ];
+      }
+
+      function spawnPickup(x, y, kind = null, standId = null) {
+        if (!kind) {
+          const r = Math.random();
+          if (r < 0.24) kind = "disc";
+          else if (r < 0.33) kind = "arrow";
+          else if (r < 0.43) kind = "purge_orb";
+          else if (r < 0.56) kind = "bread";
+          else if (r < 0.63) kind = "stone_mask";
+          else kind = "coin";
+        }
+        const sId = standId || STAND_IDS[Math.floor(Math.random() * STAND_IDS.length)];
+        G.pickups.push({
           x, y,
-          type,
-          standKey,
+          kind,
+          standId: sId,
           bob: Math.random() * Math.PI * 2,
-          life: 28
+          life: 32
         });
       }
 
-      function equipStand(standId, sourceLabel = "替身覺醒") {
-        state.standId = standId;
-        state.cds.s1 = 0;
-        state.cds.s2 = 0;
-        state.cds.ult = 0;
-        const st = STANDS[standId];
-        playTone(440, "triangle", 0.16, 0.12, 880);
-        showToast(`${sourceLabel}：【${st.name}】— ${st.cry}`);
+      // 換替身（包含 0.15s 微時停、衝擊波震開小怪、雙槽管理）
+      function equipStand(newId, label = "替身覺醒") {
+        if (G.primaryStand && G.primaryStand !== newId) {
+          if (!G.subStand) {
+            G.subStand = G.primaryStand;
+          } else {
+            // 原替身化作光碟掉落在原地
+            spawnPickup(G.player.x - 36, G.player.y + 24, "disc", G.primaryStand);
+          }
+        }
+        G.primaryStand = newId;
+        G.fused = false;
+        G.requiem = false;
+        G.cds.s1 = 0;
+        G.cds.s2 = 0;
+        G.cds.ult = 0;
+        G.hitstop = 0.15;
+        G.shake = 9;
+        triggerColorShift(0.45);
+
+        const st = STAND_DB[newId];
+        // 登場衝擊波震開貼身小怪
+        for (const e of G.enemies) {
+          const dx = e.x - G.player.x;
+          const dy = e.y - G.player.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d < 170) {
+            e.x += (dx / d) * 75;
+            e.y += (dy / d) * 75;
+            damageEnemy(e, 18, false);
+          }
+        }
+        spawnParticles(G.player.x, G.player.y, st.color, 22, 210);
+        spawnSfxText(G.player.x, G.player.y - 24, "ドドドド", st.color, 1.25);
+        sfx(420, "triangle", 0.16, 0.11, 860);
+        showBanner(`${label}：【${st.name}】${st.cry}`);
         updateHud();
       }
 
-      // 消除替身（JOJO 特色玩法：拔除替身光碟/替身之力，引發波紋衝擊並獲得資金與回血）
-      function purgeStand() {
-        if (!state.standId) {
-          showToast("目前沒有裝備替身！先去撿地上的替身光碟或替身之箭");
+      // 雙槽快速切換 [Q]
+      function swapStandSlots() {
+        if (!G.subStand) {
+          showBanner("副光碟槽為空！再撿一張替身光碟即可雙槽切換或融合");
           return;
         }
-        const oldStand = STANDS[state.standId];
-        state.standId = null;
-        const refund = 25 + state.wave * 8;
-        state.money += refund;
-        const healAmt = Math.round(state.maxHp * 0.2);
-        state.hp = Math.min(state.maxHp, state.hp + healAmt);
-        state.invulnTimer = 0.9;
-        state.shake = 12;
+        const temp = G.primaryStand;
+        G.primaryStand = G.subStand;
+        G.subStand = temp;
+        G.hitstop = 0.12;
+        const st = STAND_DB[G.primaryStand];
+        spawnParticles(G.player.x, G.player.y, st.color, 16, 170);
+        spawnSfxText(G.player.x, G.player.y - 20, "ズキュゥゥン", st.color, 1.15);
+        sfx(540, "triangle", 0.12, 0.09, 780);
+        showBanner(`替身切換 → 【${st.name}】`);
+        updateHud();
+      }
 
-        // 消除替身引發周圍波紋震盪波，擊退並傷害附近敵人
-        const blastRadius = 210 * getMults().rng;
-        state.explosions.push({
-          x: state.player.x,
-          y: state.player.y,
-          r: 16,
-          maxR: blastRadius,
-          color: oldStand.color,
-          life: 0.35,
-          maxLife: 0.35
-        });
-        spawnParticles(state.player.x, state.player.y, oldStand.color, 26, 240);
+      // 雙替身共鳴（白蛇式疊加融合 [C]）
+      function fuseDualStands() {
+        if (!G.primaryStand || !G.subStand) {
+          showBanner("需要同時持有「主替身」與「副光碟槽替身」才能發動共鳴融合！");
+          return;
+        }
+        if (G.fused) {
+          showBanner("已處於雙替身共鳴狀態！");
+          return;
+        }
+        const cost = 60;
+        if (G.money < cost) {
+          showBanner(`雙替身共鳴需要 ￥${cost}！`);
+          return;
+        }
+        G.money -= cost;
+        G.fused = true;
+        G.overload = 15;
+        triggerColorShift(1.1);
+        G.shake = 14;
+        const s1 = STAND_DB[G.primaryStand].name;
+        const s2 = STAND_DB[G.subStand].name;
+        spawnSfxText(G.player.x, G.player.y - 30, "ゴゴゴゴゴ", "#ff2a85", 1.4);
+        sfx(320, "sawtooth", 0.28, 0.12, 960);
+        showBanner(`雙替身共鳴：【${s1}】×【${s2}】能力疊加啟動！`);
+        updateHud();
+      }
 
-        for (const e of state.enemies) {
-          const dx = e.x - state.player.x;
-          const dy = e.y - state.player.y;
-          const dist = Math.hypot(dx, dy) || 1;
-          if (dist <= blastRadius) {
-            damageEnemy(e, 45 * getMults().dmg, (dx / dist) * 420, (dy / dist) * 420);
+      // 消除替身（Stand Purge / 完美解除 / 連鎖抽碟）
+      function purgeStand() {
+        if (!G.primaryStand) {
+          showBanner("目前為無替身「波紋疾走狀態」，撿取光碟可再次覺醒！");
+          return;
+        }
+        const oldStand = STAND_DB[G.primaryStand];
+        const m = getStatMults();
+
+        // 檢查是否為受擊前 0.2s 內的「完美解除（Just Purge）」
+        let perfectParry = false;
+        for (const e of G.enemies) {
+          if (Math.hypot(e.x - G.player.x, e.y - G.player.y) <= e.radius + G.player.radius + 26) {
+            perfectParry = true;
+            break;
           }
         }
 
-        playTone(260, "sawtooth", 0.22, 0.12, 90);
-        addFloatingText(state.player.x, state.player.y - 24, `消除替身 +$${refund}`, "#f5c542");
-        showToast(`已消除【${oldStand.name}】！獲得 +$${refund} 與 +${healAmt} 生命`);
+        // 連鎖抽碟計數
+        if (G.purgeChainTimer > 0) {
+          G.purgeChainCount++;
+        } else {
+          G.purgeChainCount = 1;
+        }
+        G.purgeChainTimer = 10.0;
+
+        const wasOverloaded = G.fused && G.overload >= 85;
+        G.primaryStand = null;
+        G.fused = false;
+        G.requiem = false;
+        G.overload = 0;
+
+        // 重置其他技能冷卻並回血、加錢
+        G.cds.s1 = 0;
+        G.cds.s2 = 0;
+        G.cds.dash = 0;
+        const refund = addMoney((24 + G.wave * 6) * m.purgeMult);
+        const heal = Math.round(22 * m.purgeMult);
+        G.hp = Math.min(G.maxHp, G.hp + heal);
+        G.invuln = Math.max(G.invuln, perfectParry ? 1.4 : 0.75);
+        G.shake = wasOverloaded ? 22 : 13;
+        triggerColorShift(wasOverloaded ? 1.4 : 0.55);
+
+        const blastR = (wasOverloaded ? 340 : 220) * m.purgeMult;
+        const blastDmg = (wasOverloaded ? 130 : 58) * m.purgeMult * m.skillDmg;
+
+        spawnParticles(G.player.x, G.player.y, oldStand.color, 32, 280);
+        spawnSfxText(
+          G.player.x,
+          G.player.y - 26,
+          perfectParry ? "メメタァ！完美解除！" : "ガオン！替身爆裂！",
+          "#ffd43b",
+          1.35
+        );
+        sfx(210, "sawtooth", 0.25, 0.13, 62);
+
+        let blownCount = 0;
+        for (const e of G.enemies) {
+          const dx = e.x - G.player.x;
+          const dy = e.y - G.player.y;
+          const d = Math.hypot(dx, dy) || 1;
+          if (d <= blastR + e.radius) {
+            blownCount++;
+            e.x += (dx / d) * 140;
+            e.y += (dy / d) * 140;
+            damageEnemy(e, blastDmg, true);
+          }
+        }
+
+        // 殺手皇后消除效果：引爆全場地雷
+        if (oldStand.id === "killer") {
+          for (const mine of G.mines) {
+            detonateMine(mine);
+          }
+          G.mines = [];
+        }
+
+        // 轟炸空間消除效果：留下 3 秒空間黑洞
+        if (oldStand.id === "hand") {
+          G.blackHoles.push({ x: G.player.x, y: G.player.y, r: 175, life: 3.0 });
+        }
+
+        // 完美解除減速 2 秒
+        if (perfectParry) {
+          G.slowMo = 2.0;
+        }
+
+        // 10 秒內連鎖抽碟達 3 次：觸發「命運的重力」全圖磁吸＋流星雨
+        if (G.purgeChainCount >= 3) {
+          G.purgeChainCount = 0;
+          for (const it of G.pickups) {
+            it.x = G.player.x + (Math.random() - 0.5) * 40;
+            it.y = G.player.y + (Math.random() - 0.5) * 40;
+          }
+          for (const e of G.enemies) {
+            if (Math.hypot(e.x - G.player.x, e.y - G.player.y) < 420) {
+              damageEnemy(e, 95 * m.skillDmg, true);
+            }
+          }
+          showBanner("隱藏機制【命運的重力】發動！全圖道具磁吸＋流星轟炸！");
+        } else {
+          showBanner(
+            `${perfectParry ? "完美解除（時間減速2s）！" : "消除替身！"}炸飛 ${blownCount} 敵，獲得 ￥${refund} 與 +${heal} HP`
+          );
+        }
         updateHud();
       }
 
-      // 普攻：替身歐拉／木達／阿里／炸彈連打（無替身則為波紋拳）
-      function triggerRushAttack() {
-        if (!state.running || state.paused) return;
+      // JOJO 站姿（G 鍵）
+      function triggerJojoPose() {
+        if (!G.running || G.paused || G.cds.pose > 0) return;
         ensureAudio();
-        const mult = getMults();
-        if (state.rushTimer > 0) return;
+        G.cds.pose = 4.5;
+        G.poseTimer = 0.85;
+        G.sp = Math.min(G.maxSp, G.sp + 45);
+        G.invuln = Math.max(G.invuln, 0.65);
+        triggerColorShift(0.65);
+        spawnSfxText(G.player.x, G.player.y - 34, "ゴゴゴゴゴ", "#ff2a85", 1.45);
+        sfx(330, "triangle", 0.25, 0.1, 660);
 
-        const baseInterval = state.standId === "star" ? 0.14 : 0.19;
-        state.rushTimer = baseInterval / mult.spd;
+        // 威壓震暈周圍雜魚並吸引仇恨
+        for (const e of G.enemies) {
+          const d = Math.hypot(e.x - G.player.x, e.y - G.player.y);
+          if (d < 220) {
+            e.stun = 1.6;
+          }
+        }
+        showBanner("JOJO 站姿！精神威壓震暈周圍敵人並回復 +45 SP！");
+        updateHud();
+      }
 
-        const st = state.standId ? STANDS[state.standId] : null;
-        const reach = (st ? 118 : 84) * mult.rng;
-        const arcHalf = 0.72;
-        const p = state.player;
+      // 普攻連打
+      function doRushAttack() {
+        if (!G.running || G.paused || G.rushCd > 0) return;
+        ensureAudio();
+        const m = getStatMults();
+        const st = G.primaryStand ? STAND_DB[G.primaryStand] : null;
+        const interval = (st && st.id === "star" ? 0.13 : 0.18) / m.rushSpd;
+        G.rushCd = interval;
+
+        const p = G.player;
+        const reach = (st ? (st.id === "hand" || st.id === "hierophant" ? 145 : 122) : 92);
         const dirX = Math.cos(p.angle);
         const dirY = Math.sin(p.angle);
 
-        // 替身拳影特效
-        const fistX = p.x + dirX * (reach * 0.62) + (Math.random() - 0.5) * 34;
-        const fistY = p.y + dirY * (reach * 0.62) + (Math.random() - 0.5) * 34;
-        state.particles.push({
-          x: fistX,
-          y: fistY,
-          vx: dirX * 90,
-          vy: dirY * 90,
-          size: st ? 11 : 7,
-          color: st ? st.color : "#38bdf8",
-          life: 0.14,
-          maxLife: 0.14
-        });
+        // 拳影粒子
+        spawnParticles(
+          p.x + dirX * (reach * 0.65),
+          p.y + dirY * (reach * 0.65),
+          st ? st.color : "#ffd43b",
+          4,
+          120
+        );
+        sfx(st ? 540 + Math.random() * 200 : 340, "square", 0.05, 0.04, 780);
 
-        playTone(st ? 520 + Math.random() * 220 : 320, "square", 0.05, 0.045, 760);
+        // 綠色法皇遠程水花
+        if (st && st.id === "hierophant") {
+          for (let i = -1; i <= 1; i++) {
+            const a = p.angle + i * 0.14;
+            G.projectiles.push({
+              x: p.x + Math.cos(a) * 20,
+              y: p.y + Math.sin(a) * 20,
+              vx: Math.cos(a) * 520,
+              vy: Math.sin(a) * 520,
+              r: 7,
+              dmg: 18 * m.rushDmg,
+              color: st.color,
+              life: 0.75,
+              pierce: 2
+            });
+          }
+        }
 
-        let hitAny = false;
-        for (const e of state.enemies) {
+        // 雙替身共鳴附加追蹤爆破彈
+        if (G.fused) {
+          G.overload = Math.min(100, G.overload + 3.2 / (1 + (G.globalUpgrades.overloadLv - 1) * 0.22));
+          if (Math.random() < 0.35) {
+            G.projectiles.push({
+              x: p.x, y: p.y,
+              vx: dirX * 460, vy: dirY * 460,
+              r: 8, dmg: 22 * m.rushDmg,
+              color: "#ff2a85", life: 0.8, pierce: 1, boom: 75
+            });
+          }
+        }
+
+        let hit = false;
+        for (const e of G.enemies) {
           const dx = e.x - p.x;
           const dy = e.y - p.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist <= reach + e.radius) {
-            const angToE = Math.atan2(dy, dx);
-            let diff = angToE - p.angle;
+          const d = Math.hypot(dx, dy);
+          if (d <= reach + e.radius) {
+            let diff = Math.atan2(dy, dx) - p.angle;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            if (Math.abs(diff) <= arcHalf || dist < 44) {
-              hitAny = true;
-              const critChance = state.standId === "star" ? 0.35 : 0.15;
-              const isCrit = Math.random() < critChance;
-              const baseDmg = (st ? 22 : 13) * mult.dmg * (isCrit ? 1.75 : 1);
-              const kb = state.standId === "star" ? 260 : 160;
-              damageEnemy(e, baseDmg, dirX * kb, dirY * kb, isCrit);
+            if (Math.abs(diff) <= 0.78 || d < 46) {
+              hit = true;
+              const crit = G.rohanRules.includes("我的攻擊必定暴擊") || Math.random() < (st && st.id === "star" ? 0.36 : 0.16);
+              const raw = (st ? 24 : 18) * m.rushDmg * (crit ? 1.75 : 1);
+              e.x += dirX * 14;
+              e.y += dirY * 14;
+              damageEnemy(e, raw, crit);
+            }
+          }
+        }
 
-              // 黃金體驗生命賦予：命中有機率回血
-              if (state.standId === "gold" && Math.random() < 0.12) {
-                state.hp = Math.min(state.maxHp, state.hp + 3);
+        // 打擊可破壞街燈/販賣機
+        for (let i = G.props.length - 1; i >= 0; i--) {
+          const pr = G.props[i];
+          if (Math.hypot(pr.x - (p.x + dirX * 55), pr.y - (p.y + dirY * 55)) <= 56) {
+            pr.hp -= 18;
+            if (pr.hp <= 0) {
+              const gain = addMoney(15);
+              spawnSfxText(pr.x, pr.y, `破壞 +￥${gain}`, "#ffd43b", 0.95);
+              if (Math.random() < 0.35) spawnPickup(pr.x, pr.y, "bread");
+              G.props.splice(i, 1);
+            }
+          }
+        }
+
+        if (hit) {
+          G.sp = Math.min(G.maxSp, G.sp + 2.5);
+          G.shake = Math.max(G.shake, 2.5);
+          if (st && Math.random() < 0.25) {
+            spawnSfxText(p.x + dirX * 50, p.y + dirY * 50, st.id === "world" ? "無駄！" : "オラ！", st.color, 0.9);
+          }
+        }
+      }
+
+      // 主動技 1 [1]
+      function castSkill1() {
+        if (!G.running || G.paused) return;
+        if (!G.primaryStand) {
+          showBanner("無替身狀態下請先撿取替身光碟，或按 X 完美解除！");
+          return;
+        }
+        if (G.cds.s1 > 0 || G.sp < 15) return;
+        ensureAudio();
+        const st = STAND_DB[G.primaryStand];
+        const m = getStatMults();
+        G.sp -= 15;
+        G.cds.s1 = st.s1Cd * m.cdScale;
+        const p = G.player;
+
+        if (st.id === "star") {
+          // 流星指刺貫穿光束
+          const len = 340;
+          const x2 = p.x + Math.cos(p.angle) * len;
+          const y2 = p.y + Math.sin(p.angle) * len;
+          G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(p.angle) * 760, vy: Math.sin(p.angle) * 760, r: 12, dmg: 56 * m.skillDmg, color: st.color, life: 0.45, pierce: 99 });
+          for (const e of G.enemies) {
+            if (segDist(e.x, e.y, p.x, p.y, x2, y2) <= e.radius + 24) damageEnemy(e, 54 * m.skillDmg, true);
+          }
+          spawnSfxText(p.x, p.y - 22, "スターフィンガー！", st.color, 1.15);
+        } else if (st.id === "world") {
+          // 扇形飛刀雨
+          for (let i = -3; i <= 3; i++) {
+            const a = p.angle + i * 0.13;
+            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 580, vy: Math.sin(a) * 580, r: 8, dmg: 36 * m.skillDmg, color: "#ffd43b", life: 0.85, pierce: 2 });
+          }
+          spawnSfxText(p.x, p.y - 22, "チェックメイトだ！", "#ffd43b", 1.15);
+        } else if (st.id === "killer") {
+          // 埋設空氣接觸炸彈
+          G.mines.push({ x: p.x + Math.cos(p.angle) * 45, y: p.y + Math.sin(p.angle) * 45, r: 120, dmg: 78 * m.skillDmg, life: 16 });
+          spawnSfxText(p.x, p.y - 22, "カチッ（第一の爆弾）", "#ff2a85", 1.1);
+        } else if (st.id === "hierophant") {
+          // 半徑 20m 法皇結界網（定身＋傷害）
+          for (const e of G.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= 240) {
+              e.stun = 2.0;
+              damageEnemy(e, 44 * m.skillDmg, false);
+            }
+          }
+          spawnParticles(p.x, p.y, "#38d9a9", 24, 220);
+          spawnSfxText(p.x, p.y - 22, "半径20mエメラルド！", "#38d9a9", 1.15);
+        } else if (st.id === "hand") {
+          // 空間削去瞬拉斬
+          const tx = p.x + Math.cos(p.angle) * 190;
+          const ty = p.y + Math.sin(p.angle) * 190;
+          for (const e of G.enemies) {
+            if (Math.hypot(e.x - tx, e.y - ty) <= 155) {
+              e.x = p.x + Math.cos(p.angle) * 52;
+              e.y = p.y + Math.sin(p.angle) * 52;
+              damageEnemy(e, 64 * m.skillDmg, true);
+            }
+          }
+          spawnSfxText(p.x, p.y - 22, "ガオン！！", "#00e5ff", 1.3);
+        }
+        sfx(620, "sawtooth", 0.14, 0.09, 260);
+        updateHud();
+      }
+
+      // 主動技 2 [2]
+      function castSkill2() {
+        if (!G.running || G.paused || !G.primaryStand) return;
+        if (G.cds.s2 > 0 || G.sp < 20) return;
+        ensureAudio();
+        const st = STAND_DB[G.primaryStand];
+        const m = getStatMults();
+        G.sp -= 20;
+        G.cds.s2 = st.s2Cd * m.cdScale;
+        const p = G.player;
+
+        if (st.id === "killer") {
+          // 枯萎穿心攻擊（自動追擊高溫敵人）
+          const target = getNearestEnemy(600);
+          if (target) {
+            const a = Math.atan2(target.y - p.y, target.x - p.x);
+            G.projectiles.push({
+              x: p.x, y: p.y, vx: Math.cos(a) * 410, vy: Math.sin(a) * 410,
+              r: 12, dmg: 90 * m.skillDmg, color: "#ff2a85", life: 2.2, pierce: 1, homing: true, boom: 140
+            });
+            showBanner("コッチヲ見ロ！（枯萎穿心攻擊出動）");
+          }
+        } else if (st.id === "hierophant") {
+          // 絲線牽引聚怪
+          for (const e of G.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= 320) {
+              e.x = p.x + Math.cos(p.angle) * 85 + (Math.random() - 0.5) * 30;
+              e.y = p.y + Math.sin(p.angle) * 85 + (Math.random() - 0.5) * 30;
+              damageEnemy(e, 32 * m.skillDmg, false);
+            }
+          }
+          showBanner("法皇絲線將敵群集中壓制！");
+        } else {
+          // 通用強力範圍震波＋短暫無敵突進
+          p.x += Math.cos(p.angle) * 110;
+          p.y += Math.sin(p.angle) * 110;
+          G.invuln = Math.max(G.invuln, 0.55);
+          for (const e of G.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= 175) {
+              damageEnemy(e, 62 * m.skillDmg, true);
+            }
+          }
+          spawnParticles(p.x, p.y, st.color, 20, 200);
+          showBanner(`${st.s2} 發動！`);
+        }
+        sfx(480, "triangle", 0.16, 0.09, 920);
+        updateHud();
+      }
+
+      // 覺醒奧義 [3 / R]
+      function castUlt() {
+        if (!G.running || G.paused || !G.primaryStand) return;
+        if (G.cds.ult > 0 || G.sp < 35) return;
+        ensureAudio();
+        const st = STAND_DB[G.primaryStand];
+        const m = getStatMults();
+        G.sp -= 35;
+        G.cds.ult = st.ultCd * m.cdScale;
+        const p = G.player;
+
+        triggerColorShift(2.2);
+        G.shake = 18;
+        sfx(130, "sawtooth", 0.42, 0.14, 48);
+
+        if (st.id === "star" || st.id === "world") {
+          const extra = G.tarot === "world_card" ? 1.0 : 0;
+          G.timeStop = (st.id === "world" ? 3.5 : 2.8) + extra + (G.requiem ? 1.5 : 0);
+          spawnSfxText(p.x, p.y - 34, "ザ・ワールド！時よ止まれ！", "#ffd43b", 1.5);
+          showBanner(`時間停止發動（${G.timeStop.toFixed(1)} 秒）！趁現在瘋狂連打！`);
+        } else if (st.id === "killer") {
+          for (const e of G.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= 360) {
+              damageEnemy(e, 125 * m.skillDmg, true);
+            }
+          }
+          spawnParticles(p.x, p.y, "#ff2a85", 40, 320);
+          spawnSfxText(p.x, p.y - 34, "バイツァ・ダスト！！", "#ff2a85", 1.5);
+          showBanner("敗者食塵！全範圍連鎖爆破！");
+        } else if (st.id === "hierophant") {
+          for (let i = 0; i < 16; i++) {
+            const a = (Math.PI * 2 * i) / 16;
+            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 10, dmg: 72 * m.skillDmg, color: "#38d9a9", life: 0.9, pierce: 99 });
+          }
+          spawnSfxText(p.x, p.y - 34, "全領域エメラルド！", "#38d9a9", 1.45);
+          showBanner("法皇全領域綠寶石暴雨！");
+        } else if (st.id === "hand") {
+          G.blackHoles.push({ x: p.x + Math.cos(p.angle) * 120, y: p.y + Math.sin(p.angle) * 120, r: 240, life: 4.2 });
+          spawnSfxText(p.x, p.y - 34, "次元削り取り！！", "#00e5ff", 1.45);
+          showBanner("次元崩塌黑洞展開！");
+        }
+        updateHud();
+      }
+
+      // 替身瞬步 [Shift]
+      function castDash() {
+        if (!G.running || G.paused || G.cds.dash > 0) return;
+        ensureAudio();
+        const m = getStatMults();
+        G.cds.dash = 1.3 * m.cdScale;
+        G.invuln = Math.max(G.invuln, G.tarot === "fool" ? 0.55 : 0.38);
+        G.player.x += Math.cos(G.player.angle) * 135;
+        G.player.y += Math.sin(G.player.angle) * 135;
+        spawnParticles(G.player.x, G.player.y, G.primaryStand ? STAND_DB[G.primaryStand].color : "#ffd43b", 12, 160);
+        sfx(620, "sine", 0.08, 0.07, 940);
+      }
+
+      function detonateMine(mine) {
+        spawnParticles(mine.x, mine.y, "#ff2a85", 22, 240);
+        spawnSfxText(mine.x, mine.y, "ドゴォォン！", "#ff2a85", 1.25);
+        for (const e of G.enemies) {
+          if (Math.hypot(e.x - mine.x, e.y - mine.y) <= mine.r + e.radius) {
+            damageEnemy(e, mine.dmg, true);
+          }
+        }
+      }
+
+      // 互動與拾取 [F]
+      function handleInteract(autoOnly = false) {
+        const p = G.player;
+        const mag = autoOnly ? getStatMults().magnet : 95;
+
+        // 檢查地圖機關（岸邊露伴漫畫桌、壓路機紅圈）
+        if (!autoOnly) {
+          for (const inter of G.interactables) {
+            if (Math.hypot(inter.x - p.x, inter.y - p.y) <= inter.radius + 36) {
+              if (inter.id === "rohan") {
+                if (G.rohanRules.length >= 3) {
+                  showBanner("岸邊露伴：你身上已經寫滿 3 條天堂之門規則了！");
+                  return;
+                }
+                if (G.money < inter.cost) {
+                  showBanner(`岸邊露伴需要 ￥${inter.cost} 才願意動筆！`);
+                  return;
+                }
+                const pool = ["我不會被擊退", "我的攻擊必定暴擊", "撿到的錢雙倍"].filter(r => !G.rohanRules.includes(r));
+                if (pool.length > 0) {
+                  G.money -= inter.cost;
+                  const rule = pool[Math.floor(Math.random() * pool.length)];
+                  G.rohanRules.push(rule);
+                  triggerColorShift(0.9);
+                  spawnSfxText(p.x, p.y - 30, "ヘブンズ・ドアー！", "#ffd43b", 1.35);
+                  showBanner(`天堂之門寫入永久規則：「${rule}」！`);
+                  updateHud();
+                  return;
+                }
               }
             }
           }
         }
-        if (hitAny) state.shake = Math.max(state.shake, 3);
-      }
 
-      // 替身技能 1
-      function useSkill1() {
-        if (!state.running || state.paused || !state.standId) {
-          if (!state.standId) showToast("尚未裝備替身，無法發動替身技能");
-          return;
-        }
-        if (state.cds.s1 > 0) return;
-        ensureAudio();
-        const st = STANDS[state.standId];
-        const mult = getMults();
-        state.cds.s1 = st.s1CdMax * mult.cdScale;
-        const p = state.player;
-
-        if (state.standId === "star") {
-          // 星塵重拳震波
-          const r = 165 * mult.rng;
-          state.explosions.push({ x: p.x + Math.cos(p.angle) * 65, y: p.y + Math.sin(p.angle) * 65, r: 12, maxR: r, color: st.color, life: 0.25, maxLife: 0.25 });
-          state.shake = 8;
-          playTone(190, "sawtooth", 0.18, 0.1, 65);
-          for (const e of state.enemies) {
-            const cx = p.x + Math.cos(p.angle) * 65;
-            const cy = p.y + Math.sin(p.angle) * 65;
-            const d = Math.hypot(e.x - cx, e.y - cy);
-            if (d <= r + e.radius) {
-              damageEnemy(e, 52 * mult.dmg, Math.cos(p.angle) * 340, Math.sin(p.angle) * 340, true);
-            }
-          }
-          showToast("星塵拳擊！");
-        } else if (state.standId === "gold") {
-          // 生命磁場投射生命之芽
-          for (let i = -2; i <= 2; i++) {
-            const a = p.angle + i * 0.16;
-            state.projectiles.push({
-              x: p.x + Math.cos(a) * 24,
-              y: p.y + Math.sin(a) * 24,
-              vx: Math.cos(a) * 460,
-              vy: Math.sin(a) * 460,
-              radius: 9,
-              dmg: 34 * mult.dmg,
-              color: "#f5c542",
-              life: 0.9,
-              pierce: 2
-            });
-          }
-          playTone(580, "triangle", 0.14, 0.09, 920);
-          showToast("生命磁場發射！");
-        } else if (state.standId === "sticky") {
-          // 拉鍊空間斬（直線貫穿）
-          const len = 290 * mult.rng;
-          const x2 = p.x + Math.cos(p.angle) * len;
-          const y2 = p.y + Math.sin(p.angle) * len;
-          state.projectiles.push({
-            x: p.x, y: p.y,
-            vx: Math.cos(p.angle) * 650,
-            vy: Math.sin(p.angle) * 650,
-            radius: 14,
-            dmg: 48 * mult.dmg,
-            color: "#38bdf8",
-            life: 0.45,
-            pierce: 99
-          });
-          for (const e of state.enemies) {
-            const d = pointToSegmentDist(e.x, e.y, p.x, p.y, x2, y2);
-            if (d <= e.radius + 26 * mult.rng) {
-              damageEnemy(e, 46 * mult.dmg, Math.cos(p.angle) * 220, Math.sin(p.angle) * 220);
-            }
-          }
-          playTone(740, "sawtooth", 0.14, 0.08, 300);
-          showToast("拉鍊空間斬！");
-        } else if (state.standId === "killer") {
-          // 穿心攻擊：自動飛向最近敵人引爆
-          const nearest = getNearestEnemy(520);
-          if (nearest) {
-            const ang = Math.atan2(nearest.y - p.y, nearest.x - p.x);
-            state.projectiles.push({
-              x: p.x, y: p.y,
-              vx: Math.cos(ang) * 430,
-              vy: Math.sin(ang) * 430,
-              radius: 10,
-              dmg: 65 * mult.dmg,
-              color: "#ff4fa3",
-              life: 1.4,
-              pierce: 1,
-              homing: true,
-              explosive: 115 * mult.rng
-            });
-            playTone(400, "square", 0.15, 0.09, 210);
-            showToast("穿心攻擊鎖定目標！");
-          } else {
-            state.cds.s1 = 0.5;
-            showToast("附近沒有可鎖定的敵人");
-          }
-        }
-        updateHud();
-      }
-
-      // 替身技能 2
-      function useSkill2() {
-        if (!state.running || state.paused || !state.standId) {
-          if (!state.standId) showToast("尚未裝備替身，無法發動替身技能");
-          return;
-        }
-        if (state.cds.s2 > 0) return;
-        ensureAudio();
-        const st = STANDS[state.standId];
-        const mult = getMults();
-        state.cds.s2 = st.s2CdMax * mult.cdScale;
-        const p = state.player;
-
-        if (state.standId === "star") {
-          // 深呼吸：回血 + 提升移速與連打
-          state.hp = Math.min(state.maxHp, state.hp + 28);
-          state.rushTimer = 0;
-          state.invulnTimer = Math.max(state.invulnTimer, 0.8);
-          spawnParticles(p.x, p.y, "#a855f7", 18, 160);
-          addFloatingText(p.x, p.y - 22, "+28 HP", "#22c55e");
-          playTone(500, "sine", 0.2, 0.1, 820);
-          showToast("深呼吸！恢復體力並重置連打");
-        } else if (state.standId === "gold") {
-          // 生命治癒湧泉
-          const heal = Math.round(state.maxHp * 0.32);
-          state.hp = Math.min(state.maxHp, state.hp + heal);
-          state.explosions.push({ x: p.x, y: p.y, r: 10, maxR: 150 * mult.rng, color: "#22c55e", life: 0.32, maxLife: 0.32 });
-          addFloatingText(p.x, p.y - 22, `+${heal} HP`, "#22c55e");
-          playTone(440, "sine", 0.24, 0.1, 880);
-          showToast("生命治癒湧泉！");
-        } else if (state.standId === "sticky") {
-          // 拉鍊分離衝刺
-          const dist = 190 * mult.rng;
-          p.x += Math.cos(p.angle) * dist;
-          p.y += Math.sin(p.angle) * dist;
-          state.invulnTimer = Math.max(state.invulnTimer, 0.7);
-          spawnParticles(p.x, p.y, "#38bdf8", 16, 190);
-          playTone(620, "triangle", 0.15, 0.09, 980);
-          showToast("拉鍊分離突進！");
-        } else if (state.standId === "killer") {
-          // 引爆周圍所有敵人身上炸彈印記
-          const r = 190 * mult.rng;
-          state.explosions.push({ x: p.x, y: p.y, r: 15, maxR: r, color: "#ff4fa3", life: 0.3, maxLife: 0.3 });
-          state.shake = 10;
-          playTone(150, "sawtooth", 0.22, 0.12, 55);
-          for (const e of state.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= r + e.radius) {
-              damageEnemy(e, 58 * mult.dmg, (e.x - p.x) * 2.5, (e.y - p.y) * 2.5, true);
-            }
-          }
-          showToast("炸彈引爆！");
-        }
-        updateHud();
-      }
-
-      // 覺醒奧義（3 / R）
-      function useUlt() {
-        if (!state.running || state.paused || !state.standId) {
-          if (!state.standId) showToast("尚未裝備替身，無法發動覺醒奧義");
-          return;
-        }
-        if (state.cds.ult > 0) return;
-        ensureAudio();
-        const st = STANDS[state.standId];
-        const mult = getMults();
-        state.cds.ult = st.ultCdMax * mult.cdScale;
-        const p = state.player;
-
-        if (state.standId === "star") {
-          // THE WORLD：時間停止 3.2 秒！敵人凍結，玩家可自由猛攻
-          state.timeStopTimer = 3.2;
-          state.shake = 14;
-          playTone(140, "sawtooth", 0.45, 0.14, 52);
-          showToast("THE WORLD！時間暫停！");
-        } else if (state.standId === "gold") {
-          // 鎮魂曲：全場生命光束與回血
-          const r = 340 * mult.rng;
-          state.explosions.push({ x: p.x, y: p.y, r: 20, maxR: r, color: "#f5c542", life: 0.45, maxLife: 0.45 });
-          state.hp = Math.min(state.maxHp, state.hp + 35);
-          state.shake = 12;
-          for (const e of state.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= r) {
-              damageEnemy(e, 85 * mult.dmg, 0, 0, true);
-            }
-          }
-          playTone(523, "triangle", 0.35, 0.12, 1046);
-          showToast("黃金體驗鎮魂曲！");
-        } else if (state.standId === "sticky") {
-          // 次元拉鍊絞殺：八方向空間刀刃
-          for (let i = 0; i < 8; i++) {
-            const a = (Math.PI * 2 * i) / 8;
-            state.projectiles.push({
-              x: p.x, y: p.y,
-              vx: Math.cos(a) * 520,
-              vy: Math.sin(a) * 520,
-              radius: 13,
-              dmg: 62 * mult.dmg,
-              color: "#38bdf8",
-              life: 0.75,
-              pierce: 99
-            });
-          }
-          playTone(660, "sawtooth", 0.25, 0.1, 220);
-          showToast("次元拉鍊八方斬！");
-        } else if (state.standId === "killer") {
-          // 敗者食塵：大範圍連環爆破
-          const r = 300 * mult.rng;
-          state.explosions.push({ x: p.x, y: p.y, r: 20, maxR: r, color: "#ff4fa3", life: 0.42, maxLife: 0.42 });
-          state.shake = 16;
-          playTone(120, "sawtooth", 0.35, 0.14, 45);
-          for (const e of state.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= r) {
-              damageEnemy(e, 95 * mult.dmg, (e.x - p.x) * 3, (e.y - p.y) * 3, true);
-            }
-          }
-          showToast("BITE THE DUST！連環爆破！");
-        }
-        updateHud();
-      }
-
-      // 替身瞬移衝刺（Shift）
-      function useDash() {
-        if (!state.running || state.paused) return;
-        if (state.cds.dash > 0) return;
-        ensureAudio();
-        const mult = getMults();
-        state.cds.dash = 1.35 * mult.cdScale;
-        state.invulnTimer = Math.max(state.invulnTimer, 0.35);
-        const p = state.player;
-        const dashDist = state.standId ? 135 : 95;
-        p.x += Math.cos(p.angle) * dashDist;
-        p.y += Math.sin(p.angle) * dashDist;
-        spawnParticles(p.x, p.y, state.standId ? STANDS[state.standId].color : "#94a3b8", 12, 160);
-        playTone(600, "sine", 0.08, 0.07, 900);
-      }
-
-      // 撿取地上道具（F 鍵或走近自動拾取）
-      function pickupNearby(autoOnly = false) {
-        const p = state.player;
-        for (let i = state.pickups.length - 1; i >= 0; i--) {
-          const item = state.pickups[i];
-          const d = Math.hypot(item.x - p.x, item.y - p.y);
-          const grabRadius = autoOnly ? (item.type === "coin" || item.type === "heal" ? 48 : 32) : 64;
-          if (d <= grabRadius) {
-            if (item.type === "coin") {
-              const bonus = state.standId === "gold" ? 1.35 : 1;
-              const amt = Math.round((12 + state.wave * 3) * bonus);
-              state.money += amt;
-              addFloatingText(item.x, item.y - 12, `+$${amt}`, "#f5c542");
-              playTone(980, "sine", 0.07, 0.06, 1320);
-              state.pickups.splice(i, 1);
-            } else if (item.type === "heal") {
-              const amt = 26;
-              state.hp = Math.min(state.maxHp, state.hp + amt);
-              addFloatingText(item.x, item.y - 12, `+${amt} HP`, "#22c55e");
-              playTone(540, "sine", 0.12, 0.07, 780);
-              state.pickups.splice(i, 1);
-            } else if (item.type === "disc") {
-              equipStand(item.standKey, "替身光碟");
-              state.pickups.splice(i, 1);
-            } else if (item.type === "arrow") {
-              const randStand = STAND_KEYS[Math.floor(Math.random() * STAND_KEYS.length)];
-              equipStand(randStand, "替身之箭穿刺");
-              state.pickups.splice(i, 1);
+        // 拾取地上道具
+        for (let i = G.pickups.length - 1; i >= 0; i--) {
+          const it = G.pickups[i];
+          const d = Math.hypot(it.x - p.x, it.y - p.y);
+          const isAutoItem = it.kind === "coin" || it.kind === "bread";
+          if (autoOnly && !isAutoItem && d > 34) continue;
+          if (d <= (isAutoItem ? mag : 58)) {
+            if (it.kind === "coin") {
+              const g = addMoney(12 + G.wave * 3);
+              spawnSfxText(it.x, it.y, `+￥${g}`, "#ffd43b", 0.85);
+              sfx(960, "sine", 0.06, 0.05, 1320);
+              G.pickups.splice(i, 1);
+            } else if (it.kind === "bread") {
+              G.hp = Math.min(G.maxHp, G.hp + 30);
+              G.sp = Math.min(G.maxSp, G.sp + 25);
+              spawnSfxText(it.x, it.y, "黃金麵包 +30HP", "#38d9a9", 0.95);
+              sfx(540, "sine", 0.1, 0.07, 820);
+              G.pickups.splice(i, 1);
+            } else if (it.kind === "stone_mask") {
+              G.hp = Math.min(G.maxHp, G.hp + 45);
+              G.sp = G.maxSp;
+              G.invuln = 2.0;
+              triggerColorShift(1.0);
+              spawnSfxText(it.x, it.y, "俺は人間をやめるぞ！", "#ff2a85", 1.2);
+              showBanner("石鬼面共鳴！生命與精神能量大幅回復！");
+              G.pickups.splice(i, 1);
+            } else if (it.kind === "purge_orb") {
+              G.pickups.splice(i, 1);
+              purgeStand();
+            } else if (it.kind === "disc") {
+              G.pickups.splice(i, 1);
+              equipStand(it.standId, "拾取替身光碟");
+            } else if (it.kind === "arrow") {
+              G.pickups.splice(i, 1);
+              if (G.primaryStand && G.standUpgrades.rushLv >= 3 && !G.requiem) {
+                G.requiem = true;
+                triggerColorShift(2.0);
+                showBanner(`傳說進化！【${STAND_DB[G.primaryStand].reqName}】覺醒！`);
+              } else {
+                equipStand(STAND_IDS[Math.floor(Math.random() * STAND_IDS.length)], "替身之箭穿刺");
+              }
             }
             updateHud();
           }
@@ -1102,660 +1509,816 @@
 
       function spawnEnemy() {
         const ang = Math.random() * Math.PI * 2;
-        const dist = Math.max(worldW, worldH) * 0.52 + 80;
-        const x = state.player.x + Math.cos(ang) * dist;
-        const y = state.player.y + Math.sin(ang) * dist;
+        const dist = Math.max(W, H) * 0.54 + 70;
+        const x = Math.max(-MAP_HALF + 40, Math.min(MAP_HALF - 40, G.player.x + Math.cos(ang) * dist));
+        const y = Math.max(-MAP_HALF + 40, Math.min(MAP_HALF - 40, G.player.y + Math.sin(ang) * dist));
 
-        const roll = Math.random();
-        let kind = "thug";
-        if (state.wave >= 2 && roll < 0.25) kind = "brute";
-        if (state.wave >= 3 && roll > 0.78) kind = "vampire";
+        const scale = 1 + (G.wave - 1) * 0.24;
+        const isBoss = G.wave % 5 === 0 && G.enemies.filter(e => e.isBoss).length === 0;
+        const isElite = !isBoss && G.wave >= 3 && Math.random() < 0.16;
 
-        const waveScale = 1 + (state.wave - 1) * 0.22;
-        const cfg = {
-          thug: { radius: 16, hp: 34 * waveScale, speed: 95 + state.wave * 4, dmg: 10 + state.wave * 2, color: "#ef4444", reward: 8 },
-          brute: { radius: 24, hp: 82 * waveScale, speed: 65 + state.wave * 2.5, dmg: 16 + state.wave * 3, color: "#f97316", reward: 16 },
-          vampire: { radius: 18, hp: 52 * waveScale, speed: 128 + state.wave * 4.5, dmg: 14 + state.wave * 2.5, color: "#e11d48", reward: 15 }
-        }[kind];
-
-        state.enemies.push({
+        G.enemies.push({
           x, y,
-          vx: 0, vy: 0,
-          radius: cfg.radius,
-          hp: cfg.hp,
-          maxHp: cfg.hp,
-          speed: cfg.speed,
-          dmg: cfg.dmg,
-          color: cfg.color,
-          reward: cfg.reward,
-          hitFlash: 0
+          radius: isBoss ? 34 : (isElite ? 23 : 16),
+          hp: (isBoss ? 480 : (isElite ? 110 : 38)) * scale,
+          maxHp: (isBoss ? 480 : (isElite ? 110 : 38)) * scale,
+          speed: isBoss ? 88 : (isElite ? 105 : 96 + G.wave * 3.5),
+          dmg: isBoss ? 22 : (isElite ? 15 : 9 + G.wave * 1.5),
+          color: isBoss ? "#ff2a85" : (isElite ? "#f59f00" : "#64748b"),
+          reward: isBoss ? 120 : (isElite ? 28 : 10),
+          isBoss,
+          isElite,
+          stun: 0,
+          flash: 0
         });
       }
 
-      function damageEnemy(e, dmg, kx = 0, ky = 0, isCrit = false) {
-        e.hp -= dmg;
-        e.vx += kx;
-        e.vy += ky;
-        e.hitFlash = 0.1;
-        addFloatingText(e.x, e.y - e.radius - 6, `${Math.round(dmg)}${isCrit ? "!" : ""}`, isCrit ? "#f5c542" : "#ffffff");
-        spawnParticles(e.x, e.y, e.color, 5, 110);
+      function damageEnemy(e, dmg, isCrit = false) {
+        // 無替身波紋狀態對菁英/Boss 額外特攻 +35%
+        const hamonBonus = !G.primaryStand && (e.isElite || e.isBoss) ? 1.35 : 1;
+        const finalDmg = dmg * hamonBonus;
+        e.hp -= finalDmg;
+        e.flash = 0.1;
+
+        G.combo++;
+        G.comboTimer = 2.6;
+        if (G.combo === 10) spawnSfxText(G.player.x, G.player.y - 40, "ドドド (10 HIT!)", "#00e5ff", 1.15);
+        if (G.combo === 50) spawnSfxText(G.player.x, G.player.y - 40, "オラオラオラ (50 HIT!)", "#b15eff", 1.3);
+        if (G.combo === 100) spawnSfxText(G.player.x, G.player.y - 40, "無駄無駄無駄 (100 HIT!)", "#ffd43b", 1.45);
+        if (G.combo === 300) {
+          triggerColorShift(2.5);
+          showBanner("300 連擊突破！處刑曲高潮・黃金精神燃燒！");
+        }
 
         if (e.hp <= 0) {
-          const idx = state.enemies.indexOf(e);
-          if (idx !== -1) state.enemies.splice(idx, 1);
+          const idx = G.enemies.indexOf(e);
+          if (idx !== -1) G.enemies.splice(idx, 1);
 
-          state.totalKills++;
-          state.waveKills++;
-          const coinGain = e.reward + Math.floor(Math.random() * 6);
-          state.money += coinGain;
-          addFloatingText(e.x, e.y - 16, `+$${coinGain}`, "#f5c542");
+          G.totalKills++;
+          G.waveKills++;
+          G.bounty.progress++;
+          if (G.bounty.progress >= G.bounty.target) {
+            const bGain = addMoney(G.bounty.reward);
+            showBanner(`賞金達成！獲得額外 ￥${bGain}！`);
+            G.bounty.target += 15;
+            G.bounty.progress = 0;
+            G.bounty.reward += 25;
+          }
 
-          // 殺手皇后：擊殺連鎖爆炸
-          if (state.standId === "killer") {
-            const br = 88 * getMults().rng;
-            state.explosions.push({ x: e.x, y: e.y, r: 8, maxR: br, color: "#ff4fa3", life: 0.22, maxLife: 0.22 });
-            for (const other of state.enemies) {
-              if (Math.hypot(other.x - e.x, other.y - e.y) <= br + other.radius) {
-                other.hp -= 24 * getMults().dmg;
+          const gain = addMoney(e.reward);
+          spawnParticles(e.x, e.y, e.color, e.isBoss ? 36 : 8, e.isBoss ? 280 : 130);
+          spawnSfxText(e.x, e.y, `+￥${gain}`, "#ffd43b", e.isBoss ? 1.3 : 0.85);
+
+          // 殺手皇后被動：擊殺連鎖爆破
+          if (G.primaryStand === "killer") {
+            for (const other of G.enemies) {
+              if (Math.hypot(other.x - e.x, other.y - e.y) <= 95 + other.radius) {
+                other.hp -= 28 * getStatMults().skillDmg;
               }
             }
           }
 
-          // 掉落道具
-          if (Math.random() < 0.26) {
+          if (e.isBoss) {
+            triggerColorShift(1.5);
+            spawnPickup(e.x, e.y, "arrow");
+            showBanner("替身使者首領擊破！掉落傳說替身之箭！");
+          } else if (Math.random() < (G.tarot === "death13" ? 0.45 : 0.24)) {
             spawnPickup(e.x, e.y);
           }
-
-          // 波次推進
-          if (state.waveKills >= state.waveTarget) {
-            state.wave++;
-            state.waveKills = 0;
-            state.waveTarget = Math.round(12 + state.wave * 5);
-            const bonus = 30 + state.wave * 10;
-            state.money += bonus;
-            // 每波必定掉落一顆替身光碟或替身之箭讓玩家換替身
-            const dropType = state.wave % 3 === 0 ? "arrow" : "disc";
-            spawnPickup(state.player.x + 90, state.player.y - 60, dropType);
-            playTone(660, "triangle", 0.25, 0.1, 990);
-            showToast(`第 ${state.wave} 波來襲！通關獎勵 +$${bonus}，地上出現替身道具！`);
-          }
-          updateHud();
         }
       }
 
-      function getNearestEnemy(maxRange) {
-        let best = null;
-        let bestD = maxRange;
-        for (const e of state.enemies) {
-          const d = Math.hypot(e.x - state.player.x, e.y - state.player.y);
-          if (d < bestD) {
-            bestD = d;
-            best = e;
-          }
+      function getNearestEnemy(maxR) {
+        let best = null, bestD = maxR;
+        for (const e of G.enemies) {
+          const d = Math.hypot(e.x - G.player.x, e.y - G.player.y);
+          if (d < bestD) { bestD = d; best = e; }
         }
         return best;
       }
 
-      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+      function segDist(px, py, x1, y1, x2, y2) {
         const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
         if (l2 === 0) return Math.hypot(px - x1, py - y1);
-        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
-        t = Math.max(0, Math.min(1, t));
+        const t = Math.max(0, Math.min(1, ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2));
         return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
       }
 
       function updateHud() {
-        document.getElementById("waveText").textContent = `波次 ${state.wave} (${state.waveKills}/${state.waveTarget})`;
-        document.getElementById("moneyText").textContent = `💰 $${state.money}`;
-        document.getElementById("killText").textContent = `擊破 ${state.totalKills}`;
-        const pct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
-        document.getElementById("hpBar").style.width = `${pct}%`;
-        document.getElementById("hpLabel").textContent = `生命 ${Math.ceil(state.hp)} / ${state.maxHp}`;
+        document.getElementById("waveHud").textContent = `WAVE ${G.wave} (${Math.ceil(G.waveTimer)}s)`;
+        document.getElementById("moneyHud").textContent = `￥${G.money}`;
+        document.getElementById("killHud").textContent = `擊破 ${G.totalKills}`;
+        document.getElementById("tarotHud").textContent = G.tarot ? `[${TAROT_CARDS.find(t => t.id === G.tarot).title.split(" ")[1]}]` : "";
 
-        const badge = document.getElementById("standBadge");
-        const passiveEl = document.getElementById("standPassiveText");
-        if (state.standId) {
-          const st = STANDS[state.standId];
-          badge.textContent = `替身：${st.name}`;
-          badge.style.background = `${st.color}28`;
-          badge.style.borderColor = st.color;
-          badge.style.color = "#ffffff";
-          passiveEl.textContent = st.passive;
+        document.getElementById("hpFill").style.width = `${Math.max(0, (G.hp / G.maxHp) * 100)}%`;
+        document.getElementById("spFill").style.width = `${Math.max(0, (G.sp / G.maxSp) * 100)}%`;
+        document.getElementById("vitalText").textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp} ・ SP ${Math.floor(G.sp)}/${G.maxSp}`;
 
-          document.getElementById("rushName").textContent = st.rushName;
-          document.getElementById("s1Name").textContent = st.s1Name;
-          document.getElementById("s2Name").textContent = st.s2Name;
-          document.getElementById("ultName").textContent = st.ultName;
+        const vitalBox = document.getElementById("vitalBox");
+        vitalBox.classList.toggle("danger-pulse", G.hp / G.maxHp < 0.22);
+
+        const ovTrack = document.getElementById("overloadTrack");
+        if (G.fused) {
+          ovTrack.style.display = "block";
+          document.getElementById("overloadFill").style.width = `${G.overload}%`;
         } else {
-          badge.textContent = "無替身（肉身波紋）";
-          badge.style.background = "rgba(255,255,255,0.07)";
-          badge.style.borderColor = "rgba(255,255,255,0.2)";
-          badge.style.color = "#cbd5e1";
-          passiveEl.textContent = "撿起地上「替身光碟 / 替身之箭」獲得替身；按 X 可消除替身換取波紋爆發與資金。";
-
-          document.getElementById("rushName").textContent = "波紋疾走拳";
-          document.getElementById("s1Name").textContent = "需替身 [1]";
-          document.getElementById("s2Name").textContent = "需替身 [2]";
-          document.getElementById("ultName").textContent = "需替身 [3]";
+          ovTrack.style.display = "none";
         }
 
-        document.getElementById("s1Cd").textContent = state.cds.s1 > 0 ? `${state.cds.s1.toFixed(1)}s` : "就緒";
-        document.getElementById("s2Cd").textContent = state.cds.s2 > 0 ? `${state.cds.s2.toFixed(1)}s` : "就緒";
-        document.getElementById("ultCd").textContent = state.timeStopTimer > 0 ? `時停 ${state.timeStopTimer.toFixed(1)}s` : (state.cds.ult > 0 ? `${state.cds.ult.toFixed(1)}s` : "就緒");
-        document.getElementById("dashCd").textContent = state.cds.dash > 0 ? `${state.cds.dash.toFixed(1)}s` : "就緒";
+        const pChip = document.getElementById("slotPrimaryChip");
+        const sChip = document.getElementById("slotSubChip");
+        const descHud = document.getElementById("standDescHud");
+
+        if (G.primaryStand) {
+          const st = STAND_DB[G.primaryStand];
+          const title = G.requiem ? st.reqName : st.name;
+          pChip.textContent = `主替身：${title}${G.fused ? "【共鳴】" : ""}`;
+          pChip.style.borderColor = st.color;
+          pChip.style.color = st.color;
+          descHud.textContent = st.desc;
+
+          document.getElementById("nameRush").textContent = st.rush;
+          document.getElementById("nameS1").textContent = st.s1;
+          document.getElementById("nameS2").textContent = st.s2;
+          document.getElementById("nameUlt").textContent = st.ult;
+        } else {
+          pChip.textContent = "主替身：無（波紋疾走狀態）";
+          pChip.style.borderColor = "#ffd43b";
+          pChip.style.color = "#ffd43b";
+          descHud.textContent = "無替身狀態：移速大幅提升、閃避更長，普攻為波紋疾走掌（對菁英/Boss +35% 特攻）。";
+
+          document.getElementById("nameRush").textContent = "波紋疾走掌";
+          document.getElementById("nameS1").textContent = "需裝備替身 [1]";
+          document.getElementById("nameS2").textContent = "需裝備替身 [2]";
+          document.getElementById("nameUlt").textContent = "需裝備替身 [3]";
+        }
+
+        if (G.subStand) {
+          const sub = STAND_DB[G.subStand];
+          sChip.textContent = `副光碟槽：${sub.name}`;
+          sChip.style.color = sub.color;
+        } else {
+          sChip.textContent = "副光碟槽：空";
+          sChip.style.color = "#94a3b8";
+        }
+
+        document.getElementById("cdS1").textContent = G.cds.s1 > 0 ? `${G.cds.s1.toFixed(1)}s` : "就緒 (15 SP)";
+        document.getElementById("cdS2").textContent = G.cds.s2 > 0 ? `${G.cds.s2.toFixed(1)}s` : "就緒 (20 SP)";
+        document.getElementById("cdUlt").textContent = G.timeStop > 0 ? `時停 ${G.timeStop.toFixed(1)}s` : (G.cds.ult > 0 ? `${G.cds.ult.toFixed(1)}s` : "就緒 (35 SP)");
+        document.getElementById("cdPose").textContent = G.cds.pose > 0 ? `${G.cds.pose.toFixed(1)}s` : "回SP＋威壓";
+        document.getElementById("cdDash").textContent = G.cds.dash > 0 ? `${G.cds.dash.toFixed(1)}s` : "就緒";
+
+        document.getElementById("comboNum").textContent = `${G.combo} HITS`;
+        document.getElementById("comboSfx").textContent =
+          G.combo >= 300 ? "処刑曲 BGM 高潮！" :
+          G.combo >= 100 ? "無駄無駄無駄！" :
+          G.combo >= 50 ? "オラオラオラ！" :
+          G.combo >= 10 ? "ドドドド" : "ゴゴゴゴ";
+        document.getElementById("bountyHud").textContent = `賞金：${G.bounty.text} (${G.bounty.progress}/${G.bounty.target})`;
       }
 
-      // 技能升級商店渲染
+      // 雙軌升級面板
       const shopModal = document.getElementById("shopModal");
       function openShop() {
-        if (!state.running) return;
-        state.paused = true;
+        if (!G.running) return;
+        G.paused = true;
         renderShop();
         shopModal.classList.add("open");
       }
       function closeShop() {
-        state.paused = false;
+        G.paused = false;
         shopModal.classList.remove("open");
       }
-
       function renderShop() {
-        document.getElementById("shopMoney").textContent = `資金：$${state.money}`;
-        const grid = document.getElementById("upgradeGrid");
-        grid.innerHTML = "";
-        for (const def of UPGRADE_DEFS) {
-          const lv = state.standLevels[def.id];
-          const cost = def.baseCost + (lv - 1) * def.step;
-          const item = document.createElement("div");
-          item.className = "upg-item";
-          item.innerHTML = `
+        document.getElementById("shopMoneyLabel").textContent = `持有資金：￥${G.money}`;
+        const sGrid = document.getElementById("standUpgradeGrid");
+        const gGrid = document.getElementById("globalUpgradeGrid");
+        sGrid.innerHTML = "";
+        gGrid.innerHTML = "";
+
+        for (const u of STAND_UPGRADES) {
+          const lv = G.standUpgrades[u.id];
+          const cost = u.base + (lv - 1) * u.step;
+          const el = document.createElement("div");
+          el.className = "card-disc";
+          el.innerHTML = `
             <div>
-              <div class="upg-top">
-                <span>${def.name}</span>
-                <span style="color:var(--cyan);">Lv.${lv}</span>
-              </div>
-              <div class="upg-desc" style="margin-top:6px;">${def.desc}</div>
+              <h3>${u.name} <span style="color:var(--gold);">Lv.${lv}</span></h3>
+              <p style="margin-top:5px;">${u.desc}</p>
             </div>
-            <button class="upg-buy" ${state.money < cost ? "disabled" : ""}>升級（$${cost}）</button>
+            <button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>強化光碟（￥${cost}）</button>
           `;
-          const btn = item.querySelector("button");
-          btn.onclick = () => {
-            if (state.money < cost) return;
-            state.money -= cost;
-            state.standLevels[def.id]++;
-            if (def.id === "vitality") {
-              state.maxHp += 25;
-              state.hp = Math.min(state.maxHp, state.hp + 35);
-            }
-            playTone(720, "triangle", 0.12, 0.08, 1080);
+          el.querySelector("button").onclick = () => {
+            if (G.money < cost) return;
+            G.money -= cost;
+            G.standUpgrades[u.id]++;
+            sfx(760, "triangle", 0.12, 0.09, 1120);
             updateHud();
             renderShop();
           };
-          grid.appendChild(item);
+          sGrid.appendChild(el);
+        }
+
+        for (const u of GLOBAL_UPGRADES) {
+          const lv = G.globalUpgrades[u.id];
+          const cost = u.base + (lv - 1) * u.step;
+          const el = document.createElement("div");
+          el.className = "card-disc";
+          el.innerHTML = `
+            <div>
+              <h3 style="color:var(--gold);">${u.name} <span style="color:var(--cyan);">Lv.${lv}</span></h3>
+              <p style="margin-top:5px;">${u.desc}</p>
+            </div>
+            <button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>銘刻命運（￥${cost}）</button>
+          `;
+          el.querySelector("button").onclick = () => {
+            if (G.money < cost) return;
+            G.money -= cost;
+            G.globalUpgrades[u.id]++;
+            if (u.id === "maxHpLv") {
+              G.maxHp += 30;
+              G.hp = Math.min(G.maxHp, G.hp + 40);
+            }
+            sfx(760, "triangle", 0.12, 0.09, 1120);
+            updateHud();
+            renderShop();
+          };
+          gGrid.appendChild(el);
         }
       }
 
-      document.getElementById("openShopBtn").onclick = openShop;
+      // 開局塔羅牌選擇
+      function openTarotSelect() {
+        const modal = document.getElementById("tarotModal");
+        const grid = document.getElementById("tarotGrid");
+        grid.innerHTML = "";
+        for (const card of TAROT_CARDS) {
+          const div = document.createElement("div");
+          div.className = "tarot-card";
+          div.innerHTML = `
+            <div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:8px;">${card.title}</div>
+            <div style="font-size:0.8rem; color:#e2e8f0; line-height:1.6;">${card.desc}</div>
+          `;
+          div.onclick = () => {
+            G.tarot = card.id;
+            modal.classList.remove("open");
+            startMatch();
+          };
+          grid.appendChild(div);
+        }
+        modal.classList.add("open");
+      }
+
+      function startMatch() {
+        G.running = true;
+        G.paused = false;
+        G.wave = 1;
+        G.waveTimer = 48;
+        G.waveKills = 0;
+        G.totalKills = 0;
+        G.money = 45;
+        G.maxHp = 120;
+        G.hp = 120;
+        G.sp = 100;
+        G.combo = 0;
+        G.primaryStand = null;
+        G.subStand = null;
+        G.fused = false;
+        G.requiem = false;
+        G.overload = 0;
+        G.rohanRules = [];
+        G.standUpgrades = { rushLv: 1, skillLv: 1, purgeLv: 1 };
+        G.globalUpgrades = { maxHpLv: 1, speedLv: 1, greedLv: 1, overloadLv: 1 };
+        G.player.x = 0;
+        G.player.y = 0;
+        G.enemies = [];
+        G.pickups = [];
+        G.projectiles = [];
+        G.mines = [];
+        G.blackHoles = [];
+        G.sfxPopups = [];
+        G.particles = [];
+        initMapProps();
+
+        // 開局在身邊放置兩張替身光碟與一枝箭矢
+        spawnPickup(110, 0, "disc", "star");
+        spawnPickup(-110, 30, "disc", "killer");
+        spawnPickup(0, -120, "arrow");
+
+        for (let i = 0; i < 8; i++) spawnEnemy();
+        updateHud();
+        showBanner("第 1 波開始！撿起地上替身光碟或按 X 完美擋刀！");
+      }
+
+      // 事件綁定
+      document.getElementById("btnStart").onclick = () => {
+        ensureAudio();
+        document.getElementById("startOverlay").classList.add("hidden");
+        openTarotSelect();
+      };
+      document.getElementById("btnRestart").onclick = () => {
+        ensureAudio();
+        document.getElementById("endOverlay").classList.add("hidden");
+        openTarotSelect();
+      };
+
+      document.getElementById("btnSwap").onclick = swapStandSlots;
+      document.getElementById("btnFuse").onclick = fuseDualStands;
+      document.getElementById("btnPurge").onclick = purgeStand;
+      document.getElementById("btnShop").onclick = openShop;
       document.getElementById("closeShopBtn").onclick = closeShop;
-      document.getElementById("purgeStandBtn").onclick = purgeStand;
 
-      document.getElementById("slotRush").onclick = triggerRushAttack;
-      document.getElementById("slotSkill1").onclick = useSkill1;
-      document.getElementById("slotSkill2").onclick = useSkill2;
-      document.getElementById("slotUlt").onclick = useUlt;
-      document.getElementById("slotDash").onclick = useDash;
+      document.getElementById("actRush").onclick = doRushAttack;
+      document.getElementById("actS1").onclick = castSkill1;
+      document.getElementById("actS2").onclick = castSkill2;
+      document.getElementById("actUlt").onclick = castUlt;
+      document.getElementById("actPose").onclick = triggerJojoPose;
+      document.getElementById("actDash").onclick = castDash;
 
-      // 輸入控制
       window.addEventListener("keydown", (e) => {
         const k = e.key.toLowerCase();
-        state.keys.add(k);
-
+        G.keys.add(k);
         if (k === "escape" && shopModal.classList.contains("open")) {
           closeShop();
           return;
         }
-        if (!state.running || state.paused) return;
+        if (!G.running || G.paused) return;
 
-        if (k === " " || e.code === "Space") {
-          e.preventDefault();
-          triggerRushAttack();
-        } else if (k === "1") {
-          useSkill1();
-        } else if (k === "2") {
-          useSkill2();
-        } else if (k === "3" || k === "r") {
-          useUlt();
-        } else if (k === "shift") {
-          useDash();
-        } else if (k === "f") {
-          pickupNearby(false);
-        } else if (k === "x") {
-          purgeStand();
-        } else if (k === "u") {
-          openShop();
-        }
+        if (k === " " || e.code === "Space") { e.preventDefault(); doRushAttack(); }
+        else if (k === "1") castSkill1();
+        else if (k === "2") castSkill2();
+        else if (k === "3" || k === "r") castUlt();
+        else if (k === "q") swapStandSlots();
+        else if (k === "c") fuseDualStands();
+        else if (k === "x") purgeStand();
+        else if (k === "g") triggerJojoPose();
+        else if (k === "shift") castDash();
+        else if (k === "f") handleInteract(false);
+        else if (k === "u") openShop();
       });
 
-      window.addEventListener("keyup", (e) => {
-        state.keys.delete(e.key.toLowerCase());
-      });
-
+      window.addEventListener("keyup", (e) => G.keys.delete(e.key.toLowerCase()));
       window.addEventListener("mousemove", (e) => {
-        state.mouse.x = e.clientX;
-        state.mouse.y = e.clientY;
-        if (state.running && !state.paused) {
-          const cx = worldW / 2;
-          const cy = worldH / 2;
-          state.player.angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+        G.mouse.x = e.clientX;
+        G.mouse.y = e.clientY;
+        if (G.running && !G.paused) {
+          G.player.angle = Math.atan2(e.clientY - H / 2, e.clientX - W / 2);
         }
       });
-
       window.addEventListener("mousedown", (e) => {
-        if (e.target.closest("button") || e.target.closest(".modal-card")) return;
-        state.mouse.down = true;
-        if (state.running && !state.paused) {
-          triggerRushAttack();
-        }
+        if (e.target.closest("button") || e.target.closest(".manga-modal")) return;
+        G.mouse.down = true;
+        if (G.running && !G.paused) doRushAttack();
       });
-
-      window.addEventListener("mouseup", () => {
-        state.mouse.down = false;
-      });
-
-      function resetGame() {
-        state.running = true;
-        state.paused = false;
-        state.wave = 1;
-        state.waveKills = 0;
-        state.waveTarget = 12;
-        state.totalKills = 0;
-        state.money = 30;
-        state.hp = 100;
-        state.maxHp = 100;
-        state.standId = null;
-        state.standLevels = { power: 1, haste: 1, area: 1, vitality: 1 };
-        state.cds = { s1: 0, s2: 0, ult: 0, dash: 0 };
-        state.timeStopTimer = 0;
-        state.invulnTimer = 0;
-        state.shake = 0;
-        state.rushTimer = 0;
-        state.player.x = 0;
-        state.player.y = 0;
-        state.player.vx = 0;
-        state.player.vy = 0;
-        state.enemies = [];
-        state.pickups = [];
-        state.projectiles = [];
-        state.explosions = [];
-        state.particles = [];
-        state.floatingTexts = [];
-        state.spawnTimer = 0;
-
-        // 開局就在玩家附近放兩顆替身光碟與一枝替身之箭，立刻能爽玩換替身
-        spawnPickup(110, 0, "disc");
-        state.pickups[state.pickups.length - 1].standKey = "star";
-        spawnPickup(-110, 40, "disc");
-        state.pickups[state.pickups.length - 1].standKey = "gold";
-        spawnPickup(0, -120, "arrow");
-
-        for (let i = 0; i < 6; i++) spawnEnemy();
-        updateHud();
-      }
-
-      document.getElementById("startGameBtn").onclick = () => {
-        ensureAudio();
-        document.getElementById("startScreen").classList.add("hidden");
-        document.getElementById("endScreen").classList.add("hidden");
-        resetGame();
-        showToast("走近發光光碟或按 F 拾取替身，開始歐拉刷怪！");
-      };
-
-      document.getElementById("restartGameBtn").onclick = () => {
-        ensureAudio();
-        document.getElementById("endScreen").classList.add("hidden");
-        resetGame();
-      };
+      window.addEventListener("mouseup", () => { G.mouse.down = false; });
 
       function update(dt) {
-        if (!state.running || state.paused) return;
+        if (!G.running || G.paused) return;
 
-        // 冷卻更新
-        state.cds.s1 = Math.max(0, state.cds.s1 - dt);
-        state.cds.s2 = Math.max(0, state.cds.s2 - dt);
-        state.cds.ult = Math.max(0, state.cds.ult - dt);
-        state.cds.dash = Math.max(0, state.cds.dash - dt);
-        state.invulnTimer = Math.max(0, state.invulnTimer - dt);
-        state.rushTimer = Math.max(0, state.rushTimer - dt);
-        state.timeStopTimer = Math.max(0, state.timeStopTimer - dt);
-        state.shake = Math.max(0, state.shake - dt * 28);
-
-        if (state.mouse.down) {
-          triggerRushAttack();
+        if (G.hitstop > 0) {
+          G.hitstop -= dt;
+          return;
         }
+
+        if (G.colorShiftTimer > 0) {
+          G.colorShiftTimer -= dt;
+          if (G.colorShiftTimer <= 0) colorShiftLayer.classList.remove("active");
+        }
+
+        G.cds.s1 = Math.max(0, G.cds.s1 - dt);
+        G.cds.s2 = Math.max(0, G.cds.s2 - dt);
+        G.cds.ult = Math.max(0, G.cds.ult - dt);
+        G.cds.dash = Math.max(0, G.cds.dash - dt);
+        G.cds.pose = Math.max(0, G.cds.pose - dt);
+        G.rushCd = Math.max(0, G.rushCd - dt);
+        G.timeStop = Math.max(0, G.timeStop - dt);
+        G.slowMo = Math.max(0, G.slowMo - dt);
+        G.invuln = Math.max(0, G.invuln - dt);
+        G.poseTimer = Math.max(0, G.poseTimer - dt);
+        G.purgeChainTimer = Math.max(0, G.purgeChainTimer - dt);
+        G.shake = Math.max(0, G.shake - dt * 30);
+
+        if (G.comboTimer > 0) {
+          G.comboTimer -= dt;
+          if (G.comboTimer <= 0) G.combo = 0;
+        }
+
+        // 自然精神回復
+        G.sp = Math.min(G.maxSp, G.sp + 7 * dt);
+        if (G.tarot !== "death13") {
+          G.hp = Math.min(G.maxHp, G.hp + 1.2 * dt);
+        }
+
+        // 波次倒數與推進
+        G.waveTimer -= dt;
+        if (G.waveTimer <= 0) {
+          G.wave++;
+          G.waveTimer = 50;
+          const waveBonus = addMoney(35 + G.wave * 12);
+          spawnPickup(G.player.x + 80, G.player.y - 60, G.wave % 3 === 0 ? "arrow" : "disc");
+          tbcBanner.classList.add("show");
+          setTimeout(() => tbcBanner.classList.remove("show"), 2600);
+          sfx(660, "triangle", 0.25, 0.1, 990);
+          showBanner(`WAVE ${G.wave} 來襲！波次結算 +￥${waveBonus}！`);
+        }
+
+        if (G.mouse.down) doRushAttack();
 
         // 玩家移動
         let mx = 0, my = 0;
-        if (state.keys.has("w") || state.keys.has("arrowup")) my -= 1;
-        if (state.keys.has("s") || state.keys.has("arrowdown")) my += 1;
-        if (state.keys.has("a") || state.keys.has("arrowleft")) mx -= 1;
-        if (state.keys.has("d") || state.keys.has("arrowright")) mx += 1;
+        if (G.keys.has("w") || G.keys.has("arrowup")) my -= 1;
+        if (G.keys.has("s") || G.keys.has("arrowdown")) my += 1;
+        if (G.keys.has("a") || G.keys.has("arrowleft")) mx -= 1;
+        if (G.keys.has("d") || G.keys.has("arrowright")) mx += 1;
 
-        const len = Math.hypot(mx, my);
-        if (len > 0) {
-          mx /= len;
-          my /= len;
-          const spdBoost = state.standId === "sticky" ? 1.16 : 1.0;
-          state.player.x += mx * state.player.speed * spdBoost * dt;
-          state.player.y += my * state.player.speed * spdBoost * dt;
+        const mLen = Math.hypot(mx, my);
+        if (mLen > 0) {
+          const spd = getStatMults().moveSpeed;
+          G.player.x += (mx / mLen) * spd * dt;
+          G.player.y += (my / mLen) * spd * dt;
         }
+        G.player.x = Math.max(-MAP_HALF + 30, Math.min(MAP_HALF - 30, G.player.x));
+        G.player.y = Math.max(-MAP_HALF + 30, Math.min(MAP_HALF - 30, G.player.y));
 
-        // 開放地圖邊界限制
-        const bound = 1400;
-        state.player.x = Math.max(-bound, Math.min(bound, state.player.x));
-        state.player.y = Math.max(-bound, Math.min(bound, state.player.y));
+        handleInteract(true);
 
-        // 拾取道具
-        pickupNearby(true);
-        state.pickupSpawnTimer -= dt;
-        if (state.pickupSpawnTimer <= 0 && state.pickups.length < 18) {
-          state.pickupSpawnTimer = 5.5;
-          const a = Math.random() * Math.PI * 2;
-          const d = 140 + Math.random() * 340;
-          spawnPickup(state.player.x + Math.cos(a) * d, state.player.y + Math.sin(a) * d);
-        }
-
-        // 生成敵人
-        state.spawnTimer -= dt;
-        const maxEnemies = Math.min(85, 16 + state.wave * 5);
-        if (state.spawnTimer <= 0 && state.enemies.length < maxEnemies) {
-          state.spawnTimer = Math.max(0.22, 0.95 - state.wave * 0.05);
+        // 刷怪與場地道具刷新
+        G.spawnCd -= dt;
+        const cap = Math.min(95, 18 + G.wave * 6);
+        if (G.spawnCd <= 0 && G.enemies.length < cap) {
+          G.spawnCd = Math.max(0.2, 0.9 - G.wave * 0.05);
           spawnEnemy();
         }
 
-        // 敵人移動與攻擊（THE WORLD 時停期間不移動）
-        if (state.timeStopTimer <= 0) {
-          for (const e of state.enemies) {
-            e.hitFlash = Math.max(0, e.hitFlash - dt);
-            const dx = state.player.x - e.x;
-            const dy = state.player.y - e.y;
-            const dist = Math.hypot(dx, dy) || 1;
-            const nx = dx / dist;
-            const ny = dy / dist;
+        G.dropCd -= dt;
+        if (G.dropCd <= 0 && G.pickups.length < 22) {
+          G.dropCd = 5.0;
+          const a = Math.random() * Math.PI * 2;
+          const d = 150 + Math.random() * 360;
+          spawnPickup(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d);
+        }
 
-            e.vx *= Math.pow(0.05, dt);
-            e.vy *= Math.pow(0.05, dt);
-            e.x += (nx * e.speed + e.vx) * dt;
-            e.y += (ny * e.speed + e.vy) * dt;
+        // 空間黑洞持續吸引並碾碎敵人
+        for (let i = G.blackHoles.length - 1; i >= 0; i--) {
+          const bh = G.blackHoles[i];
+          bh.life -= dt;
+          for (const e of G.enemies) {
+            const dx = bh.x - e.x;
+            const dy = bh.y - e.y;
+            const d = Math.hypot(dx, dy) || 1;
+            if (d <= bh.r) {
+              e.x += (dx / d) * 180 * dt;
+              e.y += (dy / d) * 180 * dt;
+              damageEnemy(e, 38 * dt, false);
+            }
+          }
+          if (bh.life <= 0) G.blackHoles.splice(i, 1);
+        }
 
-            if (dist < e.radius + state.player.radius && state.invulnTimer <= 0) {
-              state.hp -= e.dmg;
-              state.invulnTimer = 0.55;
-              state.shake = 9;
-              playTone(130, "sawtooth", 0.16, 0.1, 70);
-              addFloatingText(state.player.x, state.player.y - 20, `-${Math.round(e.dmg)}`, "#ef4444");
-              updateHud();
-              if (state.hp <= 0) {
-                state.hp = 0;
-                state.running = false;
-                document.getElementById("endTitle").textContent = "GAME OVER";
-                document.getElementById("endSummary").textContent =
-                  `你在第 ${state.wave} 波倒下，共擊破 ${state.totalKills} 名敵人，累計賺取 $${state.money}。`;
-                document.getElementById("endScreen").classList.remove("hidden");
-                return;
-              }
+        // 敵人 AI（受時停與減速影響）
+        const timeFactor = G.timeStop > 0 ? 0 : (G.slowMo > 0 ? 0.35 : 1);
+        for (const e of G.enemies) {
+          e.flash = Math.max(0, e.flash - dt);
+          if (e.stun > 0) {
+            e.stun -= dt;
+            continue;
+          }
+          const dx = G.player.x - e.x;
+          const dy = G.player.y - e.y;
+          const d = Math.hypot(dx, dy) || 1;
+          e.x += (dx / d) * e.speed * timeFactor * dt;
+          e.y += (dy / d) * e.speed * timeFactor * dt;
+
+          // 踩到空氣炸彈
+          for (let mIdx = G.mines.length - 1; mIdx >= 0; mIdx--) {
+            const mine = G.mines[mIdx];
+            if (Math.hypot(e.x - mine.x, e.y - mine.y) <= e.radius + 24) {
+              detonateMine(mine);
+              G.mines.splice(mIdx, 1);
+              break;
+            }
+          }
+
+          if (timeFactor > 0 && d < e.radius + G.player.radius && G.invuln <= 0) {
+            G.hp -= e.dmg;
+            G.invuln = 0.6;
+            G.shake = 10;
+            sfx(120, "sawtooth", 0.16, 0.1, 60);
+            spawnSfxText(G.player.x, G.player.y - 20, `-${Math.round(e.dmg)}`, "#ff4d4f", 1.05);
+            if (G.hp <= 0) {
+              G.hp = 0;
+              G.running = false;
+              document.getElementById("endHeader").textContent = "RETIRED";
+              document.getElementById("endStats").textContent =
+                `你在第 ${G.wave} 波倒下・累計擊破 ${G.totalKills} 名敵人・最高連擊 ${G.combo} HITS・持有資金 ￥${G.money}`;
+              document.getElementById("endOverlay").classList.remove("hidden");
+              return;
             }
           }
         }
 
         // 投射物更新
-        for (let i = state.projectiles.length - 1; i >= 0; i--) {
-          const pr = state.projectiles[i];
+        for (let i = G.projectiles.length - 1; i >= 0; i--) {
+          const pr = G.projectiles[i];
           pr.life -= dt;
           if (pr.homing) {
-            const target = getNearestEnemy(600);
-            if (target) {
-              const a = Math.atan2(target.y - pr.y, target.x - pr.x);
-              pr.vx = Math.cos(a) * 450;
-              pr.vy = Math.sin(a) * 450;
+            const tgt = getNearestEnemy(620);
+            if (tgt) {
+              const a = Math.atan2(tgt.y - pr.y, tgt.x - pr.x);
+              pr.vx = Math.cos(a) * 430;
+              pr.vy = Math.sin(a) * 430;
             }
           }
           pr.x += pr.vx * dt;
           pr.y += pr.vy * dt;
 
-          let hit = false;
-          for (let j = state.enemies.length - 1; j >= 0; j--) {
-            const e = state.enemies[j];
-            if (Math.hypot(e.x - pr.x, e.y - pr.y) <= e.radius + pr.radius) {
-              hit = true;
-              if (pr.explosive) {
-                state.explosions.push({ x: pr.x, y: pr.y, r: 10, maxR: pr.explosive, color: pr.color, life: 0.25, maxLife: 0.25 });
-                for (const other of state.enemies) {
-                  if (Math.hypot(other.x - pr.x, other.y - pr.y) <= pr.explosive + other.radius) {
-                    damageEnemy(other, pr.dmg, 0, 0, true);
+          for (let j = G.enemies.length - 1; j >= 0; j--) {
+            const e = G.enemies[j];
+            if (Math.hypot(e.x - pr.x, e.y - pr.y) <= e.radius + pr.r) {
+              if (pr.boom) {
+                spawnParticles(pr.x, pr.y, pr.color, 18, 220);
+                for (const other of G.enemies) {
+                  if (Math.hypot(other.x - pr.x, other.y - pr.y) <= pr.boom + other.radius) {
+                    damageEnemy(other, pr.dmg, true);
                   }
                 }
               } else {
-                damageEnemy(e, pr.dmg, pr.vx * 0.25, pr.vy * 0.25);
+                damageEnemy(e, pr.dmg, false);
               }
               pr.pierce--;
               if (pr.pierce <= 0) break;
             }
           }
-
-          if (pr.life <= 0 || (hit && pr.pierce <= 0)) {
-            state.projectiles.splice(i, 1);
-          }
+          if (pr.life <= 0 || pr.pierce <= 0) G.projectiles.splice(i, 1);
         }
 
-        // 爆炸圈、粒子與飄字更新
-        for (let i = state.explosions.length - 1; i >= 0; i--) {
-          const ex = state.explosions[i];
-          ex.life -= dt;
-          const p = 1 - Math.max(0, ex.life / ex.maxLife);
-          ex.r = 12 + (ex.maxR - 12) * p;
-          if (ex.life <= 0) state.explosions.splice(i, 1);
-        }
-
-        for (let i = state.particles.length - 1; i >= 0; i--) {
-          const pt = state.particles[i];
+        for (let i = G.particles.length - 1; i >= 0; i--) {
+          const pt = G.particles[i];
           pt.life -= dt;
           pt.x += pt.vx * dt;
           pt.y += pt.vy * dt;
-          if (pt.life <= 0) state.particles.splice(i, 1);
+          if (pt.life <= 0) G.particles.splice(i, 1);
         }
 
-        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
-          const ft = state.floatingTexts[i];
-          ft.life -= dt;
-          ft.y -= 36 * dt;
-          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        for (let i = G.sfxPopups.length - 1; i >= 0; i--) {
+          const sp = G.sfxPopups[i];
+          sp.life -= dt;
+          sp.y -= 32 * dt;
+          if (sp.life <= 0) G.sfxPopups.splice(i, 1);
         }
 
-        for (const item of state.pickups) {
-          item.bob += dt * 4;
-          item.life -= dt;
+        for (const it of G.pickups) {
+          it.bob += dt * 4;
+          it.life -= dt;
         }
-        state.pickups = state.pickups.filter((it) => it.life > 0);
+        G.pickups = G.pickups.filter(it => it.life > 0);
 
         updateHud();
       }
 
       function draw() {
-        ctx.clearRect(0, 0, worldW, worldH);
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#171422";
+        ctx.fillRect(0, 0, W, H);
 
-        // 背景網格（開放 2D 競技場）
-        ctx.fillStyle = "#0b0e17";
-        ctx.fillRect(0, 0, worldW, worldH);
-
-        const sx = (Math.random() - 0.5) * state.shake;
-        const sy = (Math.random() - 0.5) * state.shake;
-        const camX = worldW / 2 - state.player.x + sx;
-        const camY = worldH / 2 - state.player.y + sy;
-
+        const sx = (Math.random() - 0.5) * G.shake;
+        const sy = (Math.random() - 0.5) * G.shake;
         ctx.save();
-        ctx.translate(camX, camY);
+        ctx.translate(W / 2 - G.player.x + sx, H / 2 - G.player.y + sy);
 
-        const gridSize = 80;
-        const startX = Math.floor((state.player.x - worldW / 2) / gridSize) * gridSize;
-        const endX = state.player.x + worldW / 2 + gridSize;
-        const startY = Math.floor((state.player.y - worldH / 2) / gridSize) * gridSize;
-        const endY = state.player.y + worldH / 2 + gridSize;
+        // 拼接地圖地磚（杜王町／義大利石板風格）
+        const tile = 90;
+        const x0 = Math.floor((G.player.x - W / 2) / tile) * tile;
+        const x1 = G.player.x + W / 2 + tile;
+        const y0 = Math.floor((G.player.y - H / 2) / tile) * tile;
+        const y1 = G.player.y + H / 2 + tile;
 
-        ctx.strokeStyle = state.timeStopTimer > 0 ? "rgba(168, 85, 247, 0.24)" : "rgba(255, 255, 255, 0.05)";
-        ctx.lineWidth = 1;
-        for (let x = startX; x <= endX; x += gridSize) {
+        ctx.strokeStyle = G.timeStop > 0 ? "rgba(255, 212, 59, 0.25)" : "rgba(255, 255, 255, 0.06)";
+        ctx.lineWidth = 1.5;
+        for (let x = x0; x <= x1; x += tile) {
           ctx.beginPath();
-          ctx.moveTo(x, startY);
-          ctx.lineTo(x, endY);
+          ctx.moveTo(x, y0);
+          ctx.lineTo(x, y1);
           ctx.stroke();
         }
-        for (let y = startY; y <= endY; y += gridSize) {
+        for (let y = y0; y <= y1; y += tile) {
           ctx.beginPath();
-          ctx.moveTo(startX, y);
-          ctx.lineTo(endX, y);
+          ctx.moveTo(x0, y);
+          ctx.lineTo(x1, y);
           ctx.stroke();
         }
 
-        // 競技場邊界框
-        ctx.strokeStyle = "rgba(245, 197, 66, 0.35)";
-        ctx.lineWidth = 3;
-        ctx.strokeRect(-1400, -1400, 2800, 2800);
+        // 杜王町黃色斑馬線裝飾
+        ctx.fillStyle = "rgba(255, 212, 59, 0.14)";
+        for (let i = -3; i <= 3; i++) {
+          ctx.fillRect(-140, i * 48 - 10, 280, 20);
+        }
 
-        // 地上道具（替身光碟、替身之箭、回血、金幣）
-        for (const item of state.pickups) {
-          const by = Math.sin(item.bob) * 4;
+        // 地圖邊界粗黑框
+        ctx.strokeStyle = "#ffd43b";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
+
+        // 空間黑洞
+        for (const bh of G.blackHoles) {
+          ctx.fillStyle = "rgba(0, 229, 255, 0.18)";
+          ctx.beginPath();
+          ctx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#00e5ff";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        // 地面接觸炸彈
+        for (const mine of G.mines) {
+          ctx.fillStyle = "#ff2a85";
+          ctx.beginPath();
+          ctx.arc(mine.x, mine.y, 10, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#09080c";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // 岸邊露伴原稿桌等互動點
+        for (const inter of G.interactables) {
+          ctx.fillStyle = "#ffd43b";
+          ctx.strokeStyle = "#09080c";
+          ctx.lineWidth = 3;
+          ctx.fillRect(inter.x - 24, inter.y - 18, 48, 36);
+          ctx.strokeRect(inter.x - 24, inter.y - 18, 48, 36);
+          ctx.fillStyle = "#fffdf5";
+          ctx.font = "900 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(`${inter.name} [F ￥${inter.cost}]`, inter.x, inter.y - 26);
+        }
+
+        // 可破壞街景物件
+        for (const pr of G.props) {
+          ctx.fillStyle = "#334155";
+          ctx.strokeStyle = "#09080c";
+          ctx.lineWidth = 3;
+          ctx.fillRect(pr.x - 16, pr.y - 16, 32, 32);
+          ctx.strokeRect(pr.x - 16, pr.y - 16, 32, 32);
+          ctx.fillStyle = "#cbd5e1";
+          ctx.font = "bold 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(pr.kind, pr.x, pr.y - 21);
+        }
+
+        // 地面掉落物
+        for (const it of G.pickups) {
+          const by = Math.sin(it.bob) * 4;
           ctx.save();
-          ctx.translate(item.x, item.y + by);
+          ctx.translate(it.x, it.y + by);
+          ctx.strokeStyle = "#09080c";
+          ctx.lineWidth = 2.5;
 
-          if (item.type === "disc") {
-            const st = STANDS[item.standKey];
-            ctx.fillStyle = st.glow;
+          if (it.kind === "disc") {
+            const st = STAND_DB[it.standId];
+            ctx.fillStyle = st.color;
             ctx.beginPath();
-            ctx.arc(0, 0, 20, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = "#111827";
-            ctx.strokeStyle = st.color;
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.arc(0, 0, 14, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
-
-            ctx.fillStyle = "#ffffff";
-            ctx.font = "bold 10px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(st.name.slice(0, 2), 0, -17);
-          } else if (item.type === "arrow") {
-            ctx.fillStyle = "rgba(245, 197, 66, 0.3)";
+            ctx.fillStyle = "#09080c";
             ctx.beginPath();
-            ctx.arc(0, 0, 20, 0, Math.PI * 2);
+            ctx.arc(0, 0, 4, 0, Math.PI * 2);
             ctx.fill();
-
-            ctx.fillStyle = "#f5c542";
+            ctx.fillStyle = "#fffdf5";
+            ctx.font = "900 11px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`DISC:${st.name.slice(0, 4)}`, 0, -19);
+          } else if (it.kind === "arrow") {
+            ctx.fillStyle = "#ffd43b";
             ctx.beginPath();
-            ctx.moveTo(0, -14);
-            ctx.lineTo(9, 4);
-            ctx.lineTo(3, 4);
-            ctx.lineTo(3, 13);
-            ctx.lineTo(-3, 13);
-            ctx.lineTo(-3, 4);
-            ctx.lineTo(-9, 4);
+            ctx.moveTo(0, -16); ctx.lineTo(10, 4); ctx.lineTo(3, 4);
+            ctx.lineTo(3, 15); ctx.lineTo(-3, 15); ctx.lineTo(-3, 4); ctx.lineTo(-10, 4);
             ctx.closePath();
             ctx.fill();
-
-            ctx.fillStyle = "#fde68a";
-            ctx.font = "bold 10px sans-serif";
+            ctx.stroke();
+            ctx.fillStyle = "#ffd43b";
+            ctx.font = "900 11px sans-serif";
             ctx.textAlign = "center";
-            ctx.fillText("替身之箭", 0, -18);
-          } else if (item.type === "heal") {
-            ctx.fillStyle = "#22c55e";
+            ctx.fillText("替身之箭", 0, -20);
+          } else if (it.kind === "purge_orb") {
+            ctx.fillStyle = "#ff2a85";
             ctx.beginPath();
-            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.arc(0, 0, 11, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#ff9ebb";
+            ctx.font = "900 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("抽碟器", 0, -16);
+          } else if (it.kind === "bread") {
+            ctx.fillStyle = "#38d9a9";
+            ctx.beginPath();
+            ctx.arc(0, 0, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (it.kind === "stone_mask") {
+            ctx.fillStyle = "#f43f5e";
+            ctx.fillRect(-9, -11, 18, 22);
+            ctx.strokeRect(-9, -11, 18, 22);
           } else {
-            ctx.fillStyle = "#f5c542";
+            ctx.fillStyle = "#ffd43b";
             ctx.beginPath();
             ctx.arc(0, 0, 7, 0, Math.PI * 2);
             ctx.fill();
+            ctx.stroke();
           }
           ctx.restore();
         }
 
-        // 爆炸特效
-        for (const ex of state.explosions) {
-          const alpha = Math.max(0, ex.life / ex.maxLife);
-          ctx.strokeStyle = ex.color;
-          ctx.globalAlpha = alpha;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-
-        // 敵人
-        for (const e of state.enemies) {
-          ctx.fillStyle = e.hitFlash > 0 ? "#ffffff" : e.color;
+        // 敵人（粗黑漫畫描邊＋血條）
+        for (const e of G.enemies) {
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : e.color;
+          ctx.strokeStyle = "#09080c";
+          ctx.lineWidth = e.isBoss ? 4 : 2.8;
           ctx.beginPath();
           ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
 
-          // 小血條
-          const bw = e.radius * 2;
-          const hpRatio = Math.max(0, e.hp / e.maxHp);
-          ctx.fillStyle = "rgba(0,0,0,0.5)";
-          ctx.fillRect(e.x - bw / 2, e.y - e.radius - 10, bw, 4);
-          ctx.fillStyle = "#ef4444";
-          ctx.fillRect(e.x - bw / 2, e.y - e.radius - 10, bw * hpRatio, 4);
+          if (e.stun > 0) {
+            ctx.fillStyle = "#ffd43b";
+            ctx.font = "900 11px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("威壓定身!", e.x, e.y - e.radius - 14);
+          }
+
+          const bw = e.radius * 2.1;
+          ctx.fillStyle = "#09080c";
+          ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw, 5);
+          ctx.fillStyle = e.isBoss ? "#ff2a85" : "#ff4d4f";
+          ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw * Math.max(0, e.hp / e.maxHp), 5);
         }
 
         // 投射物
-        for (const pr of state.projectiles) {
+        for (const pr of G.projectiles) {
           ctx.fillStyle = pr.color;
+          ctx.strokeStyle = "#09080c";
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+          ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
         }
 
-        // 玩家與替身本體投影
-        const p = state.player;
+        // 玩家本體
+        const p = G.player;
         ctx.save();
         ctx.translate(p.x, p.y);
+        if (G.poseTimer > 0) {
+          ctx.scale(1.18, 0.92);
+        }
         ctx.rotate(p.angle);
 
-        ctx.fillStyle = state.invulnTimer > 0 ? "#93c5fd" : "#f8fafc";
+        // 無替身波紋氣場
+        if (!G.primaryStand) {
+          ctx.strokeStyle = "rgba(255, 212, 59, 0.65)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.radius + 7 + Math.sin(performance.now() * 0.015) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = G.invuln > 0 ? "#00e5ff" : "#fffdf5";
+        ctx.strokeStyle = "#09080c";
+        ctx.lineWidth = 3.5;
         ctx.beginPath();
         ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
 
-        // 面向箭頭
-        ctx.fillStyle = "#f5c542";
+        ctx.fillStyle = "#ffd43b";
         ctx.beginPath();
-        ctx.moveTo(p.radius + 9, 0);
-        ctx.lineTo(p.radius - 2, -6);
-        ctx.lineTo(p.radius - 2, 6);
+        ctx.moveTo(p.radius + 10, 0);
+        ctx.lineTo(p.radius - 2, -7);
+        ctx.lineTo(p.radius - 2, 7);
         ctx.closePath();
         ctx.fill();
+        ctx.stroke();
         ctx.restore();
 
-        // 替身站在玩家右後方浮動
-        if (state.standId) {
-          const st = STANDS[state.standId];
-          const standX = p.x + Math.cos(p.angle + 0.7) * 34;
-          const standY = p.y + Math.sin(p.angle + 0.7) * 34 + Math.sin(performance.now() * 0.006) * 5;
-          ctx.fillStyle = st.glow;
-          ctx.beginPath();
-          ctx.arc(standX, standY, 22, 0, Math.PI * 2);
-          ctx.fill();
-
+        // 替身本體浮空隨行
+        if (G.primaryStand) {
+          const st = STAND_DB[G.primaryStand];
+          const sxPos = p.x + Math.cos(p.angle + 0.72) * 36;
+          const syPos = p.y + Math.sin(p.angle + 0.72) * 36 + Math.sin(performance.now() * 0.006) * 5;
           ctx.fillStyle = st.color;
+          ctx.strokeStyle = "#09080c";
+          ctx.lineWidth = 3;
           ctx.beginPath();
-          ctx.arc(standX, standY, 13, 0, Math.PI * 2);
+          ctx.arc(sxPos, syPos, G.requiem ? 17 : 14, 0, Math.PI * 2);
           ctx.fill();
+          ctx.stroke();
         }
 
         // 粒子
-        for (const pt of state.particles) {
+        for (const pt of G.particles) {
           ctx.fillStyle = pt.color;
           ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
           ctx.beginPath();
@@ -1764,14 +2327,21 @@
           ctx.globalAlpha = 1;
         }
 
-        // 飄字
-        ctx.font = "900 13px sans-serif";
-        ctx.textAlign = "center";
-        for (const ft of state.floatingTexts) {
-          ctx.fillStyle = ft.color;
-          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
-          ctx.fillText(ft.text, ft.x, ft.y);
-          ctx.globalAlpha = 1;
+        // 荒木立體擬聲詞彈出
+        for (const sp of G.sfxPopups) {
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(sp.rot);
+          ctx.scale(sp.scale, sp.scale);
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          ctx.font = "900 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#09080c";
+          ctx.strokeText(sp.text, 0, 0);
+          ctx.fillStyle = sp.color;
+          ctx.fillText(sp.text, 0, 0);
+          ctx.restore();
         }
 
         ctx.restore();
