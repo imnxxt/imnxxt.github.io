@@ -5,17 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>imnxt hyshi</title>
+  <title>imnxt hyshi — L Investigation</title>
   <style>
     :root {
-      --bg: #f6f7f9;
+      --bg: #f4f6f9;
       --surface: #ffffff;
-      --border: #dce2ec;
-      --text-main: #181c24;
-      --text-sub: #5f6878;
-      --text-dim: #9aa3b2;
-      --whisper: #b6becb;
+      --surface-alt: #eef2f6;
+      --border: #d7dee8;
+      --text-main: #151922;
+      --text-sub: #556070;
+      --text-dim: #8f99a8;
+      --whisper: #b3bcc9;
+      --accent: #1d4ed8;
       --danger: #dc2626;
+      --ok: #0f766e;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,11 +29,10 @@
       color: var(--text-main);
       min-height: 100vh;
       overflow-x: hidden;
-      user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ================= 全版面機關層 ================= */
+    /* ================= 全版面潛入層 ================= */
     #gateLayer {
       position: relative;
       min-height: 100vh;
@@ -39,7 +41,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 52px 20px;
+      padding: 56px 20px;
       text-align: center;
     }
 
@@ -48,17 +50,22 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.78rem;
       letter-spacing: 0.14em;
-      color: #b8c1cf;
+      color: #b4becd;
       cursor: pointer;
-      padding: 6px 8px;
-      transition: color 0.2s ease, transform 0.2s ease;
+      padding: 6px 9px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
       z-index: 5;
+      user-select: none;
     }
-    .corner-sigil:hover { color: var(--text-main); }
-    .corner-sigil.armed {
+    .corner-sigil:hover {
       color: var(--text-main);
+      background: rgba(255, 255, 255, 0.75);
+    }
+    .corner-sigil.armed {
+      color: #ffffff;
+      background: var(--text-main);
       font-weight: 700;
-      transform: scale(1.08);
     }
 
     .sigil-tl { top: 14px; left: 16px; }
@@ -66,11 +73,24 @@
     .sigil-bl { bottom: 14px; left: 16px; }
     .sigil-br { bottom: 14px; right: 16px; }
 
-    .cover-line {
-      font-size: 1.55rem;
-      letter-spacing: 0.06em;
-      font-weight: 500;
+    .cover-header {
       z-index: 2;
+      user-select: none;
+    }
+
+    .cover-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.18em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .cover-line {
+      font-size: 1.75rem;
+      letter-spacing: 0.06em;
+      font-weight: 600;
     }
 
     .c-char {
@@ -80,10 +100,9 @@
     }
     .c-char.picked-char {
       transform: translateY(-4px);
-      color: var(--text-main);
-      font-weight: 700;
+      color: var(--accent);
       text-decoration: underline;
-      text-underline-offset: 5px;
+      text-underline-offset: 6px;
     }
 
     .tiny-whisper {
@@ -91,233 +110,375 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.7rem;
       color: var(--whisper);
-      letter-spacing: 0.04em;
-      max-width: 580px;
+      letter-spacing: 0.03em;
+      max-width: 660px;
       line-height: 1.65;
     }
 
-    .chamber-shell {
-      margin-top: 28px;
-      max-width: 660px;
+    /* ================= L 調查主面板 ================= */
+    .case-shell {
+      margin-top: 24px;
+      max-width: 760px;
       width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transform: translateY(12px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
       pointer-events: none;
       z-index: 2;
+      text-align: left;
     }
 
-    .chamber-shell.open {
+    .case-shell.open {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
     }
 
-    .clue-text {
+    .top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
-      color: var(--text-sub);
-      line-height: 1.9;
-      white-space: pre-line;
-      margin-bottom: 22px;
+      font-size: 0.75rem;
     }
 
-    .mech-board {
+    .phase-steps {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .phase-badge {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      background: var(--surface-alt);
+    }
+    .phase-badge.current {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+      font-weight: 700;
+    }
+    .phase-badge.done {
+      background: #e6f4f1;
+      color: var(--ok);
+      border-color: #99d5c9;
+      font-weight: 600;
+    }
+
+    .brief-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      color: var(--text-sub);
+      line-height: 1.85;
+      white-space: pre-line;
+      margin-bottom: 18px;
+      background: var(--surface-alt);
+      padding: 13px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .board-area {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 18px;
-      margin-bottom: 16px;
-    }
-
-    /* Chamber 1: 真偽矛盾推理卡 */
-    .statement-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(190px, 1fr));
-      gap: 12px;
+      gap: 16px;
+      margin-bottom: 14px;
       width: 100%;
-      max-width: 520px;
     }
 
-    @media (max-width: 500px) {
-      .statement-grid { grid-template-columns: 1fr; }
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      gap: 11px;
+      width: 100%;
+      user-select: none;
     }
 
-    .stmt-card {
-      background: var(--surface);
+    @media (max-width: 540px) {
+      .card-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .choice-card {
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
       text-align: left;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
-    .stmt-card:hover { border-color: #9aa5b8; }
-    .stmt-card.selected {
+    .choice-card:hover { border-color: #9aa5b8; }
+    .choice-card.picked {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
     }
 
-    .stmt-id {
+    .choice-tag {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
-      opacity: 0.7;
+      opacity: 0.75;
       margin-bottom: 4px;
     }
 
-    .stmt-body {
-      font-size: 0.86rem;
+    .choice-body {
+      font-size: 0.85rem;
       line-height: 1.5;
     }
 
-    /* Chamber 2: 5x5 邏輯排除方陣 */
-    .deduction-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 48px);
+    /* 審訊室 */
+    .suspect-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .suspect-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .suspect-pill:hover { border-color: #9aa5b8; color: var(--text-main); }
+    .suspect-pill.active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .interrogation-panel {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .reply-box {
+      min-height: 105px;
+      max-height: 185px;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.81rem;
+      line-height: 1.7;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .ask-row {
+      display: flex;
       gap: 8px;
     }
 
-    .d-cell {
-      height: 48px;
+    .ask-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.83rem;
+      color: var(--text-main);
+    }
+    .ask-input:focus {
+      outline: none;
+      border-color: var(--accent);
       background: var(--surface);
+    }
+
+    /* 5x5 監視矩陣 */
+    .sector-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 50px);
+      gap: 8px;
+      user-select: none;
+    }
+
+    .sector-cell {
+      height: 50px;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 9px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
+      font-weight: 600;
       color: var(--text-main);
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .d-cell:hover { border-color: #9aa5b8; }
-    .d-cell.marked {
+    .sector-cell:hover { border-color: #9aa5b8; }
+    .sector-cell.marked {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
     }
 
-    /* Chamber 3: 四齒輪字母鎖 */
-    .tumbler-bank {
-      display: flex;
-      gap: 12px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
-    .tumbler {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .step-btn {
-      width: 44px;
-      height: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
-      color: var(--text-sub);
-      cursor: pointer;
-    }
-    .step-btn:hover {
-      border-color: var(--text-main);
-      color: var(--text-main);
-    }
-
-    .drum {
-      width: 44px;
-      height: 46px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.12rem;
-      font-weight: 600;
-    }
-
-    /* Chamber 4: 因果推理節點 */
-    .node-ring {
+    /* 代號與死神之眼選項 */
+    .alias-row {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
-      max-width: 540px;
+      user-select: none;
     }
 
-    .pulse-node {
-      min-width: 112px;
-      height: 42px;
-      padding: 0 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .alias-chip {
+      padding: 9px 16px;
       border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
-      color: var(--text-main);
+      font-size: 0.84rem;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.14s ease;
     }
-    .pulse-node.active {
+    .alias-chip:hover { border-color: #9aa5b8; }
+    .alias-chip.active {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
+      font-weight: 600;
     }
 
-    .pill-action {
-      background: transparent;
+    /* 四輪解碼器 */
+    .rotor-row {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      user-select: none;
+    }
+
+    .rotor {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rotor-step {
+      width: 46px;
+      height: 26px;
+      background: var(--surface-alt);
       border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .rotor-step:hover {
+      border-color: var(--text-main);
       color: var(--text-main);
-      padding: 7px 18px;
+    }
+
+    .rotor-window {
+      width: 46px;
+      height: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .cmd-btn {
+      background: var(--text-main);
+      border: 1px solid var(--text-main);
+      color: #ffffff;
+      padding: 8px 18px;
       border-radius: 999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.78rem;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.08em;
       cursor: pointer;
       transition: all 0.15s ease;
+      white-space: nowrap;
     }
-    .pill-action:hover {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
+    .cmd-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
     }
 
-    .status-line {
+    .cmd-btn.secondary {
+      background: var(--surface);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+    .cmd-btn.secondary:hover {
+      border-color: var(--text-main);
+      background: var(--surface-alt);
+    }
+
+    .telemetry {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--text-dim);
       min-height: 1.3em;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
     }
-    .status-line.warn { color: var(--danger); }
+    .telemetry.alert { color: var(--danger); font-weight: 600; }
 
-    .burned-screen {
+    .gameover-screen {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       color: var(--danger);
       line-height: 1.9;
       letter-spacing: 0.08em;
+      background: var(--surface);
+      padding: 28px 32px;
+      border-radius: 14px;
+      border: 1px solid #fecaca;
     }
 
-    /* ================= 真正的網站 ================= */
+    /* ================= 通關終點（純淨畫面 + why?） ================= */
     #realSite {
       display: none;
       min-height: 100vh;
       position: relative;
       place-items: center;
-      background: var(--bg);
+      background: #ffffff;
       color: var(--text-main);
       animation: fadeIn 0.6s ease;
+      user-select: none;
     }
     #realSite.unlocked { display: grid; }
     #realSite p {
-      font-size: 1.5rem;
-      letter-spacing: 0.04em;
+      font-size: 1.6rem;
+      letter-spacing: 0.05em;
     }
 
     .relock {
@@ -347,16 +508,22 @@
     <span class="corner-sigil sigil-bl" data-corner="bl">sw</span>
     <span class="corner-sigil sigil-br" data-corner="br">se</span>
 
-    <p class="cover-line" id="coverLine"></p>
+    <div class="cover-header" id="coverHeader">
+      <div class="cover-tag">case file // l vs kira</div>
+      <p class="cover-line" id="coverLine"></p>
+    </div>
     <p class="tiny-whisper" id="coverWhisper">
       a perimeter sweep precedes the interior; repetition leaves traces.
     </p>
 
-    <div class="chamber-shell" id="chamberShell">
-      <p class="clue-text" id="clueText"></p>
-      <div class="mech-board" id="mechBoard"></div>
-      <p class="status-line" id="statusLine"></p>
-      <p class="tiny-whisper" id="stageWhisper"></p>
+    <div class="case-shell" id="caseShell">
+      <div class="top-hud">
+        <div class="phase-steps" id="phaseSteps"></div>
+        <div class="telemetry" id="telemetry"></div>
+      </div>
+      <p class="brief-text" id="briefText"></p>
+      <div class="board-area" id="boardArea"></div>
+      <p class="tiny-whisper" id="caseWhisper"></p>
     </div>
   </div>
 
@@ -368,42 +535,44 @@
   <script>
     (function () {
       const COVER = "imnxt hyshi";
-      const CLOCKWISE_CORNERS = ["tr", "br", "bl", "tl"];
-      const MAX_FAULTS = 3;
+      const PERIMETER_SEQ = ["tr", "br", "bl", "tl"];
+      const MAX_MISTAKES = 4;
 
       const WHISPERS = [
-        "hint: assume one premise holds and follow its chain until something breaks.",
+        "hint: a decoy broadcast exposes geography and timing.",
+        "hint: question each suspect about time, place, or alibi; inconsistencies expose the liar.",
         "hint: eliminate by contradiction before looking for what remains.",
-        "hint: each clue points to a single symbol—do not force a guess.",
-        "hint: an effect cannot precede its cause."
+        "hint: fake rules often contradict themselves when tested together.",
+        "hint: separate real aliases from theatrical decoys.",
+        "hint: each dial corresponds to one deduced fact from the investigation."
       ];
 
-      let cornerIdx = 0;
-      let tappedI = false;
-      let tappedH = false;
-      let faults = 0;
-      let dead = false;
-      let gateCleared = false;
+      let perimStep = 0;
+      let hitI = false;
+      let hitH = false;
+      let mistakes = 0;
+      let terminated = false;
+      let terminalOpen = false;
 
-      const sigils = document.querySelectorAll(".corner-sigil");
-      sigils.forEach(el => {
+      const corners = document.querySelectorAll(".corner-sigil");
+      corners.forEach(el => {
         el.addEventListener("click", () => {
-          if (dead || gateCleared) return;
-          const c = el.getAttribute("data-corner");
-          if (c === CLOCKWISE_CORNERS[cornerIdx]) {
+          if (terminated || terminalOpen) return;
+          const dir = el.getAttribute("data-corner");
+          if (dir === PERIMETER_SEQ[perimStep]) {
             el.classList.add("armed");
-            cornerIdx++;
+            perimStep++;
           } else {
-            resetEntry();
+            resetProbe();
           }
         });
       });
 
-      function resetEntry() {
-        cornerIdx = 0;
-        tappedI = false;
-        tappedH = false;
-        sigils.forEach(s => s.classList.remove("armed"));
+      function resetProbe() {
+        perimStep = 0;
+        hitI = false;
+        hitH = false;
+        corners.forEach(s => s.classList.remove("armed"));
         document.querySelectorAll(".c-char").forEach(ch => ch.classList.remove("picked-char"));
       }
 
@@ -413,339 +582,599 @@
         span.textContent = ch === " " ? "\u00A0" : ch;
         span.className = "c-char";
         span.addEventListener("click", () => {
-          if (dead || gateCleared) return;
-          if (cornerIdx < CLOCKWISE_CORNERS.length) {
-            resetEntry();
+          if (terminated || terminalOpen) return;
+          if (perimStep < PERIMETER_SEQ.length) {
+            resetProbe();
             return;
           }
           const lower = ch.toLowerCase();
-          if (lower === "i" && !tappedI) {
-            tappedI = true;
+          if (lower === "i" && !hitI) {
+            hitI = true;
             span.classList.add("picked-char");
-          } else if (lower === "h" && !tappedH) {
-            tappedH = true;
+          } else if (lower === "h" && !hitH) {
+            hitH = true;
             span.classList.add("picked-char");
           } else if (lower !== "i" && lower !== "h") {
-            resetEntry();
+            resetProbe();
             return;
           }
 
-          if (tappedI && tappedH) {
-            gateCleared = true;
-            sigils.forEach(s => (s.style.display = "none"));
+          if (hitI && hitH) {
+            terminalOpen = true;
+            corners.forEach(s => (s.style.display = "none"));
             document.getElementById("coverWhisper").style.display = "none";
-            document.getElementById("chamberShell").classList.add("open");
-            loadStage(0);
+            document.getElementById("caseShell").classList.add("open");
+            loadPhase(0);
           }
         });
         coverEl.appendChild(span);
       });
 
-      function registerFault(msg) {
-        faults++;
-        const left = MAX_FAULTS - faults;
+      function renderSteps(currentStage) {
+        const names = [
+          "01 Broadcast",
+          "02 Interrogation",
+          "03 Grid",
+          "04 Fake Rule",
+          "05 Decoy",
+          "06 Verdict"
+        ];
+        const wrap = document.getElementById("phaseSteps");
+        wrap.innerHTML = names.map((label, idx) => {
+          let cls = "phase-badge";
+          if (idx < currentStage) cls += " done";
+          else if (idx === currentStage) cls += " current";
+          return `<span class="${cls}">${label}</span>`;
+        }).join("");
+      }
+
+      function recordMistake(msg) {
+        mistakes++;
+        const left = MAX_MISTAKES - mistakes;
         if (left <= 0) {
-          dead = true;
+          terminated = true;
           document.getElementById("gateLayer").innerHTML = `
-            <p class="burned-screen">
-              DEDUCTION COLLAPSED.<br>
-              TOO MANY CONTRADICTIONS.<br>
-              RELOAD TO REBUILD.
+            <p class="gameover-screen">
+              L'S INVESTIGATION ENDED.<br>
+              KIRA SLIPPED INTO THE SHADOWS.<br>
+              RELOAD TO REOPEN THE CASE.
             </p>
           `;
           return true;
         }
-        const st = document.getElementById("statusLine");
-        st.classList.add("warn");
-        st.textContent = `${msg} · ${left} left`;
+        const t = document.getElementById("telemetry");
+        t.classList.add("alert");
+        t.textContent = `${msg} · ${left} left`;
         return false;
       }
 
-      function setStatus(msg) {
-        const st = document.getElementById("statusLine");
-        st.classList.remove("warn");
-        st.textContent = msg;
+      function setTelemetry(msg) {
+        const t = document.getElementById("telemetry");
+        t.classList.remove("alert");
+        t.textContent = msg;
       }
 
-      function enterWhy() {
+      function revealWhy() {
         document.getElementById("gateLayer").style.display = "none";
         document.getElementById("realSite").classList.add("unlocked");
       }
 
-      function loadStage(stage) {
-        const clue = document.getElementById("clueText");
-        const board = document.getElementById("mechBoard");
-        const whisper = document.getElementById("stageWhisper");
+      function loadPhase(phase) {
+        renderSteps(phase);
+        const brief = document.getElementById("briefText");
+        const board = document.getElementById("boardArea");
+        const whisper = document.getElementById("caseWhisper");
         board.innerHTML = "";
-        whisper.textContent = WHISPERS[stage] || "";
-        setStatus(`deduction ${stage + 1} / 4 · tolerance ${MAX_FAULTS - faults}`);
+        whisper.textContent = WHISPERS[phase] || "";
+        setTelemetry(`stage ${phase + 1} / 6 · margin ${MAX_MISTAKES - mistakes}`);
 
-        if (stage === 0) {
-          clue.textContent = [
-            "CASE I // CONSISTENCY CHECK",
-            "Exactly ONE of the four statements below is TRUE.",
-            "Select the single true statement and verify."
+        /* ---------- STAGE 01: 廣播陷阱與作案規律 ---------- */
+        if (phase === 0) {
+          brief.textContent = [
+            "STAGE 01 // THE BROADCAST TRAP",
+            "Kira reacts to live broadcasts AFTER 17:00 inside KANTO",
+            "via heart attack. Tag every case matching ALL three facts."
           ].join("\n");
 
-          const statements = [
-            { id: "S1", text: "S2 is true." },
-            { id: "S2", text: "S1 is false." },
-            { id: "S3", text: "S4 is true." },
-            { id: "S4", text: "S3 is true." }
+          const cases = [
+            { id: "C1", info: "17:45 · Kanto · Heart attack", match: true },
+            { id: "C2", info: "09:10 · Kanto · Heart attack", match: false },
+            { id: "C3", info: "20:05 · Kansai · Traffic crash", match: false },
+            { id: "C4", info: "18:30 · Kanto · Heart attack", match: true }
+          ];
+          const tagged = new Set();
+
+          const wrap = document.createElement("div");
+          wrap.className = "card-grid-2";
+
+          cases.forEach(c => {
+            const card = document.createElement("div");
+            card.className = "choice-card";
+            card.innerHTML = `<div class="choice-tag">${c.id}</div><div class="choice-body">${c.info}</div>`;
+            card.onclick = () => {
+              if (tagged.has(c.id)) {
+                tagged.delete(c.id);
+                card.classList.remove("picked");
+              } else {
+                tagged.add(c.id);
+                card.classList.add("picked");
+              }
+            };
+            wrap.appendChild(card);
+          });
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cmd-btn";
+          btn.textContent = "confirm pattern";
+          btn.onclick = () => {
+            const expected = cases.filter(x => x.match).map(x => x.id);
+            const ok = tagged.size === expected.length && expected.every(id => tagged.has(id));
+            if (ok) {
+              setTimeout(() => loadPhase(1), 220);
+            } else {
+              if (!recordMistake("pattern mismatch")) {
+                tagged.clear();
+                wrap.querySelectorAll(".choice-card").forEach(n => n.classList.remove("picked"));
+              }
+            }
+          };
+
+          board.appendChild(wrap);
+          board.appendChild(btn);
+        }
+
+        /* ---------- STAGE 02: 打字審訊嫌疑人 ---------- */
+        else if (phase === 1) {
+          brief.textContent = [
+            "STAGE 02 // INTERROGATION DESK",
+            "Type questions in English to interrogate S1, S2, and S3.",
+            "Find WHO has a broken alibi regarding KANTO after 17:00,",
+            "select that suspect, and accuse."
+          ].join("\n");
+
+          const suspects = {
+            S1: {
+              role: "S1 · Student",
+              defaultMsg: "S1: Ask about my schedule, where I was, or my alibi.",
+              reply(q) {
+                if (/time|when|hour|17|evening|afternoon|schedule/i.test(q)) {
+                  return "S1: I stayed at the library from 16:00 until 19:30.";
+                }
+                if (/where|place|kanto|room|library/i.test(q)) {
+                  return "S1: I was in the Kanto district library reading near the window.";
+                }
+                if (/alibi|witness|alone|who/i.test(q)) {
+                  return "S1: The librarian signed my study pass at 18:15.";
+                }
+                return "S1: Ask where I was, when I left, or about my alibi.";
+              }
+            },
+            S2: {
+              role: "S2 · Analyst",
+              defaultMsg: "S2: Ask anything you want. My record is clean.",
+              reply(q) {
+                if (/time|when|hour|17|evening|18|19/i.test(q)) {
+                  return "S2: I was in the Kanto archive room from 17:00 to 21:00 without stepping out.";
+                }
+                if (/where|place|kanto|archive|door|card|camera/i.test(q)) {
+                  return "S2: Inside Kanto HQ—though the badge reader there was offline after 17:30.";
+                }
+                if (/alibi|witness|alone|who|note|heart/i.test(q)) {
+                  return "S2: Nobody saw me, yet I know the exact minute the heart attacks started.";
+                }
+                return "S2: Ask about my time, location, or alibi if you doubt me.";
+              }
+            },
+            S3: {
+              role: "S3 · Reporter",
+              defaultMsg: "S3: I was covering a broadcast far away.",
+              reply(q) {
+                if (/time|when|hour|17|evening/i.test(q)) {
+                  return "S3: My live segment ran from 17:30 to 19:00.";
+                }
+                if (/where|place|kanto|kansai|city/i.test(q)) {
+                  return "S3: I was in Kansai, nowhere near Kanto.";
+                }
+                if (/alibi|witness|alone|who/i.test(q)) {
+                  return "S3: The camera crew and producer were with me the entire broadcast.";
+                }
+                return "S3: Ask about my location, time, or crew.";
+              }
+            }
+          };
+
+          let activeSuspect = "S1";
+          let selectedAccused = null;
+          const logs = {
+            S1: [suspects.S1.defaultMsg],
+            S2: [suspects.S2.defaultMsg],
+            S3: [suspects.S3.defaultMsg]
+          };
+
+          const tabs = document.createElement("div");
+          tabs.className = "suspect-tabs";
+
+          const panel = document.createElement("div");
+          panel.className = "interrogation-panel";
+
+          const replyBox = document.createElement("div");
+          replyBox.className = "reply-box";
+
+          const askRow = document.createElement("div");
+          askRow.className = "ask-row";
+
+          const askInput = document.createElement("input");
+          askInput.type = "text";
+          askInput.className = "ask-input";
+          askInput.placeholder = "ask a question (e.g. where were you at 18:00?)";
+
+          const askBtn = document.createElement("button");
+          askBtn.type = "button";
+          askBtn.className = "cmd-btn secondary";
+          askBtn.textContent = "ask";
+
+          function renderLog() {
+            replyBox.textContent = logs[activeSuspect].join("\n");
+            replyBox.scrollTop = replyBox.scrollHeight;
+          }
+
+          function sendQuestion() {
+            const q = askInput.value.trim();
+            if (!q) return;
+            logs[activeSuspect].push(`L: ${q}`);
+            logs[activeSuspect].push(suspects[activeSuspect].reply(q));
+            askInput.value = "";
+            renderLog();
+          }
+
+          askBtn.onclick = sendQuestion;
+          askInput.onkeydown = (e) => {
+            if (e.key === "Enter") sendQuestion();
+          };
+
+          askRow.appendChild(askInput);
+          askRow.appendChild(askBtn);
+
+          const accuseBar = document.createElement("div");
+          accuseBar.style.display = "flex";
+          accuseBar.style.gap = "8px";
+          accuseBar.style.flexWrap = "wrap";
+          accuseBar.style.alignItems = "center";
+          accuseBar.style.justifyContent = "space-between";
+
+          const pickGroup = document.createElement("div");
+          pickGroup.style.display = "flex";
+          pickGroup.style.gap = "6px";
+
+          ["S1", "S2", "S3"].forEach((id, idx) => {
+            const tBtn = document.createElement("button");
+            tBtn.type = "button";
+            tBtn.className = "suspect-pill" + (idx === 0 ? " active" : "");
+            tBtn.textContent = suspects[id].role;
+            tBtn.onclick = () => {
+              activeSuspect = id;
+              tabs.querySelectorAll(".suspect-pill").forEach((el, i) => {
+                el.classList.toggle("active", i === idx);
+              });
+              renderLog();
+            };
+            tabs.appendChild(tBtn);
+
+            const tagBtn = document.createElement("button");
+            tagBtn.type = "button";
+            tagBtn.className = "suspect-pill";
+            tagBtn.textContent = `suspect ${id}`;
+            tagBtn.onclick = () => {
+              selectedAccused = id;
+              pickGroup.querySelectorAll(".suspect-pill").forEach(b => b.classList.remove("active"));
+              tagBtn.classList.add("active");
+            };
+            pickGroup.appendChild(tagBtn);
+          });
+
+          const confirmAccuse = document.createElement("button");
+          confirmAccuse.type = "button";
+          confirmAccuse.className = "cmd-btn";
+          confirmAccuse.textContent = "accuse";
+          confirmAccuse.onclick = () => {
+            if (selectedAccused === "S2") {
+              setTimeout(() => loadPhase(2), 220);
+            } else {
+              if (!recordMistake("wrong suspect")) {
+                selectedAccused = null;
+                pickGroup.querySelectorAll(".suspect-pill").forEach(b => b.classList.remove("active"));
+              }
+            }
+          };
+
+          accuseBar.appendChild(pickGroup);
+          accuseBar.appendChild(confirmAccuse);
+
+          panel.appendChild(replyBox);
+          panel.appendChild(askRow);
+          panel.appendChild(accuseBar);
+
+          board.appendChild(tabs);
+          board.appendChild(panel);
+          renderLog();
+        }
+
+        /* ---------- STAGE 03: 5x5 監視網格排除 ---------- */
+        else if (phase === 2) {
+          brief.textContent = [
+            "STAGE 03 // SURVEILLANCE GRID",
+            "Rows are 1..5 (top-down), Columns are 1..5 (left-right).",
+            "Mark every sector with an EVEN row, an ODD column,",
+            "and a CONSONANT (not A, E, I, O, U)."
+          ].join("\n");
+
+          const gridLetters = [
+            "A", "B", "C", "D", "E",
+            "F", "A", "G", "E", "H",
+            "I", "J", "K", "L", "M",
+            "N", "O", "P", "Q", "R",
+            "S", "T", "U", "V", "W"
+          ];
+          const vowels = new Set(["A", "E", "I", "O", "U"]);
+          const validSet = new Set();
+          for (let i = 0; i < 25; i++) {
+            const r = Math.floor(i / 5) + 1;
+            const c = (i % 5) + 1;
+            if (r % 2 === 0 && c % 2 === 1 && !vowels.has(gridLetters[i])) {
+              validSet.add(i);
+            }
+          }
+
+          const picked = new Set();
+          const grid = document.createElement("div");
+          grid.className = "sector-grid";
+
+          gridLetters.forEach((ch, idx) => {
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "sector-cell";
+            cell.textContent = ch;
+            cell.onclick = () => {
+              if (picked.has(idx)) {
+                picked.delete(idx);
+                cell.classList.remove("marked");
+              } else {
+                picked.add(idx);
+                cell.classList.add("marked");
+              }
+            };
+            grid.appendChild(cell);
+          });
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cmd-btn";
+          btn.textContent = "lock sectors";
+          btn.onclick = () => {
+            const ok = picked.size === validSet.size && [...picked].every(x => validSet.has(x));
+            if (ok) {
+              setTimeout(() => loadPhase(3), 220);
+            } else {
+              if (!recordMistake("blind spot error")) {
+                picked.clear();
+                grid.querySelectorAll(".sector-cell").forEach(c => c.classList.remove("marked"));
+              }
+            }
+          };
+
+          board.appendChild(grid);
+          board.appendChild(btn);
+        }
+
+        /* ---------- STAGE 04: 假筆記規則與條文矛盾 ---------- */
+        /* 設計：四條「筆記規則」中恰有一條為真（其餘三條自相矛盾或違反前提）：
+           - R1: "R2 is true."
+           - R2: "R1 is false."
+           - R3: "R4 is true."
+           - R4: "R3 is true."
+           若 R3=false, R4=false，且 R1=true, R2=false => 恰有一條為真，唯一解為 R1。
+        */
+        else if (phase === 3) {
+          brief.textContent = [
+            "STAGE 04 // FAKE RULE PARADOX",
+            "Four rules are written in the notebook, but ONLY ONE is true.",
+            "Select the single consistent rule."
+          ].join("\n");
+
+          const rules = [
+            { id: "R1", body: "R2 is true." },
+            { id: "R2", body: "R1 is false." },
+            { id: "R3", body: "R4 is true." },
+            { id: "R4", body: "R3 is true." }
+          ];
+          const chosen = new Set();
+
+          const wrap = document.createElement("div");
+          wrap.className = "card-grid-2";
+
+          rules.forEach(r => {
+            const card = document.createElement("div");
+            card.className = "choice-card";
+            card.innerHTML = `<div class="choice-tag">${r.id}</div><div class="choice-body">${r.body}</div>`;
+            card.onclick = () => {
+              if (chosen.has(r.id)) {
+                chosen.delete(r.id);
+                card.classList.remove("picked");
+              } else {
+                chosen.add(r.id);
+                card.classList.add("picked");
+              }
+            };
+            wrap.appendChild(card);
+          });
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cmd-btn";
+          btn.textContent = "test rule";
+          btn.onclick = () => {
+            if (chosen.size === 1 && chosen.has("R1")) {
+              setTimeout(() => loadPhase(4), 220);
+            } else {
+              if (!recordMistake("rule paradox")) {
+                chosen.clear();
+                wrap.querySelectorAll(".choice-card").forEach(c => c.classList.remove("picked"));
+              }
+            }
+          };
+
+          board.appendChild(wrap);
+          board.appendChild(btn);
+        }
+
+        /* ---------- STAGE 05: 假代號與死神之眼陷阱 ---------- */
+        /* 設計：排除明顯的煙霧彈與假代號，找出符合「4 個字母、不含重複字母、且與調查代號相關」的唯一標籤：
+           候選：
+           - "LIND"（4字母，無重複，但只是廣播誘餌，非核心代號）
+           - "KIRA"（4字母，無重複，核心代號 -> 選這個）
+           - "FAKE"（4字母，無重複，但屬干擾詞）
+           - "NOTE"（4字母，無重複，物件名非代號）
+           等等，這樣光看描述會有點主觀，改成純邏輯條件：
+           「選出所有長度為 4 且首尾字母相同的代號」-> 沒有或有明確條件：
+           改成：「選出所有『剛好 4 個字母』且『不包含字母 E』的標籤」：
+           - "KIRA" -> 長度 4，無 E（選）
+           - "LIND" -> 長度 4，無 E（選）
+           - "NOTE" -> 含 E（不選）
+           - "SHINIGAMI" -> 長度 9（不選）
+           邏輯 100% 客觀無歧義！
+        */
+        else if (phase === 4) {
+          brief.textContent = [
+            "STAGE 05 // DECOY FILTER",
+            "Select EVERY tag below that has EXACTLY 4 letters",
+            "and does NOT contain the letter 'E'."
+          ].join("\n");
+
+          const tags = [
+            { label: "KIRA", valid: true },
+            { label: "NOTE", valid: false },
+            { label: "LIND", valid: true },
+            { label: "SHINIGAMI", valid: false }
           ];
           const picked = new Set();
 
-          const grid = document.createElement("div");
-          grid.className = "statement-grid";
+          const row = document.createElement("div");
+          row.className = "alias-row";
 
-          statements.forEach(s => {
-            const card = document.createElement("div");
-            card.className = "stmt-card";
-            card.innerHTML = `<div class="stmt-id">${s.id}</div><div class="stmt-body">${s.text}</div>`;
-            card.onclick = () => {
-              if (picked.has(s.id)) {
-                picked.delete(s.id);
-                card.classList.remove("selected");
+          tags.forEach(t => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "alias-chip";
+            chip.textContent = t.label;
+            chip.onclick = () => {
+              if (picked.has(t.label)) {
+                picked.delete(t.label);
+                chip.classList.remove("active");
               } else {
-                picked.add(s.id);
-                card.classList.add("selected");
+                picked.add(t.label);
+                chip.classList.add("active");
               }
             };
-            grid.appendChild(card);
+            row.appendChild(chip);
           });
 
-          const checkBtn = document.createElement("button");
-          checkBtn.type = "button";
-          checkBtn.className = "pill-action";
-          checkBtn.textContent = "verify";
-          checkBtn.onclick = () => {
-            if (picked.size === 1 && picked.has("S1")) {
-              setTimeout(() => loadStage(1), 250);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cmd-btn";
+          btn.textContent = "filter tags";
+          btn.onclick = () => {
+            const expected = tags.filter(x => x.valid).map(x => x.label);
+            const ok = picked.size === expected.length && expected.every(lbl => picked.has(lbl));
+            if (ok) {
+              setTimeout(() => loadPhase(5), 220);
             } else {
-              if (!registerFault("logical contradiction")) {
+              if (!recordMistake("decoy trap")) {
                 picked.clear();
-                grid.querySelectorAll(".stmt-card").forEach(c => c.classList.remove("selected"));
+                row.querySelectorAll(".alias-chip").forEach(c => c.classList.remove("active"));
               }
             }
           };
 
-          board.appendChild(grid);
-          board.appendChild(checkBtn);
+          board.appendChild(row);
+          board.appendChild(btn);
         }
 
-        else if (stage === 1) {
-          clue.textContent = [
-            "CASE II // INTERSECTION DEDUCTION",
-            "Rows are 1..5 (top to bottom), Columns are 1..5 (left to right).",
-            "Mark every cell that satisfies ALL three conditions:",
-            "• Row is odd (1, 3, or 5) AND Column is even (2 or 4)",
-            "• The letter inside is a vowel (A, E, I, O, U)"
-          ].join("\n");
-
-          const letters = [
-            "A", "B", "C", "E", "F",
-            "G", "I", "J", "K", "L",
-            "M", "O", "P", "Q", "U",
-            "R", "S", "T", "A", "V",
-            "W", "I", "X", "Y", "A"
-          ];
-          const vowels = new Set(["A", "E", "I", "O", "U"]);
-          const targetIndices = new Set();
-          for (let i = 0; i < 25; i++) {
-            const row1 = Math.floor(i / 5) + 1;
-            const col1 = (i % 5) + 1;
-            if (row1 % 2 === 1 && col1 % 2 === 0 && vowels.has(letters[i])) {
-              targetIndices.add(i);
-            }
-          }
-
-          const selected = new Set();
-          const grid = document.createElement("div");
-          grid.className = "deduction-grid";
-
-          letters.forEach((ch, idx) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "d-cell";
-            btn.textContent = ch;
-            btn.onclick = () => {
-              if (selected.has(idx)) {
-                selected.delete(idx);
-                btn.classList.remove("marked");
-              } else {
-                selected.add(idx);
-                btn.classList.add("marked");
-              }
-            };
-            grid.appendChild(btn);
-          });
-
-          const checkBtn = document.createElement("button");
-          checkBtn.type = "button";
-          checkBtn.className = "pill-action";
-          checkBtn.textContent = "confirm set";
-          checkBtn.onclick = () => {
-            const sameSize = selected.size === targetIndices.size;
-            const sameItems = sameSize && [...selected].every(x => targetIndices.has(x));
-            if (sameItems) {
-              setTimeout(() => loadStage(2), 250);
-            } else {
-              if (!registerFault("set mismatch")) {
-                selected.clear();
-                grid.querySelectorAll(".d-cell").forEach(c => c.classList.remove("marked"));
-              }
-            }
-          };
-
-          board.appendChild(grid);
-          board.appendChild(checkBtn);
-        }
-
-        else if (stage === 2) {
-          clue.textContent = [
-            "CASE III // FOUR-DRUM CIPHER",
-            "Deduce each of the 4 letters logically:",
-            "1st: First letter of 'Monday'",
-            "2nd: 9th letter of the English alphabet",
-            "3rd: Last letter of 'begin'",
-            "4th: Letter immediately after 'C'"
+        /* ---------- STAGE 06: 最終對決轉盤（拼出 KIRA） ---------- */
+        else if (phase === 5) {
+          brief.textContent = [
+            "STAGE 06 // FINAL CONFRONTATION",
+            "Align the 4 rotors to the alias L has been hunting:",
+            "1st: 11th letter of the alphabet",
+            "2nd: 9th letter of the alphabet",
+            "3rd: 18th letter of the alphabet",
+            "4th: 1st letter of the alphabet"
           ].join("\n");
 
           const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-          const drums = [3, 4, 10, 8];
-          const target = "MIND";
+          const rotors = [2, 14, 7, 11];
+          const target = "KIRA";
 
-          const bank = document.createElement("div");
-          bank.className = "tumbler-bank";
-          const faces = [];
+          const row = document.createElement("div");
+          row.className = "rotor-row";
+          const windows = [];
 
-          function paintDrums() {
-            drums.forEach((v, i) => {
-              faces[i].textContent = ABC[(v + 2600) % 26];
+          function syncRotors() {
+            rotors.forEach((val, idx) => {
+              windows[idx].textContent = ABC[(val + 2600) % 26];
             });
           }
 
-          drums.forEach((_, idx) => {
+          rotors.forEach((_, idx) => {
             const unit = document.createElement("div");
-            unit.className = "tumbler";
+            unit.className = "rotor";
 
             const up = document.createElement("button");
             up.type = "button";
-            up.className = "step-btn";
+            up.className = "rotor-step";
             up.textContent = "+";
 
-            const face = document.createElement("div");
-            face.className = "drum";
-            faces.push(face);
+            const win = document.createElement("div");
+            win.className = "rotor-window";
+            windows.push(win);
 
             const dn = document.createElement("button");
             dn.type = "button";
-            dn.className = "step-btn";
+            dn.className = "rotor-step";
             dn.textContent = "-";
 
             up.onclick = () => {
-              drums[idx] = (drums[idx] + 1) % 26;
-              paintDrums();
+              rotors[idx] = (rotors[idx] + 1) % 26;
+              syncRotors();
             };
             dn.onclick = () => {
-              drums[idx] = (drums[idx] + 25) % 26;
-              paintDrums();
+              rotors[idx] = (rotors[idx] + 25) % 26;
+              syncRotors();
             };
 
             unit.appendChild(up);
-            unit.appendChild(face);
+            unit.appendChild(win);
             unit.appendChild(dn);
-            bank.appendChild(unit);
+            row.appendChild(unit);
           });
 
-          paintDrums();
+          syncRotors();
 
-          const lockBtn = document.createElement("button");
-          lockBtn.type = "button";
-          lockBtn.className = "pill-action";
-          lockBtn.textContent = "submit code";
-          lockBtn.onclick = () => {
-            const word = drums.map(i => ABC[i]).join("");
-            if (word === target) {
-              loadStage(3);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cmd-btn";
+          btn.textContent = "final accusation";
+          btn.onclick = () => {
+            const guess = rotors.map(i => ABC[i]).join("");
+            if (guess === target) {
+              revealWhy();
             } else {
-              registerFault("cipher wrong");
+              recordMistake("accusation rejected");
             }
           };
 
-          board.appendChild(bank);
-          board.appendChild(lockBtn);
-        }
-
-        else if (stage === 3) {
-          clue.textContent = [
-            "CASE IV // CAUSE & EFFECT",
-            "Order these 4 steps logically from first to last,",
-            "then unlock the final page:",
-            "• A clue is noticed",
-            "• A question arises ('why?')",
-            "• Rules are tested",
-            "• Truth is deduced"
-          ].join("\n");
-
-          const steps = [
-            { key: "test", label: "Test rules" },
-            { key: "why", label: "Ask why?" },
-            { key: "clue", label: "Notice clue" },
-            { key: "truth", label: "Deduce truth" }
-          ];
-          const expected = ["clue", "test", "truth", "why"];
-          const chosen = [];
-
-          const ring = document.createElement("div");
-          ring.className = "node-ring";
-
-          steps.forEach(item => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "pulse-node";
-            btn.textContent = item.label;
-            btn.onclick = () => {
-              if (btn.classList.contains("active")) return;
-              btn.classList.add("active");
-              chosen.push(item.key);
-            };
-            ring.appendChild(btn);
-          });
-
-          const clearBtn = document.createElement("button");
-          clearBtn.type = "button";
-          clearBtn.className = "pill-action";
-          clearBtn.textContent = "reset";
-          clearBtn.onclick = () => {
-            chosen.length = 0;
-            ring.querySelectorAll(".pulse-node").forEach(b => b.classList.remove("active"));
-          };
-
-          const unlockBtn = document.createElement("button");
-          unlockBtn.type = "button";
-          unlockBtn.className = "pill-action";
-          unlockBtn.textContent = "unlock";
-          unlockBtn.onclick = () => {
-            const ok = chosen.length === 4 && chosen.every((k, i) => k === expected[i]);
-            if (ok) {
-              enterWhy();
-            } else {
-              if (!registerFault("sequence illogical")) {
-                chosen.length = 0;
-                ring.querySelectorAll(".pulse-node").forEach(b => b.classList.remove("active"));
-              }
-            }
-          };
-
-          const btns = document.createElement("div");
-          btns.style.display = "flex";
-          btns.style.gap = "10px";
-          btns.appendChild(clearBtn);
-          btns.appendChild(unlockBtn);
-
-          board.appendChild(ring);
-          board.appendChild(btns);
+          board.appendChild(row);
+          board.appendChild(btn);
         }
       }
     })();
