@@ -7,11 +7,10 @@
   <style>
     :root {
       --bg: #f4f3ef;
-      --paper: rgba(255, 255, 255, 0.94);
-      --paper-solid: #ffffff;
+      --paper: rgba(255, 255, 255, 0.96);
       --ink: #121212;
-      --muted: #666660;
-      --faint: #d2d1ca;
+      --muted: #686862;
+      --faint: #d5d4cd;
       --hint: #b4b4ae;
       --border: #1e1e1e;
       --danger: #8e1919;
@@ -28,7 +27,7 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      background: #111;
+      background: var(--bg);
       color: var(--ink);
       font-family: "Noto Serif TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", serif;
       overflow: hidden;
@@ -49,13 +48,13 @@
       background: transparent;
       color: #111;
       border: 1px solid #111;
-      padding: 13px 44px;
+      padding: 13px 46px;
       font-size: 15px;
-      letter-spacing: 0.28em;
+      letter-spacing: 0.3em;
       text-transform: lowercase;
       cursor: pointer;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      transition: background 0.18s ease, color 0.18s ease;
+      transition: background 0.16s ease, color 0.16s ease;
     }
 
     #start-btn:hover, #start-btn:active {
@@ -70,32 +69,17 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
-      overflow: hidden;
-      background: #e9e8e3;
+      background: #ecebe6;
     }
 
-    /* 全版第一人稱畫布 */
-    #fpv-canvas {
+    #scene-canvas {
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       display: block;
-      cursor: grab;
+      cursor: crosshair;
       touch-action: none;
-    }
-
-    #fpv-canvas:active {
-      cursor: grabbing;
-    }
-
-    /* 微微暗角與卷宗顆粒感 */
-    #vignette {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background: radial-gradient(circle at center, transparent 52%, rgba(12, 12, 12, 0.22) 100%);
-      z-index: 5;
     }
 
     /* 頂部懸浮狀態列 */
@@ -105,8 +89,7 @@
       left: 0;
       right: 0;
       height: 44px;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: blur(6px);
+      background: rgba(255, 255, 255, 0.94);
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -121,7 +104,7 @@
     .hud-left, .hud-right {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .l-mark {
@@ -134,10 +117,7 @@
       background: #fff;
     }
 
-    .phase-tag {
-      font-weight: 700;
-      color: var(--ink);
-    }
+    .phase-tag { font-weight: 700; }
 
     .hud-btn {
       background: #fff;
@@ -147,7 +127,6 @@
       font-size: 11px;
       font-family: inherit;
       cursor: pointer;
-      letter-spacing: 0.06em;
     }
 
     .hud-btn:hover, .hud-btn.active {
@@ -155,88 +134,43 @@
       color: #fff;
     }
 
-    /* 準星與目標提示 */
-    #crosshair {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      width: 22px;
-      height: 22px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 15;
-    }
-
-    #crosshair::before, #crosshair::after {
-      content: "";
-      position: absolute;
-      background: rgba(18, 18, 18, 0.8);
-    }
-
-    #crosshair::before { top: 10px; left: 0; width: 22px; height: 1px; }
-    #crosshair::after { top: 0; left: 10px; width: 1px; height: 22px; }
-
-    #target-prompt {
-      position: fixed;
-      top: calc(50% + 22px);
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--border);
-      padding: 4px 12px;
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      pointer-events: none;
-      display: none;
-      z-index: 20;
-      white-space: nowrap;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
-    }
-
     /* 右上角迷你雷達 */
     #radar-wrap {
       position: fixed;
       top: 56px;
       right: 16px;
-      width: 118px;
-      height: 118px;
-      background: rgba(255, 255, 255, 0.92);
+      width: 114px;
+      height: 114px;
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--border);
       z-index: 25;
       pointer-events: none;
-      transition: right 0.22s ease;
+      transition: right 0.2s ease;
     }
 
-    #radar-wrap.shifted {
-      right: 446px;
-    }
+    #radar-wrap.shifted { right: 456px; }
+    #radar-canvas { width: 100%; height: 100%; display: block; }
 
-    #radar-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* 左下角觸控/鍵盤輔助操控區 */
-    #fpv-controls {
+    /* 左下角行動輔助操控 */
+    #controls {
       position: fixed;
       left: 16px;
-      bottom: 36px;
+      bottom: 34px;
       display: flex;
       align-items: flex-end;
       gap: 10px;
       z-index: 25;
     }
 
-    .ctrl-pad {
+    .dpad {
       display: grid;
-      grid-template-columns: repeat(3, 40px);
-      grid-template-rows: repeat(2, 36px);
+      grid-template-columns: repeat(3, 38px);
+      grid-template-rows: repeat(2, 34px);
       gap: 4px;
     }
 
     .ctrl-btn {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       border: 1px solid var(--border);
       color: var(--ink);
       font-size: 11px;
@@ -247,53 +181,44 @@
       justify-content: center;
     }
 
-    .ctrl-btn:active {
-      background: var(--ink);
-      color: #fff;
-    }
+    .ctrl-btn:active { background: var(--ink); color: #fff; }
 
     #inspect-btn {
-      height: 36px;
+      height: 34px;
       padding: 0 14px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--border);
       font-size: 12px;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       cursor: pointer;
       font-family: inherit;
     }
 
-    #inspect-btn:active {
-      background: var(--ink);
-      color: #fff;
-    }
+    #inspect-btn:active { background: var(--ink); color: #fff; }
 
-    /* 右側懸浮式調查卷宗與 Kira AI 審訊終端 */
+    /* 右側調查卷宗與 Kira AI 審訊終端 */
     #dossier-drawer {
       position: fixed;
       top: 44px;
       right: 0;
       bottom: 24px;
-      width: 430px;
-      max-width: 92vw;
+      width: 440px;
+      max-width: 94vw;
       background: var(--paper);
-      backdrop-filter: blur(8px);
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       z-index: 28;
       transform: translateX(0);
-      transition: transform 0.22s ease;
+      transition: transform 0.2s ease;
     }
 
-    #dossier-drawer.collapsed {
-      transform: translateX(100%);
-    }
+    #dossier-drawer.collapsed { transform: translateX(100%); }
 
     #dossier-tabs {
       display: flex;
       border-bottom: 1px solid var(--border);
-      background: rgba(244, 243, 239, 0.9);
+      background: #f2f1ec;
       flex-shrink: 0;
     }
 
@@ -311,13 +236,9 @@
     }
 
     .tab-btn:last-child { border-right: none; }
-    .tab-btn.active {
-      background: #fff;
-      color: var(--ink);
-      font-weight: 700;
-    }
+    .tab-btn.active { background: #fff; color: var(--ink); font-weight: 700; }
 
-    /* Kira AI 心理狀態監控條（第二階段顯示） */
+    /* Kira AI 心理狀態監控條 */
     #kira-meter {
       display: none;
       padding: 8px 14px;
@@ -327,25 +248,9 @@
       font-size: 11px;
     }
 
-    .meter-row {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 4px;
-    }
-
-    .bar-track {
-      width: 100%;
-      height: 5px;
-      background: #e2e1da;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: #141414;
-      transition: width 0.3s ease;
-    }
+    .meter-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .bar-track { width: 100%; height: 5px; background: #e2e1da; overflow: hidden; }
+    .bar-fill { height: 100%; width: 0%; background: #141414; transition: width 0.3s ease; }
 
     #log-stream {
       flex: 1;
@@ -363,7 +268,6 @@
     }
 
     .entry:last-child { border-bottom: none; }
-
     .entry-meta {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 10.5px;
@@ -371,36 +275,12 @@
       margin-bottom: 4px;
       letter-spacing: 0.06em;
     }
+    .entry-title { font-weight: 700; margin-bottom: 4px; font-size: 14px; }
+    .entry-body { white-space: pre-wrap; color: var(--ink); }
+    .entry.system-alert .entry-body { color: var(--danger); font-weight: 600; }
+    .entry.player-msg { background: #f4f4f0; padding: 8px 10px; border: 1px solid #dcdbd4; }
+    .entry.ai-msg { border-left: 2.5px solid #141414; padding-left: 11px; background: #fafaf8; }
 
-    .entry-title {
-      font-weight: 700;
-      margin-bottom: 4px;
-      font-size: 14px;
-    }
-
-    .entry-body {
-      white-space: pre-wrap;
-      color: var(--ink);
-    }
-
-    .entry.system-alert .entry-body {
-      color: var(--danger);
-      font-weight: 600;
-    }
-
-    .entry.player-msg {
-      background: #f5f5f2;
-      padding: 8px 10px;
-      border: 1px solid #dcdbd4;
-    }
-
-    .entry.ai-msg {
-      border-left: 2.5px solid #141414;
-      padding-left: 11px;
-      background: rgba(250, 250, 248, 0.7);
-    }
-
-    /* 輸入終端 */
     #input-area {
       border-top: 1px solid var(--border);
       padding: 10px 12px;
@@ -408,11 +288,7 @@
       flex-shrink: 0;
     }
 
-    .input-row {
-      display: flex;
-      gap: 6px;
-    }
-
+    .input-row { display: flex; gap: 6px; }
     #command-input {
       flex: 1;
       border: 1px solid var(--border);
@@ -435,10 +311,7 @@
       font-family: inherit;
     }
 
-    .action-btn.primary {
-      background: var(--ink);
-      color: #fff;
-    }
+    .action-btn.primary { background: var(--ink); color: #fff; }
 
     /* 底部極淡提示列 */
     #stage-hint {
@@ -447,7 +320,7 @@
       right: 0;
       bottom: 0;
       height: 24px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       border-top: 1px solid #e2e1da;
       display: flex;
       align-items: center;
@@ -478,7 +351,7 @@
 
     #trap-screen h1 {
       font-family: "Times New Roman", Georgia, serif;
-      font-size: 26px;
+      font-size: 28px;
       letter-spacing: 0.24em;
       font-weight: 500;
       margin: 0 0 14px 0;
@@ -515,7 +388,6 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 28px;
       letter-spacing: 0.14em;
-      font-weight: 400;
     }
 
     #lock-btn {
@@ -536,9 +408,8 @@
 
     @media (max-width: 820px) {
       #radar-wrap.shifted { right: 16px; }
-      #dossier-drawer { width: 100vw; max-width: 100vw; height: 52vh; top: auto; border-left: none; border-top: 1px solid var(--border); }
+      #dossier-drawer { width: 100vw; max-width: 100vw; height: 50vh; top: auto; border-left: none; border-top: 1px solid var(--border); }
       #dossier-drawer.collapsed { transform: translateY(100%); }
-      #fpv-controls { bottom: 32px; }
     }
   </style>
 </head>
@@ -549,10 +420,9 @@
     <button id="start-btn" type="button">start</button>
   </div>
 
-  <!-- 全版遊戲主舞台 -->
+  <!-- 全版 2D 戰術調查舞台 -->
   <div id="game-stage">
-    <canvas id="fpv-canvas"></canvas>
-    <div id="vignette"></div>
+    <canvas id="scene-canvas"></canvas>
 
     <!-- 頂部懸浮狀態列 -->
     <div id="top-hud">
@@ -561,32 +431,28 @@
         <span class="phase-tag" id="phase-badge">PHASE 01 // 現場物證推演</span>
       </div>
       <div class="hud-right">
-        <span id="evidence-count">EVIDENCE 0/4</span>
+        <span id="evidence-count">EVIDENCE 0/5</span>
         <span id="tolerance-display">容錯餘額: 3</span>
         <button id="toggle-drawer-btn" class="hud-btn active" type="button">卷宗終端</button>
       </div>
     </div>
 
-    <!-- 準星與目標提示 -->
-    <div id="crosshair"></div>
-    <div id="target-prompt"></div>
-
     <!-- 右上角迷你雷達 -->
     <div id="radar-wrap" class="shifted">
-      <canvas id="radar-canvas" width="118" height="118"></canvas>
+      <canvas id="radar-canvas" width="114" height="114"></canvas>
     </div>
 
-    <!-- 左下角觸控/滑鼠輔助控制 -->
-    <div id="fpv-controls">
-      <div class="ctrl-pad">
-        <button class="ctrl-btn" data-act="turnL" title="左轉 (Q)">Q↺</button>
-        <button class="ctrl-btn" data-act="fwd" title="前進 (W)">W↑</button>
-        <button class="ctrl-btn" data-act="turnR" title="右轉 (E)">E↻</button>
+    <!-- 左下角觸控/滑鼠輔助操控 -->
+    <div id="controls">
+      <div class="dpad">
+        <div></div>
+        <button class="ctrl-btn" data-act="up" title="上移 (W)">W↑</button>
+        <div></div>
         <button class="ctrl-btn" data-act="left" title="左移 (A)">A←</button>
-        <button class="ctrl-btn" data-act="back" title="後退 (S)">S↓</button>
+        <button class="ctrl-btn" data-act="down" title="下移 (S)">S↓</button>
         <button class="ctrl-btn" data-act="right" title="右移 (D)">D→</button>
       </div>
-      <button id="inspect-btn" type="button">[SPACE] 調查物證</button>
+      <button id="inspect-btn" type="button">[SPACE] 調查鄰近物證</button>
     </div>
 
     <!-- 右側懸浮式調查卷宗與 Kira AI 審訊終端 -->
@@ -617,10 +483,10 @@
     </aside>
 
     <!-- 底部極淡提示 -->
-    <div id="stage-hint">提示：在封鎖現場走動採集四項物證，交叉比對斷網區間、40 秒心臟麻痺延遲與物理極限規則，找出唯一成立的案件編號。</div>
+    <div id="stage-hint">提示：在 2D 藍圖現場移動採集五項物證，交叉排除『面具缺長相』、『物理極限』與『未知資訊』矛盾，找出唯一成立的案件編號。</div>
   </div>
 
-  <!-- 陷阱失敗畫面 -->
+  <!-- Kira 陷阱失敗畫面 -->
   <div id="trap-screen">
     <h1>HEART ATTACK</h1>
     <div id="trap-reason">你的錯誤推論已暴露調查軌跡。Kira 完成了最後一筆書寫，40 秒倒數結束。</div>
@@ -638,7 +504,7 @@
   "use strict";
 
   // =========================
-  // 1. 狀態與案件資料庫
+  // 1. 遊戲狀態與深度案件資料
   // =========================
   const STATE = {
     started: false,
@@ -653,85 +519,80 @@
     kira: {
       pressure: 0,
       exposed: new Set(),
-      turns: 0,
-      baitActive: false
+      turns: 0
     }
   };
 
-  const MAP_SIZE = 10;
-  const WORLD_MAP = [
-    [1,1,1,1,1,1,1,1,1,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,0,1,0,0,1,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,0,1,0,0,1,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,0,0,0,0,0,0,0,0,1],
-    [1,1,1,1,1,1,1,1,1,1]
+  // 2D 封鎖現場座標系 (800 x 600 邏輯空間)
+  const WORLD = { w: 800, h: 600 };
+  const OBSTACLES = [
+    { x: 230, y: 180, w: 90, h: 70, label: "機櫃 A" },
+    { x: 480, y: 180, w: 90, h: 70, label: "機櫃 B" },
+    { x: 340, y: 360, w: 120, h: 55, label: "中央分析桌" }
   ];
 
-  const player = { x: 5.0, y: 7.8, angle: -Math.PI / 2, fov: Math.PI / 3 };
+  const player = { x: 400, y: 500, r: 14, angle: -Math.PI / 2, speed: 3.4 };
+  const keys = new Set();
 
   const EVIDENCES = [
     {
-      id: "EV-01",
-      code: "E1",
-      name: "死神筆記殘頁（規則第 I / XIII 條）",
-      x: 2.1, y: 2.1,
+      id: "EV-01", code: "E1", x: 130, y: 130,
+      name: "死神筆記殘頁（規則第 I / II / XIII 條）",
       detail:
         "【物證 EV-01｜死神筆記殘頁】\n" +
-        "• 規則原文：『名字被寫入此筆記本的人類將會死亡。若未寫明死因，40 秒後一律死於心臟麻痺。』\n" +
-        "• 規則補充：『書寫死因須符合物理極限；若寫下不可能實現的死因，該條件無效並自動轉為心臟麻痺。』\n" +
+        "• 規則 I：『名字被寫入此筆記本的人類將會死亡；但書寫者腦中必須同時浮現對方的長相，否則無效。』\n" +
+        "• 規則 II：『若未寫明死因，40 秒後一律死於心臟麻痺。若寫下違反物理極限、或要求死者寫出其本人並不知曉的資訊，該條件無效。』\n" +
         "• 頁緣偽規則（墨水較新、筆壓異常）：『若連續 13 日未寫入名字，持有者將死亡。』——筆跡鑑定為人為偽造的免責藉口。"
     },
     {
-      id: "EV-02",
-      code: "E2",
-      name: "B3 門禁刷卡終端",
-      x: 7.9, y: 2.1,
+      id: "EV-02", code: "E2", x: 670, y: 130,
+      name: "B3 門禁刷卡與斷網日誌",
       detail:
         "【物證 EV-02｜B3 封鎖區門禁終端】\n" +
-        "• 23:10:00 — 系統排程自動斷網維護，門禁物理鎖死至 23:25:00。\n" +
-        "• 進出刷卡紀錄：\n" +
+        "• 23:10:00 — 系統排程自動斷網維護，門禁物理鎖死至 23:25:00（外部網際網路切斷，但內部閉路電視與無線電視波段仍可接收）。\n" +
+        "• 刷卡紀錄：\n" +
         "  - 23:08:14 [S-01 霧島 怜] 刷卡離開 B3 區（大廳安檢影像佐證）。\n" +
         "  - 23:09:40 [S-02 久遠 誠] 刷卡進入 B3 區（斷網期間獨自受困於內）。\n" +
         "  - 23:14:22 [S-03 朝倉 律] 由外部刷卡進入失敗（門禁拒絕）。"
     },
     {
-      id: "EV-03",
-      code: "E3",
-      name: "案件時間軸白板",
-      x: 2.1, y: 5.1,
+      id: "EV-03", code: "E3", x: 130, y: 420,
+      name: "案件時間軸白板（四起死亡案）",
       detail:
         "【物證 EV-03｜四起異常死亡案件白板】\n" +
-        "• [CASE-401] 23:05 心臟麻痺。死者當時正在車站直播，但筆記持有者 23:04 雙手被銬且無影像接觸。\n" +
-        "• [CASE-409] 23:12 心臟麻痺。法醫確認死前 40 秒區間（23:11:15–23:11:20）有內部影像訊號傳入 B3 區。\n" +
-        "• [CASE-413] 23:13 記載死因為『密室中同時於巴黎鐵塔頂端墜落』——違反物理極限，該案卷編號已作廢。\n" +
-        "• [CASE-418] 23:30 記載死於特定車輛撞擊，但該車於 22:50 已被警方扣押報廢。"
+        "• [CASE-401] 23:05 心臟麻痺。死者直播全程配戴全罩面具，警方資料庫亦無其正面照片（無法滿足『長相』條件）。\n" +
+        "• [CASE-409] 23:12:00 心臟麻痺。拘留室 04 號攝影機清晰拍下死者正面；死前 42 秒（23:11:18）偵測到該畫面被內部轉發至 B3 區。\n" +
+        "• [CASE-413] 23:13 記載死因為『密室中同時於巴黎鐵塔頂端墜落』——違反物理極限，案卷編號已作廢。\n" +
+        "• [CASE-418] 23:20 記載死者於臨終前在牆上寫出『L 的真實姓名』後死亡——死者根本不知道 L 的真名，違反筆記規則，判定為偽造干擾案卷。"
     },
     {
-      id: "EV-04",
-      code: "E4",
+      id: "EV-04", code: "E4", x: 670, y: 420,
       name: "監控中繼站日誌",
-      x: 7.9, y: 5.1,
       detail:
         "【物證 EV-04｜監控中繼站日誌】\n" +
-        "• 23:11:15 — B3 區內部 04 號攝影機（拘留室畫面）被鏡像轉發至一組內建口袋型螢幕。\n" +
+        "• 23:11:18 — 內部 04 號攝影機（拘留室畫面）遭離線鏡像轉發至一組口袋型內建螢幕。\n" +
         "• 該螢幕電池序號為『NO.09』，僅配發給當時身處 B3 區內部的值班技術員。\n" +
-        "• 調查備註：『要執行制裁，必須同時知曉對方的姓名，並在腦海中浮現其長相。』"
+        "• 23:11:18 取得長相＋寫下名字，加上 40 秒心臟麻痺延遲，死亡時刻正好落在 23:11:58–23:12:00。"
+    },
+    {
+      id: "EV-05", code: "E5", x: 400, y: 270,
+      name: "區域限定廣播誘餌紀錄（L 的陷阱）",
+      detail:
+        "【物證 EV-05｜區域限定廣播誘餌紀錄】\n" +
+        "• 23:10:00 — L 透過僅限『關東 B 區』發送的加密類比廣播，派出替身公開挑釁 Kira。\n" +
+        "• 23:10:45 — 替身於鏡頭前突發心臟麻痺身亡。\n" +
+        "• 訊號追蹤證實：在 23:10 外部斷網期間，B3 區內部的口袋型螢幕『NO.09』曾開啟類比天線接收該場『關東 B 區』限定廣播。"
     }
   ];
 
   const SUSPECTS = {
     "S-01": {
       id: "S-01", name: "霧島 怜", role: "外部情報分析官", isKira: false,
-      alibi: "23:08:14 刷卡離開 B3 區，23:11 位於地面大廳安檢通道。"
+      alibi: "23:08:14 刷卡離開 B3 區，23:10–23:15 位於地面大廳安檢通道，無類比接收裝置。"
     },
     "S-02": {
       id: "S-02", name: "久遠 誠", role: "B3 機房值班技術員", isKira: true,
-      alibi: "23:09:40 進入 B3 區後遇上斷網鎖死，宣稱全程檢修機櫃、無法接觸外界，並援引『13 日規則』自證清白。"
+      alibi: "23:09:40 進入 B3 區後遇上 23:10 斷網門禁鎖死，宣稱全程檢修機櫃、無法連網，並援引『13 日規則』自證清白。"
     },
     "S-03": {
       id: "S-03", name: "朝倉 律", role: "現場外圍警備組長", isKira: false,
@@ -743,12 +604,11 @@
   const startScreen = document.getElementById("start-screen");
   const startBtn = document.getElementById("start-btn");
   const gameStage = document.getElementById("game-stage");
-  const fpvCanvas = document.getElementById("fpv-canvas");
-  const fpvCtx = fpvCanvas.getContext("2d");
+  const sceneCanvas = document.getElementById("scene-canvas");
+  const ctx = sceneCanvas.getContext("2d");
   const radarCanvas = document.getElementById("radar-canvas");
-  const radarCtx = radarCanvas.getContext("2d");
+  const rctx = radarCanvas.getContext("2d");
   const radarWrap = document.getElementById("radar-wrap");
-  const targetPrompt = document.getElementById("target-prompt");
   const dossierDrawer = document.getElementById("dossier-drawer");
   const toggleDrawerBtn = document.getElementById("toggle-drawer-btn");
   const logStream = document.getElementById("log-stream");
@@ -811,7 +671,7 @@
       logStream.scrollTop = logStream.scrollHeight;
     } else if (STATE.activeTab === "evidence") {
       if (STATE.inspectedIds.size === 0) {
-        logStream.innerHTML = '<div class="entry"><div class="entry-body" style="color:#666;">尚未採集現場物證。請移動並對準場內編號標記柱（E1–E4）按 [SPACE] 或點擊調查。</div></div>';
+        logStream.innerHTML = '<div class="entry"><div class="entry-body" style="color:#666;">尚未採集現場物證。請在左側 2D 封鎖現場靠近標記點（E1–E5）並按 [SPACE] 或直接點擊。</div></div>';
         return;
       }
       EVIDENCES.forEach(ev => {
@@ -854,7 +714,7 @@
     STATE.errors += 1;
     updateHUD();
     if (STATE.errors >= STATE.maxErrors) {
-      trapReason.textContent = msg + " 你的假名與行為模式已被 Kira 逆向鎖定。";
+      trapReason.textContent = msg + " 你的假名與推理軌跡已被 Kira 逆向鎖定。";
       trapScreen.style.display = "flex";
       return true;
     }
@@ -863,206 +723,217 @@
   }
 
   // =========================
-  // 3. 全版第一人稱 Raycasting 引擎
+  // 3. 2D 戰術藍圖渲染與移動
   // =========================
-  function resizeFPV() {
-    fpvCanvas.width = window.innerWidth;
-    fpvCanvas.height = window.innerHeight;
+  function getTransform() {
+    const viewW = STATE.drawerOpen && window.innerWidth > 820 ? window.innerWidth - 440 : window.innerWidth;
+    const viewH = window.innerHeight - 68;
+    const scale = Math.min((viewW - 40) / WORLD.w, (viewH - 40) / WORLD.h);
+    const offsetX = (viewW - WORLD.w * scale) / 2;
+    const offsetY = 44 + (viewH - WORLD.h * scale) / 2;
+    return { scale, offsetX, offsetY };
   }
 
-  function castRay(angle) {
-    const sin = Math.sin(angle), cos = Math.cos(angle);
-    let dist = 0, step = 0.028, maxDist = 14;
-    while (dist < maxDist) {
-      dist += step;
-      const rx = player.x + cos * dist;
-      const ry = player.y + sin * dist;
-      const mx = Math.floor(rx), my = Math.floor(ry);
-      if (mx < 0 || mx >= MAP_SIZE || my < 0 || my >= MAP_SIZE || WORLD_MAP[my][mx] === 1) {
-        const fx = rx - mx, fy = ry - my;
-        const side = (fx < 0.04 || fx > 0.96) ? 1 : 0;
-        const texU = side ? fy : fx;
-        return { dist, side, texU };
+  function resizeCanvas() {
+    sceneCanvas.width = window.innerWidth;
+    sceneCanvas.height = window.innerHeight;
+  }
+
+  function collides(nx, ny) {
+    if (nx < 34 || nx > WORLD.w - 34 || ny < 34 || ny > WORLD.h - 34) return true;
+    for (const o of OBSTACLES) {
+      if (nx + player.r > o.x && nx - player.r < o.x + o.w && ny + player.r > o.y && ny - player.r < o.y + o.h) {
+        return true;
       }
     }
-    return { dist: maxDist, side: 0, texU: 0 };
+    return false;
   }
 
-  function getTargetedEvidence() {
-    let best = null, bestDist = 2.8;
+  function getNearestEvidence() {
+    let best = null, bestDist = 78;
     for (const ev of EVIDENCES) {
-      const dx = ev.x - player.x, dy = ev.y - player.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > bestDist) continue;
-      let diff = Math.atan2(dy, dx) - player.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      if (Math.abs(diff) < 0.24) {
-        const wall = castRay(Math.atan2(dy, dx));
-        if (wall.dist >= dist - 0.15) {
-          best = ev;
-          bestDist = dist;
-        }
+      const d = Math.hypot(ev.x - player.x, ev.y - player.y);
+      if (d < bestDist) {
+        best = ev;
+        bestDist = d;
       }
     }
     return best;
   }
 
-  function renderFPV() {
-    const w = fpvCanvas.width, h = fpvCanvas.height;
+  function inspectEvidence(ev) {
+    if (!ev) return;
+    STATE.inspectedIds.add(ev.id);
+    updateHUD();
+    setDrawer(true);
+    STATE.activeTab = "log";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "log"));
+    appendLog("evidence-log", `EVIDENCE ACQUIRED // ${ev.id}`, ev.name, ev.detail);
+  }
 
-    // 漸層天花板與地板（冷峻調查空間感）
-    const ceilGrad = fpvCtx.createLinearGradient(0, 0, 0, h / 2);
-    ceilGrad.addColorStop(0, "#d7d6d0");
-    ceilGrad.addColorStop(1, "#ecebe6");
-    fpvCtx.fillStyle = ceilGrad;
-    fpvCtx.fillRect(0, 0, w, h / 2);
+  function render2D() {
+    const w = sceneCanvas.width, h = sceneCanvas.height;
+    ctx.fillStyle = "#e8e7e1";
+    ctx.fillRect(0, 0, w, h);
 
-    const floorGrad = fpvCtx.createLinearGradient(0, h / 2, 0, h);
-    floorGrad.addColorStop(0, "#deddd7");
-    floorGrad.addColorStop(1, "#c9c8c0");
-    fpvCtx.fillStyle = floorGrad;
-    fpvCtx.fillRect(0, h / 2, w, h / 2);
+    const { scale, offsetX, offsetY } = getTransform();
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
 
-    const numRays = Math.min(w, 420);
-    const colW = w / numRays;
-    const zBuf = new Array(numRays);
+    // 房間底板與建築格線
+    ctx.fillStyle = "#f9f8f4";
+    ctx.fillRect(0, 0, WORLD.w, WORLD.h);
 
-    for (let i = 0; i < numRays; i++) {
-      const camX = (2 * i) / numRays - 1;
-      const rayAngle = player.angle + Math.atan(camX * Math.tan(player.fov / 2));
-      const hit = castRay(rayAngle);
-      const perp = Math.max(0.12, hit.dist * Math.cos(rayAngle - player.angle));
-      zBuf[i] = perp;
-
-      const lineH = Math.min(h * 1.45, h / perp);
-      const startY = (h - lineH) / 2;
-
-      // 精細建築接縫紋理
-      const seam = (hit.texU < 0.03 || hit.texU > 0.97) ? -22 : 0;
-      const panelBand = (Math.abs(hit.texU - 0.5) < 0.012) ? -10 : 0;
-      const shade = Math.max(138, Math.min(244, Math.floor(242 - perp * 14 - (hit.side ? 16 : 0) + seam + panelBand)));
-
-      fpvCtx.fillStyle = `rgb(${shade},${shade},${shade - 3})`;
-      fpvCtx.fillRect(i * colW, startY, colW + 1, lineH);
-
-      // 牆壁上下緣收邊與踢腳線
-      fpvCtx.fillStyle = "rgba(18,18,18,0.5)";
-      fpvCtx.fillRect(i * colW, startY, colW + 1, 1.5);
-      fpvCtx.fillRect(i * colW, startY + lineH - 2, colW + 1, 2);
+    ctx.strokeStyle = "rgba(20,20,20,0.06)";
+    ctx.lineWidth = 1;
+    for (let x = 0; x <= WORLD.w; x += 40) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD.h); ctx.stroke();
+    }
+    for (let y = 0; y <= WORLD.h; y += 40) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD.w, y); ctx.stroke();
     }
 
-    // 繪製現場物證立牌
-    const sprites = EVIDENCES.map(ev => {
-      const dx = ev.x - player.x, dy = ev.y - player.y;
-      return { ev, dist: Math.hypot(dx, dy), dx, dy };
-    }).sort((a, b) => b.dist - a.dist);
+    // 中央浮水印
+    ctx.fillStyle = "rgba(18,18,18,0.05)";
+    ctx.font = "bold 110px 'Times New Roman', serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("L", WORLD.w / 2, WORLD.h / 2);
 
-    const halfFovTan = Math.tan(player.fov / 2);
-    for (const s of sprites) {
-      let diff = Math.atan2(s.dy, s.dx) - player.angle;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      if (Math.abs(diff) > player.fov * 0.78) continue;
+    // 封鎖紅線連接物證關聯（已採集時顯示推理脈絡）
+    if (STATE.inspectedIds.size >= 2) {
+      ctx.strokeStyle = "rgba(142, 25, 25, 0.22)";
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      const collected = EVIDENCES.filter(e => STATE.inspectedIds.has(e.id));
+      ctx.beginPath();
+      collected.forEach((e, idx) => {
+        if (idx === 0) ctx.moveTo(e.x, e.y);
+        else ctx.lineTo(e.x, e.y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
 
-      const perp = Math.max(0.25, s.dist * Math.cos(diff));
-      const screenX = (0.5 + Math.tan(diff) / (2 * halfFovTan)) * w;
-      const rayIdx = Math.floor((screenX / w) * numRays);
+    // 房間外牆
+    ctx.strokeStyle = "#181818";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(16, 16, WORLD.w - 32, WORLD.h - 32);
 
-      if (rayIdx >= 0 && rayIdx < numRays && perp < zBuf[rayIdx]) {
-        const sh = Math.min(h * 0.72, (h / perp) * 0.5);
-        const sw = sh * 0.54;
-        const topY = h / 2 - sh * 0.32;
-        const leftX = screenX - sw / 2;
-        const done = STATE.inspectedIds.has(s.ev.id);
+    // 障礙物（機櫃與分析桌）
+    for (const o of OBSTACLES) {
+      ctx.fillStyle = "#e0dfd8";
+      ctx.fillRect(o.x, o.y, o.w, o.h);
+      ctx.strokeStyle = "#1c1c1c";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(o.x, o.y, o.w, o.h);
+      ctx.fillStyle = "#555550";
+      ctx.font = "11px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(o.label, o.x + o.w / 2, o.y + o.h / 2);
+    }
 
-        // 陰影
-        fpvCtx.fillStyle = "rgba(0,0,0,0.14)";
-        fpvCtx.fillRect(leftX + 4, topY + sh - 2, sw, 6);
+    // 玩家偵查視野扇形
+    ctx.fillStyle = "rgba(20, 20, 20, 0.08)";
+    ctx.beginPath();
+    ctx.moveTo(player.x, player.y);
+    ctx.arc(player.x, player.y, 130, player.angle - 0.52, player.angle + 0.52);
+    ctx.closePath();
+    ctx.fill();
 
-        // 證物卷宗立牌
-        fpvCtx.fillStyle = done ? "#ffffff" : "#151515";
-        fpvCtx.fillRect(leftX, topY, sw, sh);
-        fpvCtx.strokeStyle = "#111111";
-        fpvCtx.lineWidth = 1.5;
-        fpvCtx.strokeRect(leftX, topY, sw, sh);
+    // 五個現場物證節點
+    const nearest = getNearestEvidence();
+    for (const ev of EVIDENCES) {
+      const done = STATE.inspectedIds.has(ev.id);
+      const isNear = nearest && nearest.id === ev.id;
 
-        fpvCtx.fillStyle = done ? "#111111" : "#ffffff";
-        fpvCtx.font = `bold ${Math.max(11, Math.floor(sw * 0.34))}px monospace`;
-        fpvCtx.textAlign = "center";
-        fpvCtx.textBaseline = "middle";
-        fpvCtx.fillText(s.ev.code, screenX, topY + sh * 0.46);
+      if (isNear) {
+        ctx.strokeStyle = "rgba(142, 25, 25, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ev.x, ev.y, 26, 0, Math.PI * 2);
+        ctx.stroke();
       }
+
+      ctx.fillStyle = done ? "#ffffff" : "#161616";
+      ctx.strokeStyle = done ? "#161616" : "#8e1919";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(ev.x, ev.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = done ? "#161616" : "#ffffff";
+      ctx.font = "bold 12px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(ev.code, ev.x, ev.y);
+
+      ctx.fillStyle = "#222";
+      ctx.font = "11px sans-serif";
+      ctx.fillText(ev.name.split("（")[0], ev.x, ev.y + 30);
     }
 
-    const target = getTargetedEvidence();
-    if (target) {
-      targetPrompt.style.display = "block";
-      targetPrompt.textContent = `[SPACE] 檢視 ${target.id}：${target.name}`;
-    } else {
-      targetPrompt.style.display = "none";
-    }
+    // 玩家 L 標記
+    ctx.fillStyle = "#111111";
+    ctx.beginPath();
+    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+    ctx.fill();
 
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px 'Times New Roman', serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("L", player.x, player.y + 1);
+
+    ctx.restore();
     renderRadar();
   }
 
   function renderRadar() {
-    const size = radarCanvas.width, cell = size / MAP_SIZE;
-    radarCtx.fillStyle = "#ffffff";
-    radarCtx.fillRect(0, 0, size, size);
+    const rw = radarCanvas.width, rh = radarCanvas.height;
+    rctx.fillStyle = "#ffffff";
+    rctx.fillRect(0, 0, rw, rh);
+    rctx.strokeStyle = "#1c1c1c";
+    rctx.lineWidth = 1;
+    rctx.strokeRect(4, 4, rw - 8, rh - 8);
 
-    for (let y = 0; y < MAP_SIZE; y++) {
-      for (let x = 0; x < MAP_SIZE; x++) {
-        if (WORLD_MAP[y][x] === 1) {
-          radarCtx.fillStyle = "#1f1f1f";
-          radarCtx.fillRect(x * cell, y * cell, cell, cell);
+    const sx = (rw - 12) / WORLD.w, sy = (rh - 12) / WORLD.h;
+    for (const ev of EVIDENCES) {
+      rctx.fillStyle = STATE.inspectedIds.has(ev.id) ? "#a5a59e" : "#8e1919";
+      rctx.beginPath();
+      rctx.arc(6 + ev.x * sx, 6 + ev.y * sy, 3.2, 0, Math.PI * 2);
+      rctx.fill();
+    }
+
+    rctx.fillStyle = "#111111";
+    rctx.beginPath();
+    rctx.arc(6 + player.x * sx, 6 + player.y * sy, 3.8, 0, Math.PI * 2);
+    rctx.fill();
+  }
+
+  function gameLoop() {
+    if (STATE.started) {
+      if (document.activeElement !== commandInput) {
+        let dx = 0, dy = 0;
+        if (keys.has("w") || keys.has("arrowup")) dy -= 1;
+        if (keys.has("s") || keys.has("arrowdown")) dy += 1;
+        if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
+        if (keys.has("d") || keys.has("arrowright")) dx += 1;
+        if (dx !== 0 || dy !== 0) {
+          const len = Math.hypot(dx, dy);
+          const vx = (dx / len) * player.speed;
+          const vy = (dy / len) * player.speed;
+          if (!collides(player.x + vx, player.y)) player.x += vx;
+          if (!collides(player.x, player.y + vy)) player.y += vy;
+          player.angle = Math.atan2(vy, vx);
         }
       }
+      render2D();
     }
-
-    for (const ev of EVIDENCES) {
-      radarCtx.fillStyle = STATE.inspectedIds.has(ev.id) ? "#a5a59e" : "#111111";
-      radarCtx.beginPath();
-      radarCtx.arc(ev.x * cell, ev.y * cell, cell * 0.3, 0, Math.PI * 2);
-      radarCtx.fill();
-    }
-
-    const px = player.x * cell, py = player.y * cell;
-    radarCtx.strokeStyle = "rgba(17,17,17,0.45)";
-    radarCtx.beginPath();
-    radarCtx.moveTo(px, py);
-    radarCtx.lineTo(px + Math.cos(player.angle - player.fov / 2) * cell * 2.2, py + Math.sin(player.angle - player.fov / 2) * cell * 2.2);
-    radarCtx.moveTo(px, py);
-    radarCtx.lineTo(px + Math.cos(player.angle + player.fov / 2) * cell * 2.2, py + Math.sin(player.angle + player.fov / 2) * cell * 2.2);
-    radarCtx.stroke();
-
-    radarCtx.fillStyle = "#111111";
-    radarCtx.beginPath();
-    radarCtx.arc(px, py, cell * 0.34, 0, Math.PI * 2);
-    radarCtx.fill();
-  }
-
-  function movePlayer(fwd, strafe) {
-    const dx = Math.cos(player.angle) * fwd - Math.sin(player.angle) * strafe;
-    const dy = Math.sin(player.angle) * fwd + Math.cos(player.angle) * strafe;
-    const pad = 0.28;
-    const nx = player.x + dx;
-    if (WORLD_MAP[Math.floor(player.y)][Math.floor(nx + pad)] === 0 && WORLD_MAP[Math.floor(player.y)][Math.floor(nx - pad)] === 0) player.x = nx;
-    const ny = player.y + dy;
-    if (WORLD_MAP[Math.floor(ny + pad)][Math.floor(player.x)] === 0 && WORLD_MAP[Math.floor(ny - pad)][Math.floor(player.x)] === 0) player.y = ny;
-    renderFPV();
-  }
-
-  function inspectTarget() {
-    const t = getTargetedEvidence();
-    if (!t) return;
-    STATE.inspectedIds.add(t.id);
-    updateHUD();
-    renderFPV();
-    setDrawer(true);
-    STATE.activeTab = "log";
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "log"));
-    appendLog("evidence-log", `EVIDENCE ACQUIRED // ${t.id}`, t.name, t.detail);
+    requestAnimationFrame(gameLoop);
   }
 
   // =========================
@@ -1083,64 +954,70 @@
 
     if (!s.isKira) {
       if (suspectId === "S-01") {
-        return `【${s.id} 霧島 怜｜冷靜配合】\n「23:08:14 我已刷卡離開 B3 區，23:10 斷網鎖死時我在大廳安檢。你該追問的是誰在 23:11 拿著『NO.09』螢幕。」`;
+        return `【${s.id} 霧島 怜｜冷靜配合】\n「23:08:14 我已刷卡離開 B3 區，23:10 關東 B 區廣播時我在地面大廳安檢。你該追問的是誰在 23:11:18 拿著『NO.09』螢幕接收拘留室與廣播訊號。」`;
       }
-      return `【${s.id} 朝倉 律｜簡短坦率】\n「23:14:22 我刷卡進不去 B3 區，門禁拒絕紀錄寫得很清楚。當時唯一在裡面的人不是我。」`;
+      return `【${s.id} 朝倉 律｜簡短坦率】\n「23:14:22 我刷卡進不去 B3 區，門禁拒絕紀錄寫得很清楚。當時唯一被關在機房裡、又配發『NO.09』螢幕的人不是我。」`;
     }
 
-    // Kira AI (S-02 久遠 誠) 動態推理與反制
     const k = STATE.kira;
     k.turns += 1;
 
-    const hitScreen = /螢幕|監視|中繼|no\.?09|09|長相|轉發|訊號/.test(ql);
+    const hitBroadcast = /廣播|關東|誘餌|替身|23:10:45|類比|天線/.test(ql);
+    const hitScreen = /螢幕|監視|中繼|no\.?09|09|長相|轉發|訊號|cam/.test(ql);
     const hitRule13 = /13|十三|規則|假|偽造|免責|筆記/.test(q);
-    const hitTime = /23:10|23:11|23:12|23:09|斷網|門禁|密室|40秒|心臟/.test(q);
+    const hitTime = /23:10|23:11|23:12|23:09|斷網|門禁|密室|40秒|心臟|離線/.test(q);
     const hitAccuse = /你就是|兇手|kira|奇樂|承認|殺人/.test(ql);
 
-    if (hitScreen && !k.exposed.has("screen")) { k.exposed.add("screen"); k.pressure += 40; }
-    if (hitRule13 && !k.exposed.has("rule13")) { k.exposed.add("rule13"); k.pressure += 35; }
-    if (hitTime && !k.exposed.has("time")) { k.exposed.add("time"); k.pressure += 25; }
+    if (hitBroadcast && !k.exposed.has("broadcast")) { k.exposed.add("broadcast"); k.pressure += 30; }
+    if (hitScreen && !k.exposed.has("screen")) { k.exposed.add("screen"); k.pressure += 30; }
+    if (hitRule13 && !k.exposed.has("rule13")) { k.exposed.add("rule13"); k.pressure += 25; }
+    if (hitTime && !k.exposed.has("time")) { k.exposed.add("time"); k.pressure += 15; }
 
     let tone = "從容偽裝";
     let reply = "";
 
-    if (hitAccuse && k.pressure < 50) {
+    if (hitAccuse && k.exposed.size < 2) {
       tone = "心理反擊・試探套話";
       reply =
         `「『L』……證據鏈還沒閉合就急著定罪，這可不像你的作風。\n` +
-        `你這麼篤定 23:12 的心臟麻痺是人為操作，不如先告訴我——你本人現在是不是也躲在某個監控室裡，連真名都不敢報上來？」`;
-    } else if (hitScreen) {
-      tone = "防禦緊繃・強行辯解";
+        `你連我怎麼在斷網密室裡同時掌握『長相』與『區域廣播』都還沒說清楚，就敢指控我？還是說——你其實在虛張聲勢？」`;
+    } else if (hitBroadcast) {
+      tone = "神色驟變・強行壓抑";
       reply =
-        `「……你調出了『NO.09』的鏡像封包日誌？\n` +
-        `那只是例行的 04 號攝影機線路檢測！就算我當時在螢幕上看到了拘留室裡那個犯人的臉，『看一眼監視畫面』跟『讓對方 40 秒後心臟麻痺』之間，在刑法上根本不構成因果關係——除非你能當場證明那本筆記真的存在。」`;
+        `「……那場 23:10 的『關東 B 區』限定廣播，原來是你的誘餌嗎，L？\n` +
+        `哼……就算『NO.09』的類比天線剛好切到那個頻道，全關東 B 區有上千萬人，單憑『看過那場廣播』就能定我為 Kira？你未免太小看證據法則了。」`;
+    } else if (hitScreen) {
+      tone = "高壓防禦・精密辯解";
+      reply =
+        `「『NO.09』接收 04 號攝影機畫面只是例行線路測試！\n` +
+        `就算我 23:11:18 看到了拘留室裡那個犯人的長相，『看一眼螢幕』跟『40 秒後對方心臟麻痺』之間，在科學上毫無因果關係——除非你能當場拿出那本筆記。」`;
     } else if (hitRule13) {
       tone = "邏輯反咬・誘導轉移";
       reply =
-        `「殘頁上的『13 日規則』白紙黑字寫著：連續 13 天不寫名字就會死。我一直待在嚴密監管下，活到現在本身就是清白的證明。\n` +
-        `倒是你，偵探，你憑什麼一口咬定那是偽造規則？難道你親自拿死刑犯做過實驗嗎？」`;
+        `「殘頁上的『13 日規則』寫得清清楚楚：連續 13 天不寫名字就會死。我一直待在嚴密監管下，活到現在本身就是清白的證明。\n` +
+        `倒是你，L，你憑什麼一口咬定那是偽造規則？難道你親自拿死刑犯做過實驗嗎？」`;
     } else if (hitTime) {
-      tone = "利用密室・精密防禦";
+      tone = "利用密室・冷靜反問";
       reply =
         `「23:10 斷網鎖死後，B3 區與外界完全物理隔離。我在機房裡，死者 23:12 死在拘留所。\n` +
-        `在沒有任何對外連線的前提下，你打算怎麼向調查本部解釋『隔空殺人』？」`;
-    } else if (k.pressure >= 65) {
-      tone = "防線動搖・最後挑釁";
+        `沒有外部網路、沒有物理接觸，你打算怎麼向調查本部解釋『隔空殺人』？」`;
+    } else if (k.pressure >= 70) {
+      tone = "防線崩解・最後挑釁";
       reply =
-        `「你把斷網、NO.09 螢幕和偽規則全都串起來了……確實令人佩服，L。\n` +
-        `但推理終究只是推理。如果你真有把握，就提交你的最終鎖定代號吧——只要你猜錯一次，這場遊戲就結束了。」`;
+        `「關東 B 區誘餌、NO.09 離線鏡像、偽造的 13 日規則……你竟然全數看穿了，L。\n` +
+        `但推理終究只是推理。如果你真有把握，就提交你的最終鎖定代號吧——只要猜錯一次，死的就是你。」`;
     } else {
-      tone = "從容偽裝・轉移視線";
+      tone = "從容偽裝・轉移焦點";
       reply =
-        `「與其把時間浪費在一個被門禁反鎖的技術員身上，不如去查查 23:08 提早離開的霧島，或 23:14 試圖闖入的朝倉，不是更合理嗎？」`;
+        `「與其浪費時間盤問一個被門禁反鎖的技術員，不如去查查 23:08 提前離開的霧島，或 23:14 試圖闖入的朝倉，不是更符合常理嗎？」`;
     }
 
     updateKiraMeter(tone);
-    return `【${s.id} 久遠 誠｜Kira AI：${tone}（破綻 ${k.exposed.size}/3）】\n${reply}`;
+    return `【${s.id} 久遠 誠｜Kira AI：${tone}（核心破綻 ${k.exposed.size}/4）】\n${reply}`;
   }
 
   // =========================
-  // 5. 三階段判定邏輯
+  // 5. 三階段提交判定
   // =========================
   function norm(s) { return s.trim().toUpperCase().replace(/\s+/g, ""); }
 
@@ -1158,16 +1035,18 @@
         askBtn.style.display = "inline-block";
         kiraMeter.style.display = "block";
         commandInput.placeholder = "輸入審訊問題，或輸入嫌疑人代號（如 S-02）...";
-        stageHint.textContent = "提示：對嫌疑人打字提問，針對『NO.09 螢幕』、『13 日偽規則』與『斷網時間軸』施壓找出 Kira，再提交嫌疑人代號。";
+        stageHint.textContent = "提示：針對『關東B區廣播誘餌』、『NO.09 螢幕』與『13日偽規則』提問施壓，鎖定 Kira 後提交嫌疑人代號。";
         appendLog(
           "system",
           "PHASE 01 CLEARED // CASE-409",
           "推論成立：鎖定案件 CASE-409",
-          "已排除其餘三案之物理與時間矛盾。唯有 CASE-409（23:12 心臟麻痺）與 23:11:15 B3 區內建螢幕 NO.09 接收影像之 40 秒延遲吻合。\n\n" +
+          "邏輯驗證完成：\n" +
+          "• CASE-401 死者戴面具缺長相；CASE-413 違反物理極限；CASE-418 要求死者寫出未知的『L 真名』違反規則。\n" +
+          "• 唯有 CASE-409（23:12:00 心臟麻痺）與 23:11:18 內建螢幕 NO.09 接收拘留室影像的 40 秒延遲完全吻合。\n\n" +
           "——進入第二階段：已傳喚三名嫌疑人（S-01 霧島 怜、S-02 久遠 誠、S-03 朝倉 律），其中一人是 Kira AI。請打字審訊找出破綻，並提交嫌疑人代號。"
         );
       } else {
-        registerMistake(`案件編號「${raw}」不符合規則與時間軸。請重新核對四起案件的死因物理極限與 40 秒心臟麻痺延遲。`);
+        registerMistake(`案件編號「${raw}」不符合《死亡筆記本》規則與時間軸。請重新比對面具、物理極限、未知資訊與 40 秒延遲。`);
       }
       return;
     }
@@ -1188,7 +1067,7 @@
           "system",
           "PHASE 02 CLEARED // S-02 LOCKED",
           "鎖定 Kira：S-02 久遠 誠",
-          "其『斷網密室』與『13 日偽規則』均已瓦解，且 23:11:15 唯一能使用 NO.09 螢幕者即為 S-02。\n\n" +
+          "其『斷網密室』與『13 日偽規則』均已瓦解，且 23:10 關東 B 區廣播誘餌與 23:11:18 NO.09 螢幕鏡像皆直指 S-02。\n\n" +
           "——進入第三階段（最終指認）：\n" +
           "請依以下條件組合最終代號並輸入：\n" +
           "1. 制裁者稱號『KIRA』的首字母；\n" +
@@ -1196,7 +1075,7 @@
           "3. 涉案內建螢幕序號『09』對應的英文字母序位（A=1, B=2 ...）。"
         );
       } else {
-        registerMistake(`指認「${raw}」錯誤。請比對 23:08–23:14 門禁刷卡紀錄與 NO.09 螢幕持有權。`);
+        registerMistake(`指認「${raw}」錯誤。請比對 23:08–23:14 門禁紀錄與 NO.09 螢幕持有權。`);
       }
       return;
     }
@@ -1229,26 +1108,24 @@
   }
 
   // =========================
-  // 6. 事件綁定（鍵盤、滑鼠拖曳、觸控按鈕）
+  // 6. 事件綁定（啟動、鍵盤、滑鼠點擊物證、觸控）
   // =========================
   startBtn.addEventListener("click", () => {
     STATE.started = true;
     startScreen.style.display = "none";
     gameStage.style.display = "block";
-    resizeFPV();
-    renderFPV();
+    resizeCanvas();
     appendLog(
       "system",
       "CASE FILE // L-00 INITIALIZED",
-      "B3 封鎖現場調查啟動",
-      "操作說明：WASD / 方向鍵移動、Q / E 或滑鼠拖曳轉向、Space 調查眼前物證（E1–E4）。\n請自行比對現場線索，於下方輸入推論出的案件編號。"
+      "B3 封鎖現場 2D 戰術調查啟動",
+      "操作說明：WASD / 方向鍵移動，靠近物證（E1–E5）按 [SPACE] 或直接用滑鼠點擊物證節點即可採集。\n請交叉比對五項物證的規則與時間線，輸入唯一成立的案件編號。"
     );
+    requestAnimationFrame(gameLoop);
   });
 
   window.addEventListener("resize", () => {
-    if (!STATE.started) return;
-    resizeFPV();
-    renderFPV();
+    if (STATE.started) resizeCanvas();
   });
 
   toggleDrawerBtn.addEventListener("click", () => setDrawer(!STATE.drawerOpen));
@@ -1274,54 +1151,60 @@
     }
   });
 
-  // 鍵盤移動與調查
   window.addEventListener("keydown", e => {
     if (!STATE.started || document.activeElement === commandInput) return;
     const k = e.key.toLowerCase();
-    if (k === "w" || e.key === "ArrowUp") movePlayer(0.24, 0);
-    else if (k === "s" || e.key === "ArrowDown") movePlayer(-0.24, 0);
-    else if (k === "a" || e.key === "ArrowLeft") movePlayer(0, -0.22);
-    else if (k === "d" || e.key === "ArrowRight") movePlayer(0, 0.22);
-    else if (k === "q") { player.angle -= 0.12; renderFPV(); }
-    else if (k === "e") { player.angle += 0.12; renderFPV(); }
-    else if (e.code === "Space") { e.preventDefault(); inspectTarget(); }
+    keys.add(k);
+    if (e.code === "Space") {
+      e.preventDefault();
+      const near = getNearestEvidence();
+      if (near) inspectEvidence(near);
+    }
   });
 
-  // 螢幕按鈕控制
+  window.addEventListener("keyup", e => {
+    keys.delete(e.key.toLowerCase());
+  });
+
+  // 滑鼠移動朝向與點擊直接採集物證
+  sceneCanvas.addEventListener("pointermove", e => {
+    if (!STATE.started) return;
+    const { scale, offsetX, offsetY } = getTransform();
+    const wx = (e.clientX - offsetX) / scale;
+    const wy = (e.clientY - offsetY) / scale;
+    player.angle = Math.atan2(wy - player.y, wx - player.x);
+  });
+
+  sceneCanvas.addEventListener("pointerdown", e => {
+    if (!STATE.started) return;
+    const { scale, offsetX, offsetY } = getTransform();
+    const wx = (e.clientX - offsetX) / scale;
+    const wy = (e.clientY - offsetY) / scale;
+    for (const ev of EVIDENCES) {
+      if (Math.hypot(ev.x - wx, ev.y - wy) < 32) {
+        inspectEvidence(ev);
+        return;
+      }
+    }
+  });
+
+  // 觸控方向鈕與調查鈕
   document.querySelectorAll(".ctrl-btn").forEach(btn => {
     btn.addEventListener("click", () => {
       const act = btn.dataset.act;
-      if (act === "fwd") movePlayer(0.32, 0);
-      else if (act === "back") movePlayer(-0.32, 0);
-      else if (act === "left") movePlayer(0, -0.28);
-      else if (act === "right") movePlayer(0, 0.28);
-      else if (act === "turnL") { player.angle -= 0.22; renderFPV(); }
-      else if (act === "turnR") { player.angle += 0.22; renderFPV(); }
+      const step = 28;
+      if (act === "up" && !collides(player.x, player.y - step)) { player.y -= step; player.angle = -Math.PI / 2; }
+      else if (act === "down" && !collides(player.x, player.y + step)) { player.y += step; player.angle = Math.PI / 2; }
+      else if (act === "left" && !collides(player.x - step, player.y)) { player.x -= step; player.angle = Math.PI; }
+      else if (act === "right" && !collides(player.x + step, player.y)) { player.x += step; player.angle = 0; }
     });
   });
-  document.getElementById("inspect-btn").addEventListener("click", inspectTarget);
 
-  // 滑鼠 / 觸控拖曳轉向與點擊調查
-  let dragging = false, lastX = 0, movedDist = 0;
-  fpvCanvas.addEventListener("pointerdown", e => {
-    dragging = true;
-    lastX = e.clientX;
-    movedDist = 0;
-  });
-  window.addEventListener("pointermove", e => {
-    if (!dragging || !STATE.started) return;
-    const dx = e.clientX - lastX;
-    lastX = e.clientX;
-    movedDist += Math.abs(dx);
-    player.angle += dx * 0.0048;
-    renderFPV();
-  });
-  window.addEventListener("pointerup", () => {
-    if (dragging && movedDist < 6) inspectTarget();
-    dragging = false;
+  document.getElementById("inspect-btn").addEventListener("click", () => {
+    const near = getNearestEvidence();
+    if (near) inspectEvidence(near);
   });
 
-  // 終點畫面重鎖
   lockBtn.addEventListener("click", () => window.location.reload());
 })();
 </script>
