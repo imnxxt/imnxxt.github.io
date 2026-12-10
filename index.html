@@ -3,76 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>DEATH NOTE // ZERO SILENCE</title>
+  <title>JOJO 替身刷怪：黃金之風狂潮</title>
   <style>
     :root {
-      --bg: #f3f2ee;
-      --paper: rgba(252, 252, 250, 0.96);
-      --ink: #121212;
-      --muted: #666660;
-      --faint: #d4d3cc;
-      --hint: #b2b2ac;
-      --border: #1d1d1d;
-      --danger: #8e1919;
+      --bg: #0b0d14;
+      --panel: rgba(16, 20, 32, 0.88);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --gold: #f5c542;
+      --gold-2: #ff8a2b;
+      --pink: #ff4fa3;
+      --cyan: #38bdf8;
+      --purple: #a855f7;
+      --red: #ef4444;
+      --green: #22c55e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
 
     * {
       box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
       user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: "Noto Serif TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", serif;
       overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
-    /* 1. 極簡開始畫面 */
-    #start-screen {
-      position: fixed;
-      inset: 0;
-      background: #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 500;
-    }
-
-    #start-btn {
-      background: transparent;
-      color: #111;
-      border: 1px solid #111;
-      padding: 14px 48px;
-      font-size: 15px;
-      letter-spacing: 0.32em;
-      text-transform: lowercase;
-      cursor: pointer;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      transition: background 0.16s ease, color 0.16s ease;
-    }
-
-    #start-btn:hover, #start-btn:active {
-      background: #111;
-      color: #fff;
-    }
-
-    /* 2. 全版遊戲主舞台 */
-    #game-stage {
-      display: none;
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #e7e6e0;
-    }
-
-    #scene-canvas {
+    #gameCanvas {
       position: fixed;
       inset: 0;
       width: 100vw;
@@ -82,1286 +47,1746 @@
       touch-action: none;
     }
 
-    /* 頂部懸浮狀態列 */
-    #top-hud {
+    /* 頂部 HUD */
+    .hud-top {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 44px;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid var(--border);
+      top: 12px;
+      left: 12px;
+      right: 12px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 0 16px;
-      z-index: 30;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      letter-spacing: 0.06em;
+      align-items: flex-start;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 15;
     }
 
     .hud-left, .hud-right {
       display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hud-box {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .stat-line {
+      display: flex;
       align-items: center;
       gap: 12px;
-    }
-
-    .l-mark {
-      font-family: "Times New Roman", Georgia, serif;
+      font-size: 0.85rem;
       font-weight: 700;
-      font-size: 20px;
-      line-height: 1;
-      border: 1px solid var(--ink);
-      padding: 2px 8px;
-      background: #fff;
+      flex-wrap: wrap;
     }
 
-    .phase-tag { font-weight: 700; }
-
-    .hud-btn {
-      background: #fff;
-      border: 1px solid var(--border);
-      color: var(--ink);
-      padding: 4px 10px;
-      font-size: 11px;
-      font-family: inherit;
-      cursor: pointer;
-    }
-
-    .hud-btn:hover, .hud-btn.active {
-      background: var(--ink);
-      color: #fff;
-    }
-
-    /* 右上角迷你雷達 */
-    #radar-wrap {
-      position: fixed;
-      top: 56px;
-      right: 16px;
-      width: 124px;
-      height: 94px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--border);
-      z-index: 25;
-      pointer-events: none;
-      transition: right 0.2s ease;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-    }
-
-    #radar-wrap.shifted { right: 466px; }
-    #radar-canvas { width: 100%; height: 100%; display: block; }
-
-    /* 左下角觸控/滑鼠輔助操控 */
-    #controls {
-      position: fixed;
-      left: 16px;
-      bottom: 34px;
-      display: flex;
-      align-items: flex-end;
-      gap: 10px;
-      z-index: 25;
-    }
-
-    .dpad {
-      display: grid;
-      grid-template-columns: repeat(3, 38px);
-      grid-template-rows: repeat(2, 34px);
-      gap: 4px;
-    }
-
-    .ctrl-btn {
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid var(--border);
-      color: var(--ink);
-      font-size: 11px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ctrl-btn:active { background: var(--ink); color: #fff; }
-
-    #inspect-btn {
-      height: 34px;
-      padding: 0 14px;
-      background: rgba(255, 255, 255, 0.95);
-      border: 1px solid var(--border);
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    #inspect-btn:active { background: var(--ink); color: #fff; }
-
-    /* 右側調查卷宗與 Kira AI 審訊終端 */
-    #dossier-drawer {
-      position: fixed;
-      top: 44px;
-      right: 0;
-      bottom: 24px;
-      width: 450px;
-      max-width: 94vw;
-      background: var(--paper);
-      backdrop-filter: blur(8px);
-      border-left: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      z-index: 28;
-      transform: translateX(0);
-      transition: transform 0.2s ease;
-    }
-
-    #dossier-drawer.collapsed { transform: translateX(100%); }
-
-    #dossier-tabs {
-      display: flex;
-      border-bottom: 1px solid var(--border);
-      background: #f1f0eb;
-      flex-shrink: 0;
-    }
-
-    .tab-btn {
-      flex: 1;
-      border: none;
-      border-right: 1px solid var(--border);
-      background: transparent;
-      padding: 9px 6px;
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      cursor: pointer;
-      color: var(--muted);
-      font-family: inherit;
-    }
-
-    .tab-btn:last-child { border-right: none; }
-    .tab-btn.active { background: #fff; color: var(--ink); font-weight: 700; }
-
-    /* Kira AI 心理狀態監控條 */
-    #kira-meter {
-      display: none;
-      padding: 8px 14px;
-      border-bottom: 1px solid var(--border);
-      background: #faf9f6;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-    }
-
-    .meter-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-    .bar-track { width: 100%; height: 5px; background: #e2e1da; overflow: hidden; }
-    .bar-fill { height: 100%; width: 0%; background: #141414; transition: width 0.3s ease; }
-
-    #log-stream {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px;
-      font-size: 13.5px;
-      line-height: 1.72;
-      user-select: text;
-    }
-
-    .entry {
-      margin-bottom: 14px;
-      padding-bottom: 12px;
-      border-bottom: 1px dashed var(--faint);
-    }
-
-    .entry:last-child { border-bottom: none; }
-    .entry-meta {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 10.5px;
-      color: var(--muted);
-      margin-bottom: 4px;
-      letter-spacing: 0.06em;
-    }
-    .entry-title { font-weight: 700; margin-bottom: 5px; font-size: 14px; }
-    .entry-body { white-space: pre-wrap; color: var(--ink); }
-    .entry.system-alert .entry-body { color: var(--danger); font-weight: 600; }
-    .entry.player-msg { background: #f4f4f0; padding: 8px 10px; border: 1px solid #dcdbd4; }
-    .entry.ai-msg { border-left: 2.5px solid #141414; padding-left: 11px; background: #fafaf8; }
-
-    #input-area {
-      border-top: 1px solid var(--border);
-      padding: 10px 12px;
-      background: #f4f3ef;
-      flex-shrink: 0;
-    }
-
-    .input-row { display: flex; gap: 6px; }
-    #command-input {
-      flex: 1;
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      padding: 8px 10px;
-      font-size: 13px;
-      outline: none;
-      font-family: inherit;
-    }
-
-    .action-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--ink);
-      padding: 0 12px;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-
-    .action-btn.primary { background: var(--ink); color: #fff; }
-
-    /* 底部極淡提示列 */
-    #stage-hint {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      height: 24px;
-      background: rgba(255, 255, 255, 0.96);
-      border-top: 1px solid #e2e1da;
-      display: flex;
-      align-items: center;
-      padding: 0 14px;
-      font-size: 11px;
-      color: var(--hint);
-      letter-spacing: 0.04em;
-      z-index: 35;
+    .hp-wrap {
+      width: 190px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
       overflow: hidden;
-      text-overflow: ellipsis;
+      margin-top: 6px;
+    }
+
+    .hp-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444, #22c55e);
+      transition: width 0.12s linear;
+    }
+
+    .stand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-mini {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-mini:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .btn-mini.danger {
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+    .btn-mini.danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-mini.gold {
+      border-color: rgba(245, 197, 66, 0.6);
+      color: var(--gold);
+    }
+    .btn-mini.gold:hover {
+      background: rgba(245, 197, 66, 0.2);
+    }
+
+    /* 底部替身技能列 */
+    .hud-bottom {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--panel-border);
+      padding: 8px 12px;
+      border-radius: 14px;
+      z-index: 15;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      max-width: calc(100vw - 24px);
+      overflow-x: auto;
+    }
+
+    .skill-slot {
+      position: relative;
+      min-width: 112px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 7px 10px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+    }
+
+    .skill-slot:hover {
+      border-color: var(--gold);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .skill-key {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+
+    .skill-name {
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-top: 2px;
       white-space: nowrap;
     }
 
-    /* Kira 陷阱失敗畫面 */
-    #trap-screen {
+    .skill-cd {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* 升級商店 Modal */
+    .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
-      background: #0c0c0c;
-      color: #ecece8;
-      z-index: 600;
+      background: rgba(5, 7, 13, 0.78);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: #121726;
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .upgrade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 10px;
+    }
+
+    .upg-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .upg-top {
+      display: flex;
+      justify-content: space-between;
       align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
+      font-weight: 800;
+      font-size: 0.9rem;
     }
 
-    #trap-screen h1 {
-      font-family: "Times New Roman", Georgia, serif;
-      font-size: 28px;
-      letter-spacing: 0.24em;
-      font-weight: 500;
-      margin: 0 0 14px 0;
-      color: #ffffff;
+    .upg-desc {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.5;
     }
 
-    #trap-reason {
-      max-width: 480px;
-      font-size: 13.5px;
-      line-height: 1.75;
-      color: #b5b5ae;
-      margin-bottom: 26px;
+    .upg-buy {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #0b0d14;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-weight: 900;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
 
-    #trap-note {
-      font-size: 12px;
-      color: #70706a;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    .upg-buy:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
-    /* 終點純淨白底畫面 */
-    #end-screen {
-      display: none;
+    /* 開始 / 結束覆蓋層 */
+    .overlay-screen {
       position: fixed;
       inset: 0;
-      background: #ffffff;
-      color: #111111;
-      z-index: 700;
-      align-items: center;
+      background: radial-gradient(circle at 50% 35%, rgba(245, 197, 66, 0.14), rgba(11, 13, 20, 0.94) 65%);
+      display: flex;
+      flex-direction: column;
       justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 40;
     }
 
-    #why-text {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 28px;
-      letter-spacing: 0.14em;
+    .overlay-screen.hidden {
+      display: none;
     }
 
-    #lock-btn {
-      position: fixed;
-      right: 18px;
-      bottom: 16px;
-      background: transparent;
+    .jojo-logo {
+      font-size: clamp(2rem, 6vw, 3.5rem);
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      background: linear-gradient(135deg, #fff3b0, #f5c542, #ff4fa3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .jojo-sub {
+      max-width: 580px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      line-height: 1.75;
+      margin-bottom: 22px;
+    }
+
+    .start-cta {
+      background: linear-gradient(135deg, var(--gold), var(--gold-2));
+      color: #090b10;
       border: none;
-      color: #d8d8d2;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      letter-spacing: 0.15em;
+      padding: 14px 36px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
       cursor: pointer;
-      padding: 6px 8px;
+      box-shadow: 0 12px 30px rgba(245, 197, 66, 0.35);
+      transition: transform 0.16s ease;
     }
 
-    #lock-btn:hover { color: #888882; }
+    .start-cta:hover {
+      transform: scale(1.04);
+    }
 
-    @media (max-width: 860px) {
-      #radar-wrap.shifted { right: 16px; }
-      #dossier-drawer { width: 100vw; max-width: 100vw; height: 50vh; top: auto; border-left: none; border-top: 1px solid var(--border); }
-      #dossier-drawer.collapsed { transform: translateY(100%); }
+    .toast-banner {
+      position: fixed;
+      top: 96px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      z-index: 25;
+      white-space: nowrap;
+    }
+
+    .toast-banner.show {
+      opacity: 1;
     }
   </style>
 </head>
 <body>
+  <canvas id="gameCanvas"></canvas>
 
-  <!-- 極簡開始畫面 -->
-  <div id="start-screen">
-    <button id="start-btn" type="button">start</button>
-  </div>
+  <div class="toast-banner" id="toastBanner"></div>
 
-  <!-- 全版 2D 精細場景舞台 -->
-  <div id="game-stage">
-    <canvas id="scene-canvas"></canvas>
-
-    <!-- 頂部懸浮狀態列 -->
-    <div id="top-hud">
-      <div class="hud-left">
-        <span class="l-mark">L</span>
-        <span class="phase-tag" id="phase-badge">PHASE 01 // 零點靜默現場推演</span>
-      </div>
-      <div class="hud-right">
-        <span id="evidence-count">EVIDENCE 0/5</span>
-        <span id="tolerance-display">容錯餘額: 3</span>
-        <button id="toggle-drawer-btn" class="hud-btn active" type="button">卷宗終端</button>
-      </div>
-    </div>
-
-    <!-- 右上角迷你雷達 -->
-    <div id="radar-wrap" class="shifted">
-      <canvas id="radar-canvas" width="124" height="94"></canvas>
-    </div>
-
-    <!-- 左下角觸控/滑鼠輔助操控 -->
-    <div id="controls">
-      <div class="dpad">
-        <div></div>
-        <button class="ctrl-btn" data-act="up" title="上移 (W)">W↑</button>
-        <div></div>
-        <button class="ctrl-btn" data-act="left" title="左移 (A)">A←</button>
-        <button class="ctrl-btn" data-act="down" title="下移 (S)">S↓</button>
-        <button class="ctrl-btn" data-act="right" title="右移 (D)">D→</button>
-      </div>
-      <button id="inspect-btn" type="button">[SPACE] 調查鄰近物證</button>
-    </div>
-
-    <!-- 右側懸浮式調查卷宗與 Kira AI 審訊終端 -->
-    <aside id="dossier-drawer">
-      <div id="dossier-tabs">
-        <button class="tab-btn active" data-tab="log" type="button">調查紀錄</button>
-        <button class="tab-btn" data-tab="evidence" type="button">已採集物證</button>
-        <button class="tab-btn" data-tab="suspects" type="button" id="tab-suspects" style="display:none;">嫌疑人檔案</button>
-      </div>
-
-      <div id="kira-meter">
-        <div class="meter-row">
-          <span id="kira-tone-label">KIRA AI 心理防線：從容偽裝</span>
-          <span id="kira-pressure-val">壓力 0%</span>
+  <!-- 頂部狀態 -->
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="hud-box">
+        <div class="stat-line">
+          <span id="waveText">波次 1</span>
+          <span id="moneyText" style="color: var(--gold);">💰 $0</span>
+          <span id="killText" style="color: var(--cyan);">擊破 0</span>
         </div>
-        <div class="bar-track"><div class="bar-fill" id="kira-bar"></div></div>
+        <div class="hp-wrap">
+          <div class="hp-bar" id="hpBar"></div>
+        </div>
+        <div style="font-size: 0.74rem; color: var(--muted); margin-top: 4px;" id="hpLabel">生命 100 / 100</div>
       </div>
 
-      <div id="log-stream"></div>
-
-      <div id="input-area">
-        <div class="input-row">
-          <input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="輸入推論出的案件編號..." />
-          <button id="ask-btn" class="action-btn" type="button" style="display:none;">審訊提問</button>
-          <button id="submit-btn" class="action-btn primary" type="button">提交判定</button>
+      <div class="hud-box">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="stand-badge" id="standBadge">無替身（肉身波紋）</span>
+          <button class="btn-mini danger" id="purgeStandBtn" title="消除替身 (X)">消除替身 [X]</button>
+          <button class="btn-mini gold" id="openShopBtn" title="替身技能升級 (U)">技能升級 [U]</button>
+        </div>
+        <div style="font-size: 0.74rem; color: var(--muted); margin-top: 6px;" id="standPassiveText">
+          撿起地上「替身光碟 / 替身之箭」獲得替身；按 X 可消除替身換取波紋爆發與資金。
         </div>
       </div>
-    </aside>
+    </div>
 
-    <!-- 底部極淡提示 -->
-    <div id="stage-hint">提示：走訪 B3 搜查本部四個區域採集五項物證，交叉排除『缺長相』、『物理極限』與『未知資訊』矛盾，找出唯一成立的案件編號。</div>
+    <div class="hud-right">
+      <div class="hud-box" style="text-align:right; font-size:0.75rem; line-height:1.55; color:var(--muted);">
+        <div><strong style="color:#fff;">WASD / 方向鍵</strong> 移動・<strong style="color:#fff;">滑鼠/空白鍵</strong> 歐拉連打</div>
+        <div><strong style="color:#fff;">F</strong> 撿取地上替身/道具・<strong style="color:#fff;">1/2/3/Shift</strong> 替身技能</div>
+        <div><strong style="color:#fff;">X</strong> 消除替身・<strong style="color:#fff;">U</strong> 升級技能</div>
+      </div>
+    </div>
   </div>
 
-  <!-- Kira 陷阱失敗畫面 -->
-  <div id="trap-screen">
-    <h1>HEART ATTACK</h1>
-    <div id="trap-reason">你的錯誤推論已暴露調查軌跡。Kira 完成了最後一筆書寫，40 秒倒數結束。</div>
-    <div id="trap-note">請重新整理頁面（F5 / Reload）以重置調查卷宗。</div>
+  <!-- 底部替身技能 -->
+  <div class="hud-bottom" id="skillBar">
+    <div class="skill-slot" id="slotRush">
+      <div class="skill-key">[左鍵 / 空白]</div>
+      <div class="skill-name" id="rushName">波紋疾走拳</div>
+      <div class="skill-cd" id="rushInfo">普攻連擊</div>
+    </div>
+    <div class="skill-slot" id="slotSkill1">
+      <div class="skill-key">[1]</div>
+      <div class="skill-name" id="s1Name">替身技能 I</div>
+      <div class="skill-cd" id="s1Cd">就緒</div>
+    </div>
+    <div class="skill-slot" id="slotSkill2">
+      <div class="skill-key">[2]</div>
+      <div class="skill-name" id="s2Name">替身技能 II</div>
+      <div class="skill-cd" id="s2Cd">就緒</div>
+    </div>
+    <div class="skill-slot" id="slotUlt">
+      <div class="skill-key">[3 / R]</div>
+      <div class="skill-name" id="ultName">覺醒奧義</div>
+      <div class="skill-cd" id="ultCd">就緒</div>
+    </div>
+    <div class="skill-slot" id="slotDash">
+      <div class="skill-key">[Shift]</div>
+      <div class="skill-name">替身瞬間移動</div>
+      <div class="skill-cd" id="dashCd">就緒</div>
+    </div>
   </div>
 
-  <!-- 終點純淨白底畫面 -->
-  <div id="end-screen">
-    <div id="why-text">why?</div>
-    <button id="lock-btn" type="button">lock</button>
+  <!-- 替身技能升級商店 -->
+  <div class="modal-backdrop" id="shopModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="shopTitle">替身覺醒與技能升級</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span id="shopMoney" style="font-weight:900; color:var(--gold);">$0</span>
+          <button class="btn-mini" id="closeShopBtn">關閉 [Esc]</button>
+        </div>
+      </div>
+      <div class="upgrade-grid" id="upgradeGrid"></div>
+    </div>
   </div>
 
-<script>
-(function () {
-  "use strict";
+  <!-- 開始畫面 -->
+  <div class="overlay-screen" id="startScreen">
+    <div class="jojo-logo">STAND SURGE</div>
+    <p class="jojo-sub">
+      開放 2D 競技場迎戰一波又一波敵人！地上會掉落<strong>替身光碟</strong>、<strong>替身之箭</strong>、<strong>生命果實</strong>與<strong>黃金硬幣</strong>。<br>
+      隨時切換替身、按 <strong>X 消除替身</strong>引爆波紋衝擊並回收資金，用打怪賺的錢升級替身技能，打出你的黃金體驗與白金之星！
+    </p>
+    <button class="start-cta" id="startGameBtn">START 覺醒</button>
+  </div>
 
-  // =========================
-  // 1. 遊戲狀態與《零點靜默事件》劇本資料
-  // =========================
-  const STATE = {
-    started: false,
-    phase: 1,
-    errors: 0,
-    maxErrors: 3,
-    activeTab: "log",
-    drawerOpen: true,
-    inspectedIds: new Set(),
-    logHistory: [],
-    selectedSuspect: "S-02",
-    tick: 0,
-    kira: {
-      pressure: 0,
-      exposed: new Set(),
-      turns: 0
-    }
-  };
+  <!-- 結束畫面 -->
+  <div class="overlay-screen hidden" id="endScreen">
+    <div class="jojo-logo" id="endTitle">YOU DIED</div>
+    <p class="jojo-sub" id="endSummary"></p>
+    <button class="start-cta" id="restartGameBtn">再戰一局</button>
+  </div>
 
-  // 2D 精細建築空間 (960 x 720)
-  const WORLD = { w: 960, h: 720 };
+  <script>
+    (() => {
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
 
-  // 牆壁與隔間（留有門洞供 L 自由穿梭四個區域）
-  const WALLS = [
-    // 外牆
-    { x: 20, y: 20, w: 920, h: 14 },
-    { x: 20, y: 686, w: 920, h: 14 },
-    { x: 20, y: 20, w: 14, h: 680 },
-    { x: 926, y: 20, w: 14, h: 680 },
-    // 左上：證物檔案室隔間
-    { x: 34, y: 310, w: 150, h: 12 },
-    { x: 260, y: 310, w: 100, h: 12 },
-    { x: 348, y: 34, w: 12, h: 160 },
-    { x: 348, y: 260, w: 12, h: 62 },
-    // 右上：B3 隔離機房隔間（防爆磁鎖區）
-    { x: 600, y: 34, w: 12, h: 150 },
-    { x: 600, y: 255, w: 12, h: 67 },
-    { x: 600, y: 310, w: 130, h: 12 },
-    { x: 810, y: 310, w: 116, h: 12 }
-  ];
-
-  // 場景精細物件（具備碰撞與細緻繪製）
-  const FURNITURE = [
-    { type: "vault_table", x: 110, y: 115, w: 140, h: 74, label: "證物玻璃櫃" },
-    { type: "server", x: 670, y: 78, w: 54, h: 135, label: "SRV-01" },
-    { type: "server", x: 750, y: 78, w: 54, h: 135, label: "SRV-02" },
-    { type: "server", x: 830, y: 78, w: 54, h: 135, label: "SRV-03" },
-    { type: "main_desk", x: 390, y: 405, w: 180, h: 92, label: "L 的中央分析桌" },
-    { type: "detention", x: 70, y: 460, w: 170, h: 130, label: "拘留觀察室（CAM-04）" },
-    { type: "relay_desk", x: 690, y: 465, w: 160, h: 78, label: "監控中繼台" }
-  ];
-
-  const player = { x: 480, y: 605, r: 14, angle: -Math.PI / 2, speed: 3.6 };
-  const keys = new Set();
-
-  const EVIDENCES = [
-    {
-      id: "EV-01", code: "E1", x: 180, y: 225,
-      zone: "證物檔案室",
-      name: "死神筆記殘頁（規則第 I / II / XIII 條）",
-      detail:
-        "【物證 EV-01｜證物檔案室・死神筆記殘頁】\n" +
-        "在防彈玻璃櫃中封存的半頁黑色筆記，記載著 Kira 制裁的絕對法則：\n" +
-        "• 規則 I：『名字被寫入此筆記本的人類將會死亡；但書寫者腦中必須同時浮現對方的長相，否則無效。』\n" +
-        "• 規則 II：『若未寫明死因，40 秒後一律死於心臟麻痺。若寫下違反物理極限、或要求死者寫出其本人並不知曉的資訊，該條件無效。』\n" +
-        "• 頁緣偽規則（墨水較新、筆壓與前文不符）：『若連續 13 日未寫入名字，持有者將死亡。』——筆跡鑑定證實為人為偽造的免責藉口。"
-    },
-    {
-      id: "EV-02", code: "E2", x: 650, y: 265,
-      zone: "B3 隔離機房",
-      name: "B3 隔離門禁與斷網日誌",
-      detail:
-        "【物證 EV-02｜B3 隔離機房・磁鎖門禁終端】\n" +
-        "這場事件被稱為『零點靜默』——原定 23:10 至 23:25 的全區斷網維護期間，竟然發生了密室處決：\n" +
-        "• 23:10:00 — 外部網際網路切斷，防爆門禁物理鎖死至 23:25:00。但機房 UPS 備援電力仍維持『內部閉路電視』與『UHF 類比緊急廣播』運作。\n" +
-        "• 進出刷卡紀錄：\n" +
-        "  - 23:08:14 [S-01 霧島 怜] 刷卡離開 B3 區（大廳安檢影像佐證）。\n" +
-        "  - 23:09:40 [S-02 久遠 誠] 刷卡進入 B3 隔離機房（斷網期間獨自受困於內）。\n" +
-        "  - 23:14:22 [S-03 朝倉 律] 試圖從外部刷卡進入失敗（門禁拒絕）。"
-    },
-    {
-      id: "EV-03", code: "E3", x: 480, y: 365,
-      zone: "中央監控大廳",
-      name: "四起異常死亡案卷（紅線分析桌）",
-      detail:
-        "【物證 EV-03｜中央分析桌・四起異常死亡案卷】\n" +
-        "L 在桌上以紅線標出今晚發生的四起可疑死亡，其中只有一起真正由地下本部內的 Kira 執行：\n" +
-        "• [CASE-401] 23:05 心臟麻痺。死者直播全程配戴全罩面具，警方資料庫亦無其正面照片（不滿足『長相』條件）。\n" +
-        "• [CASE-409] 23:12:00 心臟麻痺。死者為拘留室關鍵證人『佐伯 健』。CAM-04 清晰拍下其正面；死前 42 秒（23:11:18）該畫面遭內部轉發至隔離機房。\n" +
-        "• [CASE-413] 23:13 記載死因為『密室中同時於巴黎鐵塔頂端墜落』——違反物理極限，案卷編號已作廢。\n" +
-        "• [CASE-418] 23:20 記載死者於臨終前在牆上寫出『L 的真實姓名』後死亡——死者根本不知道 L 的真名，違反筆記規則，判定為偽造干擾案卷。"
-    },
-    {
-      id: "EV-04", code: "E4", x: 770, y: 425,
-      zone: "監控中繼區",
-      name: "監控中繼站日誌（NO.09 螢幕）",
-      detail:
-        "【物證 EV-04｜監控中繼站日誌】\n" +
-        "• 23:11:18 — 拘留室 04 號攝影機（CAM-04）的即時影像，透過內部離線迴路被鏡像轉發至一組口袋型微型螢幕。\n" +
-        "• 該螢幕電池序號為『NO.09』，外殼殘留洋芋片油脂微粒——顯然曾被藏在零食袋中躲避上方監視器。\n" +
-        "• 領用紀錄顯示『NO.09』僅配發給當晚身處 B3 隔離機房內的值班技術員。由 23:11:18 看到長相並寫下名字，加上 40 秒延遲，正好於 23:12:00 奪命。"
-    },
-    {
-      id: "EV-05", code: "E5", x: 160, y: 420,
-      zone: "拘留觀察區",
-      name: "L 的區域廣播誘餌（林德協議 II）",
-      detail:
-        "【物證 EV-05｜拘留觀察區・區域限定廣播紀錄】\n" +
-        "• 23:10:00 — 斷網開始的同一秒，L 啟動『林德協議 II』：僅向『關東 B 區』發送加密 UHF 類比廣播，由死刑犯替身自稱 L 公開挑釁 Kira。\n" +
-        "• 23:10:45 — 替身於鏡頭前突發心臟麻痺身亡。\n" +
-        "• 頻譜追蹤證實：在外部斷網期間，B3 隔離機房內的口袋型螢幕『NO.09』於 23:10:02 精準切入該 UHF 頻率。這不僅鎖定兇手就在 B3 區內，更證明對方沒有死神之眼、且極度自負易怒。"
-    }
-  ];
-
-  const SUSPECTS = {
-    "S-01": {
-      id: "S-01", name: "霧島 怜", role: "外部情報分析官", isKira: false,
-      alibi: "23:08:14 刷卡離開 B3 區，23:10–23:15 位於地面大廳安檢通道，無 UHF 接收裝置。"
-    },
-    "S-02": {
-      id: "S-02", name: "久遠 誠", role: "B3 機房值班技術員", isKira: true,
-      alibi: "23:09:40 進入 B3 隔離機房後遇上斷網鎖死，宣稱全程檢修機櫃、無法連網，並援引『13 日規則』自證清白。"
-    },
-    "S-03": {
-      id: "S-03", name: "朝倉 律", role: "現場外圍警備組長", isKira: false,
-      alibi: "23:14:22 試圖刷卡進入 B3 區失敗，走廊監視器全程拍下其行蹤。"
-    }
-  };
-
-  // DOM 參照
-  const startScreen = document.getElementById("start-screen");
-  const startBtn = document.getElementById("start-btn");
-  const gameStage = document.getElementById("game-stage");
-  const sceneCanvas = document.getElementById("scene-canvas");
-  const ctx = sceneCanvas.getContext("2d");
-  const radarCanvas = document.getElementById("radar-canvas");
-  const rctx = radarCanvas.getContext("2d");
-  const radarWrap = document.getElementById("radar-wrap");
-  const dossierDrawer = document.getElementById("dossier-drawer");
-  const toggleDrawerBtn = document.getElementById("toggle-drawer-btn");
-  const logStream = document.getElementById("log-stream");
-  const commandInput = document.getElementById("command-input");
-  const submitBtn = document.getElementById("submit-btn");
-  const askBtn = document.getElementById("ask-btn");
-  const phaseBadge = document.getElementById("phase-badge");
-  const evidenceCountEl = document.getElementById("evidence-count");
-  const toleranceDisplay = document.getElementById("tolerance-display");
-  const stageHint = document.getElementById("stage-hint");
-  const tabSuspects = document.getElementById("tab-suspects");
-  const kiraMeter = document.getElementById("kira-meter");
-  const kiraToneLabel = document.getElementById("kira-tone-label");
-  const kiraPressureVal = document.getElementById("kira-pressure-val");
-  const kiraBar = document.getElementById("kira-bar");
-  const trapScreen = document.getElementById("trap-screen");
-  const trapReason = document.getElementById("trap-reason");
-  const endScreen = document.getElementById("end-screen");
-  const lockBtn = document.getElementById("lock-btn");
-
-  // =========================
-  // 2. 日誌與介面控制
-  // =========================
-  function setDrawer(open) {
-    STATE.drawerOpen = open;
-    dossierDrawer.classList.toggle("collapsed", !open);
-    toggleDrawerBtn.classList.toggle("active", open);
-    radarWrap.classList.toggle("shifted", open);
-  }
-
-  function appendLog(type, meta, title, body) {
-    STATE.logHistory.push({ type, meta, title, body });
-    if (STATE.activeTab === "log") renderLogStream();
-  }
-
-  function renderLogStream() {
-    logStream.innerHTML = "";
-    if (STATE.activeTab === "log") {
-      STATE.logHistory.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "entry " + (item.type || "");
-        if (item.meta) {
-          const m = document.createElement("div");
-          m.className = "entry-meta";
-          m.textContent = item.meta;
-          div.appendChild(m);
-        }
-        if (item.title) {
-          const t = document.createElement("div");
-          t.className = "entry-title";
-          t.textContent = item.title;
-          div.appendChild(t);
-        }
-        const b = document.createElement("div");
-        b.className = "entry-body";
-        b.textContent = item.body;
-        div.appendChild(b);
-        logStream.appendChild(div);
-      });
-      logStream.scrollTop = logStream.scrollHeight;
-    } else if (STATE.activeTab === "evidence") {
-      if (STATE.inspectedIds.size === 0) {
-        logStream.innerHTML = '<div class="entry"><div class="entry-body" style="color:#666;">尚未採集現場物證。請在左側 2D 搜查本部中靠近標記點（E1–E5）並按 [SPACE] 或直接點擊。</div></div>';
-        return;
+      const toastEl = document.getElementById("toastBanner");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
       }
-      EVIDENCES.forEach(ev => {
-        if (STATE.inspectedIds.has(ev.id)) {
-          const div = document.createElement("div");
-          div.className = "entry";
-          div.innerHTML = `<div class="entry-meta">${ev.id} // ${ev.zone}</div><div class="entry-title">${ev.name}</div><div class="entry-body">${ev.detail}</div>`;
-          logStream.appendChild(div);
+
+      // 音效合成器（免外部音檔，點擊後啟用）
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+      function playTone(freq, type = "sawtooth", duration = 0.09, vol = 0.08, slideTo = null) {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      function ensureAudio() {
+        if (!audioCtx && AudioCtx) {
+          audioCtx = new AudioCtx();
         }
-      });
-    } else if (STATE.activeTab === "suspects") {
-      Object.values(SUSPECTS).forEach(s => {
-        const div = document.createElement("div");
-        div.className = "entry";
-        const mark = STATE.selectedSuspect === s.id ? " [當前審訊中]" : "";
-        div.innerHTML =
-          `<div class="entry-meta">CODE: ${s.id}${mark}</div>` +
-          `<div class="entry-title">${s.name} — ${s.role}</div>` +
-          `<div class="entry-body">供詞：${s.alibi}\n（點擊切換審訊對象）</div>`;
-        div.style.cursor = "pointer";
-        div.addEventListener("click", () => {
-          STATE.selectedSuspect = s.id;
-          STATE.activeTab = "log";
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "log"));
-          appendLog("system", "TARGET SWITCH", `鎖定審訊對象：${s.id} ${s.name}`, "請打字提出你的詰問，或直接輸入嫌疑人代號（S-01 / S-02 / S-03）提交判定。");
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      // 替身資料庫
+      const STANDS = {
+        star: {
+          id: "star",
+          name: "白金之星",
+          cry: "歐啦歐啦歐啦！",
+          color: "#a855f7",
+          glow: "rgba(168, 85, 247, 0.45)",
+          passive: "精密力量：連打攻速極快，暴擊機率與擊退力大幅提升。",
+          rushName: "流星指刺・歐拉連打",
+          s1Name: "星塵拳擊",
+          s1CdMax: 3.2,
+          s2Name: "深呼吸吸氣",
+          s2CdMax: 6.0,
+          ultName: "THE WORLD（時停 3.2s）",
+          ultCdMax: 13.0
+        },
+        gold: {
+          id: "gold",
+          name: "黃金體驗",
+          cry: "木達木達木達！",
+          color: "#f5c542",
+          glow: "rgba(245, 197, 66, 0.45)",
+          passive: "生命賦予：攻擊命中有機率生成生命能量，並提升金幣掉落加成。",
+          rushName: "生命賦予・木達連打",
+          s1Name: "生命磁場重擊",
+          s1CdMax: 3.5,
+          s2Name: "生命治癒湧泉",
+          s2CdMax: 7.0,
+          ultName: "鎮魂曲・黃金風暴",
+          ultCdMax: 14.0
+        },
+        sticky: {
+          id: "sticky",
+          name: "鋼鏈手指",
+          cry: "阿里阿里阿里！",
+          color: "#38bdf8",
+          glow: "rgba(56, 189, 248, 0.45)",
+          passive: "拉鍊空間：伸長拳擊射程更遠，並可撕裂敵人防禦。",
+          rushName: "拉鍊伸縮・阿里連打",
+          s1Name: "拉鍊空間斬",
+          s1CdMax: 3.0,
+          s2Name: "拉鍊分離衝刺",
+          s2CdMax: 5.0,
+          ultName: "次元拉鍊絞殺",
+          ultCdMax: 12.5
+        },
+        killer: {
+          id: "killer",
+          name: "殺手皇后",
+          cry: "看招！第一炸彈！",
+          color: "#ff4fa3",
+          glow: "rgba(255, 79, 163, 0.45)",
+          passive: "爆破觸媒：擊殺敵人會引發連鎖爆破，清群怪極度爽快。",
+          rushName: "空氣炸彈・連環爆拳",
+          s1Name: "穿心攻擊（自動追擊）",
+          s1CdMax: 4.0,
+          s2Name: "炸彈觸發引爆",
+          s2CdMax: 5.5,
+          ultName: "敗者食塵・時間回溯爆",
+          ultCdMax: 14.5
+        }
+      };
+
+      const STAND_KEYS = Object.keys(STANDS);
+
+      // 技能升級項目
+      const UPGRADE_DEFS = [
+        {
+          id: "power",
+          name: "替身破壞力（POW）",
+          desc: "提升所有替身普攻與技能傷害 +24%。",
+          baseCost: 45,
+          step: 35
+        },
+        {
+          id: "haste",
+          name: "替身連打與冷卻（SPD）",
+          desc: "提升連打攻速 +14% 並縮短技能冷卻 10%。",
+          baseCost: 50,
+          step: 40
+        },
+        {
+          id: "area",
+          name: "替身射程與範圍（RNG）",
+          desc: "擴大歐拉連打判定半徑與技能波及範圍 +18%。",
+          baseCost: 45,
+          step: 35
+        },
+        {
+          id: "vitality",
+          name: "波紋體魄與回復（HP）",
+          desc: "最大生命 +25 並立即回復 35 點生命。",
+          baseCost: 40,
+          step: 30
+        }
+      ];
+
+      let worldW = window.innerWidth;
+      let worldH = window.innerHeight;
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        worldW = window.innerWidth;
+        worldH = window.innerHeight;
+        canvas.width = Math.floor(worldW * dpr);
+        canvas.height = Math.floor(worldH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // 遊戲狀態
+      const state = {
+        running: false,
+        paused: false,
+        wave: 1,
+        waveKills: 0,
+        waveTarget: 12,
+        totalKills: 0,
+        money: 30,
+        hp: 100,
+        maxHp: 100,
+        standId: null, // null 代表無替身
+        standLevels: { power: 1, haste: 1, area: 1, vitality: 1 },
+        cds: { s1: 0, s2: 0, ult: 0, dash: 0 },
+        timeStopTimer: 0,
+        invulnTimer: 0,
+        shake: 0,
+        rushTimer: 0,
+        player: {
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          radius: 18,
+          angle: 0,
+          speed: 245
+        },
+        mouse: { x: worldW / 2, y: worldH / 2, down: false },
+        keys: new Set(),
+        enemies: [],
+        pickups: [],
+        projectiles: [],
+        explosions: [],
+        particles: [],
+        floatingTexts: [],
+        spawnTimer: 0,
+        pickupSpawnTimer: 4.5
+      };
+
+      function getMults() {
+        const lv = state.standLevels;
+        return {
+          dmg: 1 + (lv.power - 1) * 0.24,
+          spd: 1 + (lv.haste - 1) * 0.14,
+          cdScale: Math.pow(0.9, lv.haste - 1),
+          rng: 1 + (lv.area - 1) * 0.18
+        };
+      }
+
+      function addFloatingText(x, y, text, color = "#fff") {
+        state.floatingTexts.push({
+          x, y, text, color, life: 0.85, maxLife: 0.85
         });
-        logStream.appendChild(div);
-      });
-    }
-  }
-
-  function updateHUD() {
-    evidenceCountEl.textContent = `EVIDENCE ${STATE.inspectedIds.size}/${EVIDENCES.length}`;
-    const left = Math.max(0, STATE.maxErrors - STATE.errors);
-    toleranceDisplay.textContent = `容錯餘額: ${left}`;
-    toleranceDisplay.style.color = left <= 1 ? "var(--danger)" : "var(--ink)";
-  }
-
-  function registerMistake(msg) {
-    STATE.errors += 1;
-    updateHUD();
-    if (STATE.errors >= STATE.maxErrors) {
-      trapReason.textContent = msg + " 你的假名與推理軌跡已被 Kira 逆向鎖定。";
-      trapScreen.style.display = "flex";
-      return true;
-    }
-    appendLog("system-alert", `WARNING // ERROR ${STATE.errors}/${STATE.maxErrors}`, "推論遭反駁", `${msg}\n剩餘容錯次數：${STATE.maxErrors - STATE.errors}。`);
-    return false;
-  }
-
-  // =========================
-  // 3. 高精細 2D 建築場景渲染與物理碰撞
-  // =========================
-  function getTransform() {
-    const viewW = STATE.drawerOpen && window.innerWidth > 860 ? window.innerWidth - 450 : window.innerWidth;
-    const viewH = window.innerHeight - 68;
-    const scale = Math.min((viewW - 32) / WORLD.w, (viewH - 32) / WORLD.h);
-    const offsetX = (viewW - WORLD.w * scale) / 2;
-    const offsetY = 44 + (viewH - WORLD.h * scale) / 2;
-    return { scale, offsetX, offsetY };
-  }
-
-  function resizeCanvas() {
-    sceneCanvas.width = window.innerWidth;
-    sceneCanvas.height = window.innerHeight;
-  }
-
-  function rectHit(nx, ny, r, box) {
-    return nx + r > box.x && nx - r < box.x + box.w && ny + r > box.y && ny - r < box.y + box.h;
-  }
-
-  function collides(nx, ny) {
-    for (const w of WALLS) if (rectHit(nx, ny, player.r, w)) return true;
-    for (const f of FURNITURE) if (rectHit(nx, ny, player.r, f)) return true;
-    return false;
-  }
-
-  function getNearestEvidence() {
-    let best = null, bestDist = 76;
-    for (const ev of EVIDENCES) {
-      const d = Math.hypot(ev.x - player.x, ev.y - player.y);
-      if (d < bestDist) { best = ev; bestDist = d; }
-    }
-    return best;
-  }
-
-  function inspectEvidence(ev) {
-    if (!ev) return;
-    STATE.inspectedIds.add(ev.id);
-    updateHUD();
-    setDrawer(true);
-    STATE.activeTab = "log";
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "log"));
-    appendLog("evidence-log", `EVIDENCE ACQUIRED // ${ev.id} (${ev.zone})`, ev.name, ev.detail);
-  }
-
-  function drawFurniture(f) {
-    // 陰影
-    ctx.fillStyle = "rgba(0,0,0,0.09)";
-    ctx.fillRect(f.x + 5, f.y + 6, f.w, f.h);
-
-    if (f.type === "server") {
-      // 機房伺服器機櫃 + 動態閃爍 LED
-      ctx.fillStyle = "#232422";
-      ctx.fillRect(f.x, f.y, f.w, f.h);
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(f.x, f.y, f.w, f.h);
-
-      for (let y = f.y + 12; y < f.y + f.h - 10; y += 16) {
-        ctx.fillStyle = "#343633";
-        ctx.fillRect(f.x + 6, y, f.w - 12, 9);
-        const blink = ((Math.floor(STATE.tick / 18) + y) % 3 === 0);
-        ctx.fillStyle = blink ? "#8e1919" : "#7fa382";
-        ctx.fillRect(f.x + f.w - 12, y + 3, 4, 3);
-      }
-    } else if (f.type === "vault_table") {
-      // 證物檔案室玻璃櫃（內含黑色筆記殘頁）
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(f.x, f.y, f.w, f.h);
-      ctx.strokeStyle = "#1a1a1a";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(f.x, f.y, f.w, f.h);
-      // 玻璃反光斜線
-      ctx.strokeStyle = "rgba(0,0,0,0.07)";
-      ctx.beginPath();
-      ctx.moveTo(f.x + 12, f.y + f.h); ctx.lineTo(f.x + 52, f.y);
-      ctx.moveTo(f.x + 28, f.y + f.h); ctx.lineTo(f.x + 68, f.y);
-      ctx.stroke();
-      // 筆記本輪廓
-      ctx.fillStyle = "#151515";
-      ctx.fillRect(f.x + 50, f.y + 18, 40, 38);
-      ctx.fillStyle = "#fff";
-      ctx.font = "bold 7px serif";
-      ctx.textAlign = "center";
-      ctx.fillText("NOTE", f.x + 70, f.y + 39);
-    } else if (f.type === "main_desk") {
-      // L 的中央分析桌：多螢幕、紅線案卷、咖啡杯與方糖塔
-      ctx.fillStyle = "#ebeae2";
-      ctx.fillRect(f.x, f.y, f.w, f.h);
-      ctx.strokeStyle = "#181818";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(f.x, f.y, f.w, f.h);
-      // 三台監控螢幕
-      for (let i = 0; i < 3; i++) {
-        ctx.fillStyle = "#1d1e1d";
-        ctx.fillRect(f.x + 22 + i * 48, f.y + 10, 38, 18);
-        ctx.fillStyle = "#d5ded6";
-        ctx.fillRect(f.x + 25 + i * 48, f.y + 13, 32, 12);
-      }
-      // 案卷紙張與紅線
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(f.x + 26, f.y + 42, 34, 38);
-      ctx.fillRect(f.x + 74, f.y + 44, 34, 36);
-      ctx.strokeStyle = "#8e1919";
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(f.x + 42, f.y + 56); ctx.lineTo(f.x + 90, f.y + 62);
-      ctx.stroke();
-      // L 的咖啡杯與方糖
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(f.x + 148, f.y + 60, 9, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = "#222"; ctx.stroke();
-      ctx.fillStyle = "#3a2a20";
-      ctx.beginPath(); ctx.arc(f.x + 148, f.y + 60, 5.5, 0, Math.PI * 2); ctx.fill();
-    } else if (f.type === "detention") {
-      // 拘留觀察室（玻璃隔間 + CAM-04 視角）
-      ctx.fillStyle = "#e4e3dc";
-      ctx.fillRect(f.x, f.y, f.w, f.h);
-      ctx.strokeStyle = "#181818";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(f.x, f.y, f.w, f.h);
-      // 監視器掃描扇形
-      ctx.fillStyle = "rgba(142, 25, 25, 0.08)";
-      ctx.beginPath();
-      ctx.moveTo(f.x + f.w - 8, f.y + 10);
-      ctx.lineTo(f.x + 20, f.y + 45);
-      ctx.lineTo(f.x + 65, f.y + f.h - 10);
-      ctx.closePath();
-      ctx.fill();
-      // 證人輪廓標記
-      ctx.strokeStyle = "#8e1919";
-      ctx.setLineDash([4, 3]);
-      ctx.strokeRect(f.x + 56, f.y + 48, 56, 32);
-      ctx.setLineDash([]);
-    } else {
-      // 監控中繼台
-      ctx.fillStyle = "#dfded6";
-      ctx.fillRect(f.x, f.y, f.w, f.h);
-      ctx.strokeStyle = "#181818";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(f.x, f.y, f.w, f.h);
-      ctx.fillStyle = "#181818";
-      ctx.fillRect(f.x + 18, f.y + 16, 52, 30);
-      ctx.fillStyle = "#2a2b29";
-      ctx.fillRect(f.x + 88, f.y + 16, 52, 30);
-    }
-
-    ctx.fillStyle = "#555550";
-    ctx.font = "10.5px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(f.label, f.x + f.w / 2, f.y + f.h + 14);
-  }
-
-  function render2D() {
-    STATE.tick += 1;
-    const w = sceneCanvas.width, h = sceneCanvas.height;
-    ctx.fillStyle = "#e4e3dc";
-    ctx.fillRect(0, 0, w, h);
-
-    const { scale, offsetX, offsetY } = getTransform();
-    ctx.save();
-    ctx.translate(offsetX, offsetY);
-    ctx.scale(scale, scale);
-
-    // 建築底板
-    ctx.fillStyle = "#f8f7f3";
-    ctx.fillRect(20, 20, WORLD.w - 40, WORLD.h - 40);
-
-    // 四個區域地板差異化著色
-    ctx.fillStyle = "#f2f1ec"; // 證物室
-    ctx.fillRect(34, 34, 314, 276);
-    ctx.fillStyle = "#ecebe5"; // B3 隔離機房
-    ctx.fillRect(612, 34, 314, 276);
-
-    // 地磚建築格線
-    ctx.strokeStyle = "rgba(20,20,20,0.055)";
-    ctx.lineWidth = 1;
-    for (let x = 20; x <= WORLD.w - 20; x += 32) {
-      ctx.beginPath(); ctx.moveTo(x, 20); ctx.lineTo(x, WORLD.h - 20); ctx.stroke();
-    }
-    for (let y = 20; y <= WORLD.h - 20; y += 32) {
-      ctx.beginPath(); ctx.moveTo(20, y); ctx.lineTo(WORLD.w - 20, y); ctx.stroke();
-    }
-
-    // 區域名稱建築浮水印
-    ctx.fillStyle = "rgba(20,20,20,0.16)";
-    ctx.font = "bold 12px monospace";
-    ctx.textAlign = "left";
-    ctx.fillText("ZONE A // 證物檔案室", 48, 56);
-    ctx.fillText("ZONE B // B3 隔離機房（磁鎖區）", 626, 56);
-    ctx.fillText("ZONE C // 中央監控大廳", 374, 56);
-    ctx.fillText("ZONE D // 拘留觀察區", 48, 346);
-
-    // 中央哥德 L 浮水印
-    ctx.fillStyle = "rgba(18,18,18,0.045)";
-    ctx.font = "bold 130px 'Times New Roman', serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("L", WORLD.w / 2, WORLD.h / 2 + 12);
-
-    // 已採集物證之紅線推理連結
-    if (STATE.inspectedIds.size >= 2) {
-      ctx.strokeStyle = "rgba(142, 25, 25, 0.28)";
-      ctx.setLineDash([6, 6]);
-      ctx.lineWidth = 1.6;
-      const collected = EVIDENCES.filter(e => STATE.inspectedIds.has(e.id));
-      ctx.beginPath();
-      collected.forEach((e, idx) => {
-        if (idx === 0) ctx.moveTo(e.x, e.y);
-        else ctx.lineTo(e.x, e.y);
-      });
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // 繪製所有精細家具
-    FURNITURE.forEach(drawFurniture);
-
-    // 繪製建築結構牆體
-    ctx.fillStyle = "#1c1c1a";
-    WALLS.forEach(wall => ctx.fillRect(wall.x, wall.y, wall.w, wall.h));
-
-    // 玩家手電筒/偵查視野扇形
-    const coneGrad = ctx.createRadialGradient(player.x, player.y, 8, player.x, player.y, 175);
-    coneGrad.addColorStop(0, "rgba(20, 20, 20, 0.14)");
-    coneGrad.addColorStop(1, "rgba(20, 20, 20, 0.0)");
-    ctx.fillStyle = coneGrad;
-    ctx.beginPath();
-    ctx.moveTo(player.x, player.y);
-    ctx.arc(player.x, player.y, 175, player.angle - 0.55, player.angle + 0.55);
-    ctx.closePath();
-    ctx.fill();
-
-    // 五個現場物證節點
-    const nearest = getNearestEvidence();
-    for (const ev of EVIDENCES) {
-      const done = STATE.inspectedIds.has(ev.id);
-      const isNear = nearest && nearest.id === ev.id;
-      const pulse = Math.sin(STATE.tick * 0.08) * 3;
-
-      if (!done || isNear) {
-        ctx.strokeStyle = isNear ? "rgba(142, 25, 25, 0.75)" : "rgba(142, 25, 25, 0.28)";
-        ctx.lineWidth = isNear ? 2 : 1.2;
-        ctx.beginPath();
-        ctx.arc(ev.x, ev.y, 23 + (isNear ? pulse : 0), 0, Math.PI * 2);
-        ctx.stroke();
       }
 
-      ctx.fillStyle = done ? "#ffffff" : "#151515";
-      ctx.strokeStyle = done ? "#151515" : "#8e1919";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(ev.x, ev.y, 17, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = done ? "#151515" : "#ffffff";
-      ctx.font = "bold 12px monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(ev.code, ev.x, ev.y);
-
-      ctx.fillStyle = "#1d1d1d";
-      ctx.font = "11px sans-serif";
-      ctx.fillText(ev.name.split("（")[0], ev.x, ev.y + 30);
-    }
-
-    // 玩家 L 角色標記
-    ctx.fillStyle = "rgba(0,0,0,0.18)";
-    ctx.beginPath();
-    ctx.arc(player.x + 2, player.y + 3, player.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#111111";
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13px 'Times New Roman', serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("L", player.x, player.y + 1);
-
-    ctx.restore();
-    renderRadar();
-  }
-
-  function renderRadar() {
-    const rw = radarCanvas.width, rh = radarCanvas.height;
-    rctx.fillStyle = "#ffffff";
-    rctx.fillRect(0, 0, rw, rh);
-    const sx = rw / WORLD.w, sy = rh / WORLD.h;
-
-    rctx.fillStyle = "#222";
-    WALLS.forEach(w => rctx.fillRect(w.x * sx, w.y * sy, Math.max(1.5, w.w * sx), Math.max(1.5, w.h * sy)));
-
-    for (const ev of EVIDENCES) {
-      rctx.fillStyle = STATE.inspectedIds.has(ev.id) ? "#a5a59e" : "#8e1919";
-      rctx.beginPath();
-      rctx.arc(ev.x * sx, ev.y * sy, 3.2, 0, Math.PI * 2);
-      rctx.fill();
-    }
-
-    rctx.fillStyle = "#111111";
-    rctx.beginPath();
-    rctx.arc(player.x * sx, player.y * sy, 3.8, 0, Math.PI * 2);
-    rctx.fill();
-  }
-
-  function gameLoop() {
-    if (STATE.started) {
-      if (document.activeElement !== commandInput) {
-        let dx = 0, dy = 0;
-        if (keys.has("w") || keys.has("arrowup")) dy -= 1;
-        if (keys.has("s") || keys.has("arrowdown")) dy += 1;
-        if (keys.has("a") || keys.has("arrowleft")) dx -= 1;
-        if (keys.has("d") || keys.has("arrowright")) dx += 1;
-        if (dx !== 0 || dy !== 0) {
-          const len = Math.hypot(dx, dy);
-          const vx = (dx / len) * player.speed;
-          const vy = (dy / len) * player.speed;
-          if (!collides(player.x + vx, player.y)) player.x += vx;
-          if (!collides(player.x, player.y + vy)) player.y += vy;
-          player.angle = Math.atan2(vy, vx);
+      function spawnParticles(x, y, color, count = 10, speed = 150) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = (0.35 + Math.random() * 0.85) * speed;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            size: 2.5 + Math.random() * 3.5,
+            color,
+            life: 0.35 + Math.random() * 0.3,
+            maxLife: 0.65
+          });
         }
       }
-      render2D();
-    }
-    requestAnimationFrame(gameLoop);
-  }
 
-  // =========================
-  // 4. Kira AI 心理鬥智引擎
-  // =========================
-  function updateKiraMeter(toneText) {
-    kiraMeter.style.display = "block";
-    const p = Math.min(100, STATE.kira.pressure);
-    kiraToneLabel.textContent = `KIRA AI 心理防線：${toneText}`;
-    kiraPressureVal.textContent = `壓力 ${p}%`;
-    kiraBar.style.width = p + "%";
-  }
-
-  function askSuspect(suspectId, question) {
-    const s = SUSPECTS[suspectId];
-    const q = question.trim();
-    const ql = q.toLowerCase();
-
-    if (!s.isKira) {
-      if (suspectId === "S-01") {
-        return `【${s.id} 霧島 怜｜冷靜配合】\n「23:08:14 我已刷卡離開 B3 區，23:10 關東 B 區廣播時我在地面大廳安檢。你該追問的是誰在 23:11:18 拿著『NO.09』螢幕接收拘留室與 UHF 廣播訊號。」`;
+      function spawnPickup(x, y, forcedType = null) {
+        let type = forcedType;
+        if (!type) {
+          const r = Math.random();
+          if (r < 0.24) type = "disc";      // 替身光碟
+          else if (r < 0.34) type = "arrow"; // 替身之箭（隨機覺醒強替身）
+          else if (r < 0.52) type = "heal";  // 生命果實
+          else type = "coin";                // 黃金硬幣
+        }
+        const standKey = STAND_KEYS[Math.floor(Math.random() * STAND_KEYS.length)];
+        state.pickups.push({
+          x, y,
+          type,
+          standKey,
+          bob: Math.random() * Math.PI * 2,
+          life: 28
+        });
       }
-      return `【${s.id} 朝倉 律｜簡短坦率】\n「23:14:22 我刷卡進不去 B3 區，門禁拒絕紀錄寫得很清楚。當時唯一被關在隔離機房裡、又配發『NO.09』螢幕的人不是我。」`;
-    }
 
-    const k = STATE.kira;
-    k.turns += 1;
-
-    const hitBroadcast = /廣播|關東|誘餌|替身|林德|23:10:45|類比|uhf|天線/.test(ql);
-    const hitScreen = /螢幕|監視|中繼|no\.?09|09|長相|轉發|訊號|cam|洋芋片|零食/.test(ql);
-    const hitRule13 = /13|十三|規則|假|偽造|免責|筆記/.test(q);
-    const hitTime = /23:10|23:11|23:12|23:09|斷網|門禁|密室|40秒|心臟|離線|ups/.test(ql);
-    const hitAccuse = /你就是|兇手|kira|奇樂|承認|殺人/.test(ql);
-
-    if (hitBroadcast && !k.exposed.has("broadcast")) { k.exposed.add("broadcast"); k.pressure += 30; }
-    if (hitScreen && !k.exposed.has("screen")) { k.exposed.add("screen"); k.pressure += 30; }
-    if (hitRule13 && !k.exposed.has("rule13")) { k.exposed.add("rule13"); k.pressure += 25; }
-    if (hitTime && !k.exposed.has("time")) { k.exposed.add("time"); k.pressure += 15; }
-
-    let tone = "從容偽裝";
-    let reply = "";
-
-    if (hitAccuse && k.exposed.size < 2) {
-      tone = "心理反擊・試探套話";
-      reply =
-        `「『L』……證據鏈還沒閉合就急著定罪，這可不像你的作風。\n` +
-        `你連我怎麼在斷網密室裡同時掌握『長相』與『區域廣播』都還沒說清楚，就敢指控我？還是說——你其實在虛張聲勢？」`;
-    } else if (hitBroadcast) {
-      tone = "神色驟變・強行壓抑";
-      reply =
-        `「……23:10 那場『關東 B 區』限定廣播，原來是你的『林德協議 II』誘餌嗎，L？\n` +
-        `哼……就算『NO.09』的類比天線剛好切到那個 UHF 頻道，全關東 B 區有上千萬人，單憑『看過那場廣播』就能定我為 Kira？你未免太小看證據法則了。」`;
-    } else if (hitScreen) {
-      tone = "高壓防禦・精密辯解";
-      reply =
-        `「『NO.09』接收 CAM-04 畫面只是例行線路測試！至於螢幕上的油脂微粒……我值夜班吃點零食不行嗎？\n` +
-        `就算我 23:11:18 看到了拘留室裡那個證人的長相，『看一眼螢幕』跟『40 秒後對方心臟麻痺』之間，在刑法上毫無因果關係——除非你能當場拿出那本筆記。」`;
-    } else if (hitRule13) {
-      tone = "邏輯反咬・誘導轉移";
-      reply =
-        `「殘頁上的『13 日規則』寫得清清楚楚：連續 13 天不寫名字就會死。我一直待在嚴密監管下，活到現在本身就是清白的證明。\n` +
-        `倒是你，L，你憑什麼一口咬定那是偽造規則？難道你親自拿死刑犯做過實驗嗎？」`;
-    } else if (hitTime) {
-      tone = "利用密室・冷靜反問";
-      reply =
-        `「23:10 斷網鎖死後，B3 隔離機房與外界完全物理隔離。我在機房裡，證人 23:12 死在拘留室。\n` +
-        `沒有外部網路、沒有物理接觸，你打算怎麼向調查本部解釋『隔空殺人』？」`;
-    } else if (k.pressure >= 70) {
-      tone = "防線崩解・新世界的神";
-      reply =
-        `「關東 B 區誘餌、藏在零食袋裡的 NO.09 螢幕、偽造的 13 日規則……你竟然全數看穿了，L。\n` +
-        `沒錯，這座腐朽的世界需要正義的肅清。但推理終究只是推理——如果你真有把握，就提交你的最終鎖定代號吧！」`;
-    } else {
-      tone = "從容偽裝・轉移焦點";
-      reply =
-        `「與其浪費時間盤問一個被門禁反鎖的技術員，不如去查查 23:08 提前離開的霧島，或 23:14 試圖闖入的朝倉，不是更符合常理嗎？」`;
-    }
-
-    updateKiraMeter(tone);
-    return `【${s.id} 久遠 誠｜Kira AI：${tone}（核心破綻 ${k.exposed.size}/4）】\n${reply}`;
-  }
-
-  // =========================
-  // 5. 三階段提交判定
-  // =========================
-  function norm(s) { return s.trim().toUpperCase().replace(/\s+/g, ""); }
-
-  function handleSubmit() {
-    const raw = commandInput.value;
-    if (!raw.trim()) return;
-    commandInput.value = "";
-    const val = norm(raw);
-
-    if (STATE.phase === 1) {
-      if (val === "CASE-409" || val === "409") {
-        STATE.phase = 2;
-        phaseBadge.textContent = "PHASE 02 // KIRA AI 審訊對質";
-        tabSuspects.style.display = "block";
-        askBtn.style.display = "inline-block";
-        kiraMeter.style.display = "block";
-        commandInput.placeholder = "輸入審訊問題，或輸入嫌疑人代號（如 S-02）...";
-        stageHint.textContent = "提示：針對『關東B區廣播誘餌』、『NO.09 螢幕』與『13日偽規則』提問施壓，鎖定 Kira 後提交嫌疑人代號。";
-        appendLog(
-          "system",
-          "PHASE 01 CLEARED // CASE-409",
-          "推論成立：鎖定案件 CASE-409",
-          "邏輯驗證完成：\n" +
-          "• CASE-401 死者戴面具缺長相；CASE-413 違反物理極限；CASE-418 要求死者寫出未知的『L 真名』違反規則。\n" +
-          "• 唯有 CASE-409（23:12:00 心臟麻痺）與 23:11:18 內建螢幕 NO.09 接收拘留室影像的 40 秒延遲完全吻合。\n\n" +
-          "——進入第二階段：已傳喚三名嫌疑人（S-01 霧島 怜、S-02 久遠 誠、S-03 朝倉 律），其中一人是 Kira AI。請打字審訊找出破綻，並提交嫌疑人代號。"
-        );
-      } else {
-        registerMistake(`案件編號「${raw}」不符合《死亡筆記本》規則與時間軸。請重新比對面具、物理極限、未知資訊與 40 秒延遲。`);
+      function equipStand(standId, sourceLabel = "替身覺醒") {
+        state.standId = standId;
+        state.cds.s1 = 0;
+        state.cds.s2 = 0;
+        state.cds.ult = 0;
+        const st = STANDS[standId];
+        playTone(440, "triangle", 0.16, 0.12, 880);
+        showToast(`${sourceLabel}：【${st.name}】— ${st.cry}`);
+        updateHud();
       }
-      return;
-    }
 
-    if (STATE.phase === 2) {
-      if (raw.trim().length > 8 && !/^S-?0[123]$/.test(val)) {
-        handleAsk(raw);
-        return;
+      // 消除替身（JOJO 特色玩法：拔除替身光碟/替身之力，引發波紋衝擊並獲得資金與回血）
+      function purgeStand() {
+        if (!state.standId) {
+          showToast("目前沒有裝備替身！先去撿地上的替身光碟或替身之箭");
+          return;
+        }
+        const oldStand = STANDS[state.standId];
+        state.standId = null;
+        const refund = 25 + state.wave * 8;
+        state.money += refund;
+        const healAmt = Math.round(state.maxHp * 0.2);
+        state.hp = Math.min(state.maxHp, state.hp + healAmt);
+        state.invulnTimer = 0.9;
+        state.shake = 12;
+
+        // 消除替身引發周圍波紋震盪波，擊退並傷害附近敵人
+        const blastRadius = 210 * getMults().rng;
+        state.explosions.push({
+          x: state.player.x,
+          y: state.player.y,
+          r: 16,
+          maxR: blastRadius,
+          color: oldStand.color,
+          life: 0.35,
+          maxLife: 0.35
+        });
+        spawnParticles(state.player.x, state.player.y, oldStand.color, 26, 240);
+
+        for (const e of state.enemies) {
+          const dx = e.x - state.player.x;
+          const dy = e.y - state.player.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          if (dist <= blastRadius) {
+            damageEnemy(e, 45 * getMults().dmg, (dx / dist) * 420, (dy / dist) * 420);
+          }
+        }
+
+        playTone(260, "sawtooth", 0.22, 0.12, 90);
+        addFloatingText(state.player.x, state.player.y - 24, `消除替身 +$${refund}`, "#f5c542");
+        showToast(`已消除【${oldStand.name}】！獲得 +$${refund} 與 +${healAmt} 生命`);
+        updateHud();
       }
-      if (val === "S-02" || val === "S02" || val === "久遠誠" || val === "久遠") {
-        STATE.phase = 3;
-        phaseBadge.textContent = "PHASE 03 // 最終代號指認";
-        askBtn.style.display = "none";
-        kiraMeter.style.display = "none";
-        commandInput.placeholder = "輸入最終指認代號...";
-        stageHint.textContent = "提示：取制裁者稱號首字母（K），加上連字號，再將涉案終端序號『09』轉為對應英文字母序位（A=1, B=2...）。";
-        appendLog(
-          "system",
-          "PHASE 02 CLEARED // S-02 LOCKED",
-          "鎖定 Kira：S-02 久遠 誠",
-          "其『斷網密室』與『13 日偽規則』均已瓦解，且 23:10 關東 B 區廣播誘餌與 23:11:18 NO.09 螢幕鏡像皆直指 S-02。\n\n" +
-          "——進入第三階段（最終指認）：\n" +
-          "請依以下條件組合最終代號並輸入：\n" +
-          "1. 制裁者稱號『KIRA』的首字母；\n" +
-          "2. 連字號『-』；\n" +
-          "3. 涉案內建螢幕序號『09』對應的英文字母序位（A=1, B=2 ...）。"
-        );
-      } else {
-        registerMistake(`指認「${raw}」錯誤。請比對 23:08–23:14 門禁紀錄與 NO.09 螢幕持有權。`);
+
+      // 普攻：替身歐拉／木達／阿里／炸彈連打（無替身則為波紋拳）
+      function triggerRushAttack() {
+        if (!state.running || state.paused) return;
+        ensureAudio();
+        const mult = getMults();
+        if (state.rushTimer > 0) return;
+
+        const baseInterval = state.standId === "star" ? 0.14 : 0.19;
+        state.rushTimer = baseInterval / mult.spd;
+
+        const st = state.standId ? STANDS[state.standId] : null;
+        const reach = (st ? 118 : 84) * mult.rng;
+        const arcHalf = 0.72;
+        const p = state.player;
+        const dirX = Math.cos(p.angle);
+        const dirY = Math.sin(p.angle);
+
+        // 替身拳影特效
+        const fistX = p.x + dirX * (reach * 0.62) + (Math.random() - 0.5) * 34;
+        const fistY = p.y + dirY * (reach * 0.62) + (Math.random() - 0.5) * 34;
+        state.particles.push({
+          x: fistX,
+          y: fistY,
+          vx: dirX * 90,
+          vy: dirY * 90,
+          size: st ? 11 : 7,
+          color: st ? st.color : "#38bdf8",
+          life: 0.14,
+          maxLife: 0.14
+        });
+
+        playTone(st ? 520 + Math.random() * 220 : 320, "square", 0.05, 0.045, 760);
+
+        let hitAny = false;
+        for (const e of state.enemies) {
+          const dx = e.x - p.x;
+          const dy = e.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist <= reach + e.radius) {
+            const angToE = Math.atan2(dy, dx);
+            let diff = angToE - p.angle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            if (Math.abs(diff) <= arcHalf || dist < 44) {
+              hitAny = true;
+              const critChance = state.standId === "star" ? 0.35 : 0.15;
+              const isCrit = Math.random() < critChance;
+              const baseDmg = (st ? 22 : 13) * mult.dmg * (isCrit ? 1.75 : 1);
+              const kb = state.standId === "star" ? 260 : 160;
+              damageEnemy(e, baseDmg, dirX * kb, dirY * kb, isCrit);
+
+              // 黃金體驗生命賦予：命中有機率回血
+              if (state.standId === "gold" && Math.random() < 0.12) {
+                state.hp = Math.min(state.maxHp, state.hp + 3);
+              }
+            }
+          }
+        }
+        if (hitAny) state.shake = Math.max(state.shake, 3);
       }
-      return;
-    }
 
-    if (STATE.phase === 3) {
-      if (val === "K-I" || val === "KI") {
-        endScreen.style.display = "flex";
-      } else {
-        registerMistake(`最終指認代號「${raw}」錯誤。請重新換算序號 09 對應的英文字母序位。`);
+      // 替身技能 1
+      function useSkill1() {
+        if (!state.running || state.paused || !state.standId) {
+          if (!state.standId) showToast("尚未裝備替身，無法發動替身技能");
+          return;
+        }
+        if (state.cds.s1 > 0) return;
+        ensureAudio();
+        const st = STANDS[state.standId];
+        const mult = getMults();
+        state.cds.s1 = st.s1CdMax * mult.cdScale;
+        const p = state.player;
+
+        if (state.standId === "star") {
+          // 星塵重拳震波
+          const r = 165 * mult.rng;
+          state.explosions.push({ x: p.x + Math.cos(p.angle) * 65, y: p.y + Math.sin(p.angle) * 65, r: 12, maxR: r, color: st.color, life: 0.25, maxLife: 0.25 });
+          state.shake = 8;
+          playTone(190, "sawtooth", 0.18, 0.1, 65);
+          for (const e of state.enemies) {
+            const cx = p.x + Math.cos(p.angle) * 65;
+            const cy = p.y + Math.sin(p.angle) * 65;
+            const d = Math.hypot(e.x - cx, e.y - cy);
+            if (d <= r + e.radius) {
+              damageEnemy(e, 52 * mult.dmg, Math.cos(p.angle) * 340, Math.sin(p.angle) * 340, true);
+            }
+          }
+          showToast("星塵拳擊！");
+        } else if (state.standId === "gold") {
+          // 生命磁場投射生命之芽
+          for (let i = -2; i <= 2; i++) {
+            const a = p.angle + i * 0.16;
+            state.projectiles.push({
+              x: p.x + Math.cos(a) * 24,
+              y: p.y + Math.sin(a) * 24,
+              vx: Math.cos(a) * 460,
+              vy: Math.sin(a) * 460,
+              radius: 9,
+              dmg: 34 * mult.dmg,
+              color: "#f5c542",
+              life: 0.9,
+              pierce: 2
+            });
+          }
+          playTone(580, "triangle", 0.14, 0.09, 920);
+          showToast("生命磁場發射！");
+        } else if (state.standId === "sticky") {
+          // 拉鍊空間斬（直線貫穿）
+          const len = 290 * mult.rng;
+          const x2 = p.x + Math.cos(p.angle) * len;
+          const y2 = p.y + Math.sin(p.angle) * len;
+          state.projectiles.push({
+            x: p.x, y: p.y,
+            vx: Math.cos(p.angle) * 650,
+            vy: Math.sin(p.angle) * 650,
+            radius: 14,
+            dmg: 48 * mult.dmg,
+            color: "#38bdf8",
+            life: 0.45,
+            pierce: 99
+          });
+          for (const e of state.enemies) {
+            const d = pointToSegmentDist(e.x, e.y, p.x, p.y, x2, y2);
+            if (d <= e.radius + 26 * mult.rng) {
+              damageEnemy(e, 46 * mult.dmg, Math.cos(p.angle) * 220, Math.sin(p.angle) * 220);
+            }
+          }
+          playTone(740, "sawtooth", 0.14, 0.08, 300);
+          showToast("拉鍊空間斬！");
+        } else if (state.standId === "killer") {
+          // 穿心攻擊：自動飛向最近敵人引爆
+          const nearest = getNearestEnemy(520);
+          if (nearest) {
+            const ang = Math.atan2(nearest.y - p.y, nearest.x - p.x);
+            state.projectiles.push({
+              x: p.x, y: p.y,
+              vx: Math.cos(ang) * 430,
+              vy: Math.sin(ang) * 430,
+              radius: 10,
+              dmg: 65 * mult.dmg,
+              color: "#ff4fa3",
+              life: 1.4,
+              pierce: 1,
+              homing: true,
+              explosive: 115 * mult.rng
+            });
+            playTone(400, "square", 0.15, 0.09, 210);
+            showToast("穿心攻擊鎖定目標！");
+          } else {
+            state.cds.s1 = 0.5;
+            showToast("附近沒有可鎖定的敵人");
+          }
+        }
+        updateHud();
       }
-    }
-  }
 
-  function handleAsk(overrideText) {
-    const raw = (overrideText !== undefined ? overrideText : commandInput.value).trim();
-    if (!raw || STATE.phase !== 2) return;
-    if (overrideText === undefined) commandInput.value = "";
+      // 替身技能 2
+      function useSkill2() {
+        if (!state.running || state.paused || !state.standId) {
+          if (!state.standId) showToast("尚未裝備替身，無法發動替身技能");
+          return;
+        }
+        if (state.cds.s2 > 0) return;
+        ensureAudio();
+        const st = STANDS[state.standId];
+        const mult = getMults();
+        state.cds.s2 = st.s2CdMax * mult.cdScale;
+        const p = state.player;
 
-    let targetId = STATE.selectedSuspect;
-    let cleanQ = raw;
-    const m = raw.match(/^(S-0[123])\s*[:：]?\s*(.*)$/i);
-    if (m) {
-      targetId = m[1].toUpperCase();
-      STATE.selectedSuspect = targetId;
-      cleanQ = m[2] || "請解釋你在 23:10 斷網期間的行動與物證矛盾。";
-    }
-
-    appendLog("player-msg", `L -> ${targetId} (${SUSPECTS[targetId].name})`, null, cleanQ);
-    appendLog("ai-msg", `RESPONSE // ${targetId}`, null, askSuspect(targetId, cleanQ));
-  }
-
-  // =========================
-  // 6. 事件綁定（啟動、鍵盤、滑鼠點擊物證、觸控）
-  // =========================
-  startBtn.addEventListener("click", () => {
-    STATE.started = true;
-    startScreen.style.display = "none";
-    gameStage.style.display = "block";
-    resizeCanvas();
-    appendLog(
-      "system",
-      "CASE FILE // ZERO SILENCE",
-      "B3 地下搜查本部・零點靜默事件",
-      "今晚 23:10 全區斷網維護期間，拘留室關鍵證人與 L 的替身先後於密室中突發心臟麻痺身亡。\n" +
-      "操作說明：WASD / 方向鍵移動，靠近物證（E1–E5）按 [SPACE] 或直接點擊物證節點採集。\n請自行比對五項物證的規則與時間線，輸入唯一成立的案件編號。"
-    );
-    requestAnimationFrame(gameLoop);
-  });
-
-  window.addEventListener("resize", () => {
-    if (STATE.started) resizeCanvas();
-  });
-
-  toggleDrawerBtn.addEventListener("click", () => setDrawer(!STATE.drawerOpen));
-
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      STATE.activeTab = btn.dataset.tab;
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
-      renderLogStream();
-    });
-  });
-
-  submitBtn.addEventListener("click", handleSubmit);
-  askBtn.addEventListener("click", () => handleAsk());
-  commandInput.addEventListener("keydown", e => {
-    if (e.key === "Enter") {
-      e.preventDefault();
-      if (STATE.phase === 2 && commandInput.value.trim().length > 8 && !/^S-?0[123]$/i.test(commandInput.value.trim())) {
-        handleAsk();
-      } else {
-        handleSubmit();
+        if (state.standId === "star") {
+          // 深呼吸：回血 + 提升移速與連打
+          state.hp = Math.min(state.maxHp, state.hp + 28);
+          state.rushTimer = 0;
+          state.invulnTimer = Math.max(state.invulnTimer, 0.8);
+          spawnParticles(p.x, p.y, "#a855f7", 18, 160);
+          addFloatingText(p.x, p.y - 22, "+28 HP", "#22c55e");
+          playTone(500, "sine", 0.2, 0.1, 820);
+          showToast("深呼吸！恢復體力並重置連打");
+        } else if (state.standId === "gold") {
+          // 生命治癒湧泉
+          const heal = Math.round(state.maxHp * 0.32);
+          state.hp = Math.min(state.maxHp, state.hp + heal);
+          state.explosions.push({ x: p.x, y: p.y, r: 10, maxR: 150 * mult.rng, color: "#22c55e", life: 0.32, maxLife: 0.32 });
+          addFloatingText(p.x, p.y - 22, `+${heal} HP`, "#22c55e");
+          playTone(440, "sine", 0.24, 0.1, 880);
+          showToast("生命治癒湧泉！");
+        } else if (state.standId === "sticky") {
+          // 拉鍊分離衝刺
+          const dist = 190 * mult.rng;
+          p.x += Math.cos(p.angle) * dist;
+          p.y += Math.sin(p.angle) * dist;
+          state.invulnTimer = Math.max(state.invulnTimer, 0.7);
+          spawnParticles(p.x, p.y, "#38bdf8", 16, 190);
+          playTone(620, "triangle", 0.15, 0.09, 980);
+          showToast("拉鍊分離突進！");
+        } else if (state.standId === "killer") {
+          // 引爆周圍所有敵人身上炸彈印記
+          const r = 190 * mult.rng;
+          state.explosions.push({ x: p.x, y: p.y, r: 15, maxR: r, color: "#ff4fa3", life: 0.3, maxLife: 0.3 });
+          state.shake = 10;
+          playTone(150, "sawtooth", 0.22, 0.12, 55);
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= r + e.radius) {
+              damageEnemy(e, 58 * mult.dmg, (e.x - p.x) * 2.5, (e.y - p.y) * 2.5, true);
+            }
+          }
+          showToast("炸彈引爆！");
+        }
+        updateHud();
       }
-    }
-  });
 
-  window.addEventListener("keydown", e => {
-    if (!STATE.started || document.activeElement === commandInput) return;
-    const k = e.key.toLowerCase();
-    keys.add(k);
-    if (e.code === "Space") {
-      e.preventDefault();
-      const near = getNearestEvidence();
-      if (near) inspectEvidence(near);
-    }
-  });
+      // 覺醒奧義（3 / R）
+      function useUlt() {
+        if (!state.running || state.paused || !state.standId) {
+          if (!state.standId) showToast("尚未裝備替身，無法發動覺醒奧義");
+          return;
+        }
+        if (state.cds.ult > 0) return;
+        ensureAudio();
+        const st = STANDS[state.standId];
+        const mult = getMults();
+        state.cds.ult = st.ultCdMax * mult.cdScale;
+        const p = state.player;
 
-  window.addEventListener("keyup", e => {
-    keys.delete(e.key.toLowerCase());
-  });
-
-  sceneCanvas.addEventListener("pointermove", e => {
-    if (!STATE.started) return;
-    const { scale, offsetX, offsetY } = getTransform();
-    const wx = (e.clientX - offsetX) / scale;
-    const wy = (e.clientY - offsetY) / scale;
-    player.angle = Math.atan2(wy - player.y, wx - player.x);
-  });
-
-  sceneCanvas.addEventListener("pointerdown", e => {
-    if (!STATE.started) return;
-    const { scale, offsetX, offsetY } = getTransform();
-    const wx = (e.clientX - offsetX) / scale;
-    const wy = (e.clientY - offsetY) / scale;
-    for (const ev of EVIDENCES) {
-      if (Math.hypot(ev.x - wx, ev.y - wy) < 32) {
-        inspectEvidence(ev);
-        return;
+        if (state.standId === "star") {
+          // THE WORLD：時間停止 3.2 秒！敵人凍結，玩家可自由猛攻
+          state.timeStopTimer = 3.2;
+          state.shake = 14;
+          playTone(140, "sawtooth", 0.45, 0.14, 52);
+          showToast("THE WORLD！時間暫停！");
+        } else if (state.standId === "gold") {
+          // 鎮魂曲：全場生命光束與回血
+          const r = 340 * mult.rng;
+          state.explosions.push({ x: p.x, y: p.y, r: 20, maxR: r, color: "#f5c542", life: 0.45, maxLife: 0.45 });
+          state.hp = Math.min(state.maxHp, state.hp + 35);
+          state.shake = 12;
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= r) {
+              damageEnemy(e, 85 * mult.dmg, 0, 0, true);
+            }
+          }
+          playTone(523, "triangle", 0.35, 0.12, 1046);
+          showToast("黃金體驗鎮魂曲！");
+        } else if (state.standId === "sticky") {
+          // 次元拉鍊絞殺：八方向空間刀刃
+          for (let i = 0; i < 8; i++) {
+            const a = (Math.PI * 2 * i) / 8;
+            state.projectiles.push({
+              x: p.x, y: p.y,
+              vx: Math.cos(a) * 520,
+              vy: Math.sin(a) * 520,
+              radius: 13,
+              dmg: 62 * mult.dmg,
+              color: "#38bdf8",
+              life: 0.75,
+              pierce: 99
+            });
+          }
+          playTone(660, "sawtooth", 0.25, 0.1, 220);
+          showToast("次元拉鍊八方斬！");
+        } else if (state.standId === "killer") {
+          // 敗者食塵：大範圍連環爆破
+          const r = 300 * mult.rng;
+          state.explosions.push({ x: p.x, y: p.y, r: 20, maxR: r, color: "#ff4fa3", life: 0.42, maxLife: 0.42 });
+          state.shake = 16;
+          playTone(120, "sawtooth", 0.35, 0.14, 45);
+          for (const e of state.enemies) {
+            if (Math.hypot(e.x - p.x, e.y - p.y) <= r) {
+              damageEnemy(e, 95 * mult.dmg, (e.x - p.x) * 3, (e.y - p.y) * 3, true);
+            }
+          }
+          showToast("BITE THE DUST！連環爆破！");
+        }
+        updateHud();
       }
-    }
-  });
 
-  document.querySelectorAll(".ctrl-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const act = btn.dataset.act;
-      const step = 28;
-      if (act === "up" && !collides(player.x, player.y - step)) { player.y -= step; player.angle = -Math.PI / 2; }
-      else if (act === "down" && !collides(player.x, player.y + step)) { player.y += step; player.angle = Math.PI / 2; }
-      else if (act === "left" && !collides(player.x - step, player.y)) { player.x -= step; player.angle = Math.PI; }
-      else if (act === "right" && !collides(player.x + step, player.y)) { player.x += step; player.angle = 0; }
-    });
-  });
+      // 替身瞬移衝刺（Shift）
+      function useDash() {
+        if (!state.running || state.paused) return;
+        if (state.cds.dash > 0) return;
+        ensureAudio();
+        const mult = getMults();
+        state.cds.dash = 1.35 * mult.cdScale;
+        state.invulnTimer = Math.max(state.invulnTimer, 0.35);
+        const p = state.player;
+        const dashDist = state.standId ? 135 : 95;
+        p.x += Math.cos(p.angle) * dashDist;
+        p.y += Math.sin(p.angle) * dashDist;
+        spawnParticles(p.x, p.y, state.standId ? STANDS[state.standId].color : "#94a3b8", 12, 160);
+        playTone(600, "sine", 0.08, 0.07, 900);
+      }
 
-  document.getElementById("inspect-btn").addEventListener("click", () => {
-    const near = getNearestEvidence();
-    if (near) inspectEvidence(near);
-  });
+      // 撿取地上道具（F 鍵或走近自動拾取）
+      function pickupNearby(autoOnly = false) {
+        const p = state.player;
+        for (let i = state.pickups.length - 1; i >= 0; i--) {
+          const item = state.pickups[i];
+          const d = Math.hypot(item.x - p.x, item.y - p.y);
+          const grabRadius = autoOnly ? (item.type === "coin" || item.type === "heal" ? 48 : 32) : 64;
+          if (d <= grabRadius) {
+            if (item.type === "coin") {
+              const bonus = state.standId === "gold" ? 1.35 : 1;
+              const amt = Math.round((12 + state.wave * 3) * bonus);
+              state.money += amt;
+              addFloatingText(item.x, item.y - 12, `+$${amt}`, "#f5c542");
+              playTone(980, "sine", 0.07, 0.06, 1320);
+              state.pickups.splice(i, 1);
+            } else if (item.type === "heal") {
+              const amt = 26;
+              state.hp = Math.min(state.maxHp, state.hp + amt);
+              addFloatingText(item.x, item.y - 12, `+${amt} HP`, "#22c55e");
+              playTone(540, "sine", 0.12, 0.07, 780);
+              state.pickups.splice(i, 1);
+            } else if (item.type === "disc") {
+              equipStand(item.standKey, "替身光碟");
+              state.pickups.splice(i, 1);
+            } else if (item.type === "arrow") {
+              const randStand = STAND_KEYS[Math.floor(Math.random() * STAND_KEYS.length)];
+              equipStand(randStand, "替身之箭穿刺");
+              state.pickups.splice(i, 1);
+            }
+            updateHud();
+          }
+        }
+      }
 
-  lockBtn.addEventListener("click", () => window.location.reload());
-})();
-</script>
+      function spawnEnemy() {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = Math.max(worldW, worldH) * 0.52 + 80;
+        const x = state.player.x + Math.cos(ang) * dist;
+        const y = state.player.y + Math.sin(ang) * dist;
+
+        const roll = Math.random();
+        let kind = "thug";
+        if (state.wave >= 2 && roll < 0.25) kind = "brute";
+        if (state.wave >= 3 && roll > 0.78) kind = "vampire";
+
+        const waveScale = 1 + (state.wave - 1) * 0.22;
+        const cfg = {
+          thug: { radius: 16, hp: 34 * waveScale, speed: 95 + state.wave * 4, dmg: 10 + state.wave * 2, color: "#ef4444", reward: 8 },
+          brute: { radius: 24, hp: 82 * waveScale, speed: 65 + state.wave * 2.5, dmg: 16 + state.wave * 3, color: "#f97316", reward: 16 },
+          vampire: { radius: 18, hp: 52 * waveScale, speed: 128 + state.wave * 4.5, dmg: 14 + state.wave * 2.5, color: "#e11d48", reward: 15 }
+        }[kind];
+
+        state.enemies.push({
+          x, y,
+          vx: 0, vy: 0,
+          radius: cfg.radius,
+          hp: cfg.hp,
+          maxHp: cfg.hp,
+          speed: cfg.speed,
+          dmg: cfg.dmg,
+          color: cfg.color,
+          reward: cfg.reward,
+          hitFlash: 0
+        });
+      }
+
+      function damageEnemy(e, dmg, kx = 0, ky = 0, isCrit = false) {
+        e.hp -= dmg;
+        e.vx += kx;
+        e.vy += ky;
+        e.hitFlash = 0.1;
+        addFloatingText(e.x, e.y - e.radius - 6, `${Math.round(dmg)}${isCrit ? "!" : ""}`, isCrit ? "#f5c542" : "#ffffff");
+        spawnParticles(e.x, e.y, e.color, 5, 110);
+
+        if (e.hp <= 0) {
+          const idx = state.enemies.indexOf(e);
+          if (idx !== -1) state.enemies.splice(idx, 1);
+
+          state.totalKills++;
+          state.waveKills++;
+          const coinGain = e.reward + Math.floor(Math.random() * 6);
+          state.money += coinGain;
+          addFloatingText(e.x, e.y - 16, `+$${coinGain}`, "#f5c542");
+
+          // 殺手皇后：擊殺連鎖爆炸
+          if (state.standId === "killer") {
+            const br = 88 * getMults().rng;
+            state.explosions.push({ x: e.x, y: e.y, r: 8, maxR: br, color: "#ff4fa3", life: 0.22, maxLife: 0.22 });
+            for (const other of state.enemies) {
+              if (Math.hypot(other.x - e.x, other.y - e.y) <= br + other.radius) {
+                other.hp -= 24 * getMults().dmg;
+              }
+            }
+          }
+
+          // 掉落道具
+          if (Math.random() < 0.26) {
+            spawnPickup(e.x, e.y);
+          }
+
+          // 波次推進
+          if (state.waveKills >= state.waveTarget) {
+            state.wave++;
+            state.waveKills = 0;
+            state.waveTarget = Math.round(12 + state.wave * 5);
+            const bonus = 30 + state.wave * 10;
+            state.money += bonus;
+            // 每波必定掉落一顆替身光碟或替身之箭讓玩家換替身
+            const dropType = state.wave % 3 === 0 ? "arrow" : "disc";
+            spawnPickup(state.player.x + 90, state.player.y - 60, dropType);
+            playTone(660, "triangle", 0.25, 0.1, 990);
+            showToast(`第 ${state.wave} 波來襲！通關獎勵 +$${bonus}，地上出現替身道具！`);
+          }
+          updateHud();
+        }
+      }
+
+      function getNearestEnemy(maxRange) {
+        let best = null;
+        let bestD = maxRange;
+        for (const e of state.enemies) {
+          const d = Math.hypot(e.x - state.player.x, e.y - state.player.y);
+          if (d < bestD) {
+            bestD = d;
+            best = e;
+          }
+        }
+        return best;
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) ** 2 + (y2 - y1) ** 2;
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+      }
+
+      function updateHud() {
+        document.getElementById("waveText").textContent = `波次 ${state.wave} (${state.waveKills}/${state.waveTarget})`;
+        document.getElementById("moneyText").textContent = `💰 $${state.money}`;
+        document.getElementById("killText").textContent = `擊破 ${state.totalKills}`;
+        const pct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
+        document.getElementById("hpBar").style.width = `${pct}%`;
+        document.getElementById("hpLabel").textContent = `生命 ${Math.ceil(state.hp)} / ${state.maxHp}`;
+
+        const badge = document.getElementById("standBadge");
+        const passiveEl = document.getElementById("standPassiveText");
+        if (state.standId) {
+          const st = STANDS[state.standId];
+          badge.textContent = `替身：${st.name}`;
+          badge.style.background = `${st.color}28`;
+          badge.style.borderColor = st.color;
+          badge.style.color = "#ffffff";
+          passiveEl.textContent = st.passive;
+
+          document.getElementById("rushName").textContent = st.rushName;
+          document.getElementById("s1Name").textContent = st.s1Name;
+          document.getElementById("s2Name").textContent = st.s2Name;
+          document.getElementById("ultName").textContent = st.ultName;
+        } else {
+          badge.textContent = "無替身（肉身波紋）";
+          badge.style.background = "rgba(255,255,255,0.07)";
+          badge.style.borderColor = "rgba(255,255,255,0.2)";
+          badge.style.color = "#cbd5e1";
+          passiveEl.textContent = "撿起地上「替身光碟 / 替身之箭」獲得替身；按 X 可消除替身換取波紋爆發與資金。";
+
+          document.getElementById("rushName").textContent = "波紋疾走拳";
+          document.getElementById("s1Name").textContent = "需替身 [1]";
+          document.getElementById("s2Name").textContent = "需替身 [2]";
+          document.getElementById("ultName").textContent = "需替身 [3]";
+        }
+
+        document.getElementById("s1Cd").textContent = state.cds.s1 > 0 ? `${state.cds.s1.toFixed(1)}s` : "就緒";
+        document.getElementById("s2Cd").textContent = state.cds.s2 > 0 ? `${state.cds.s2.toFixed(1)}s` : "就緒";
+        document.getElementById("ultCd").textContent = state.timeStopTimer > 0 ? `時停 ${state.timeStopTimer.toFixed(1)}s` : (state.cds.ult > 0 ? `${state.cds.ult.toFixed(1)}s` : "就緒");
+        document.getElementById("dashCd").textContent = state.cds.dash > 0 ? `${state.cds.dash.toFixed(1)}s` : "就緒";
+      }
+
+      // 技能升級商店渲染
+      const shopModal = document.getElementById("shopModal");
+      function openShop() {
+        if (!state.running) return;
+        state.paused = true;
+        renderShop();
+        shopModal.classList.add("open");
+      }
+      function closeShop() {
+        state.paused = false;
+        shopModal.classList.remove("open");
+      }
+
+      function renderShop() {
+        document.getElementById("shopMoney").textContent = `資金：$${state.money}`;
+        const grid = document.getElementById("upgradeGrid");
+        grid.innerHTML = "";
+        for (const def of UPGRADE_DEFS) {
+          const lv = state.standLevels[def.id];
+          const cost = def.baseCost + (lv - 1) * def.step;
+          const item = document.createElement("div");
+          item.className = "upg-item";
+          item.innerHTML = `
+            <div>
+              <div class="upg-top">
+                <span>${def.name}</span>
+                <span style="color:var(--cyan);">Lv.${lv}</span>
+              </div>
+              <div class="upg-desc" style="margin-top:6px;">${def.desc}</div>
+            </div>
+            <button class="upg-buy" ${state.money < cost ? "disabled" : ""}>升級（$${cost}）</button>
+          `;
+          const btn = item.querySelector("button");
+          btn.onclick = () => {
+            if (state.money < cost) return;
+            state.money -= cost;
+            state.standLevels[def.id]++;
+            if (def.id === "vitality") {
+              state.maxHp += 25;
+              state.hp = Math.min(state.maxHp, state.hp + 35);
+            }
+            playTone(720, "triangle", 0.12, 0.08, 1080);
+            updateHud();
+            renderShop();
+          };
+          grid.appendChild(item);
+        }
+      }
+
+      document.getElementById("openShopBtn").onclick = openShop;
+      document.getElementById("closeShopBtn").onclick = closeShop;
+      document.getElementById("purgeStandBtn").onclick = purgeStand;
+
+      document.getElementById("slotRush").onclick = triggerRushAttack;
+      document.getElementById("slotSkill1").onclick = useSkill1;
+      document.getElementById("slotSkill2").onclick = useSkill2;
+      document.getElementById("slotUlt").onclick = useUlt;
+      document.getElementById("slotDash").onclick = useDash;
+
+      // 輸入控制
+      window.addEventListener("keydown", (e) => {
+        const k = e.key.toLowerCase();
+        state.keys.add(k);
+
+        if (k === "escape" && shopModal.classList.contains("open")) {
+          closeShop();
+          return;
+        }
+        if (!state.running || state.paused) return;
+
+        if (k === " " || e.code === "Space") {
+          e.preventDefault();
+          triggerRushAttack();
+        } else if (k === "1") {
+          useSkill1();
+        } else if (k === "2") {
+          useSkill2();
+        } else if (k === "3" || k === "r") {
+          useUlt();
+        } else if (k === "shift") {
+          useDash();
+        } else if (k === "f") {
+          pickupNearby(false);
+        } else if (k === "x") {
+          purgeStand();
+        } else if (k === "u") {
+          openShop();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        state.keys.delete(e.key.toLowerCase());
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        state.mouse.x = e.clientX;
+        state.mouse.y = e.clientY;
+        if (state.running && !state.paused) {
+          const cx = worldW / 2;
+          const cy = worldH / 2;
+          state.player.angle = Math.atan2(e.clientY - cy, e.clientX - cx);
+        }
+      });
+
+      window.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button") || e.target.closest(".modal-card")) return;
+        state.mouse.down = true;
+        if (state.running && !state.paused) {
+          triggerRushAttack();
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        state.mouse.down = false;
+      });
+
+      function resetGame() {
+        state.running = true;
+        state.paused = false;
+        state.wave = 1;
+        state.waveKills = 0;
+        state.waveTarget = 12;
+        state.totalKills = 0;
+        state.money = 30;
+        state.hp = 100;
+        state.maxHp = 100;
+        state.standId = null;
+        state.standLevels = { power: 1, haste: 1, area: 1, vitality: 1 };
+        state.cds = { s1: 0, s2: 0, ult: 0, dash: 0 };
+        state.timeStopTimer = 0;
+        state.invulnTimer = 0;
+        state.shake = 0;
+        state.rushTimer = 0;
+        state.player.x = 0;
+        state.player.y = 0;
+        state.player.vx = 0;
+        state.player.vy = 0;
+        state.enemies = [];
+        state.pickups = [];
+        state.projectiles = [];
+        state.explosions = [];
+        state.particles = [];
+        state.floatingTexts = [];
+        state.spawnTimer = 0;
+
+        // 開局就在玩家附近放兩顆替身光碟與一枝替身之箭，立刻能爽玩換替身
+        spawnPickup(110, 0, "disc");
+        state.pickups[state.pickups.length - 1].standKey = "star";
+        spawnPickup(-110, 40, "disc");
+        state.pickups[state.pickups.length - 1].standKey = "gold";
+        spawnPickup(0, -120, "arrow");
+
+        for (let i = 0; i < 6; i++) spawnEnemy();
+        updateHud();
+      }
+
+      document.getElementById("startGameBtn").onclick = () => {
+        ensureAudio();
+        document.getElementById("startScreen").classList.add("hidden");
+        document.getElementById("endScreen").classList.add("hidden");
+        resetGame();
+        showToast("走近發光光碟或按 F 拾取替身，開始歐拉刷怪！");
+      };
+
+      document.getElementById("restartGameBtn").onclick = () => {
+        ensureAudio();
+        document.getElementById("endScreen").classList.add("hidden");
+        resetGame();
+      };
+
+      function update(dt) {
+        if (!state.running || state.paused) return;
+
+        // 冷卻更新
+        state.cds.s1 = Math.max(0, state.cds.s1 - dt);
+        state.cds.s2 = Math.max(0, state.cds.s2 - dt);
+        state.cds.ult = Math.max(0, state.cds.ult - dt);
+        state.cds.dash = Math.max(0, state.cds.dash - dt);
+        state.invulnTimer = Math.max(0, state.invulnTimer - dt);
+        state.rushTimer = Math.max(0, state.rushTimer - dt);
+        state.timeStopTimer = Math.max(0, state.timeStopTimer - dt);
+        state.shake = Math.max(0, state.shake - dt * 28);
+
+        if (state.mouse.down) {
+          triggerRushAttack();
+        }
+
+        // 玩家移動
+        let mx = 0, my = 0;
+        if (state.keys.has("w") || state.keys.has("arrowup")) my -= 1;
+        if (state.keys.has("s") || state.keys.has("arrowdown")) my += 1;
+        if (state.keys.has("a") || state.keys.has("arrowleft")) mx -= 1;
+        if (state.keys.has("d") || state.keys.has("arrowright")) mx += 1;
+
+        const len = Math.hypot(mx, my);
+        if (len > 0) {
+          mx /= len;
+          my /= len;
+          const spdBoost = state.standId === "sticky" ? 1.16 : 1.0;
+          state.player.x += mx * state.player.speed * spdBoost * dt;
+          state.player.y += my * state.player.speed * spdBoost * dt;
+        }
+
+        // 開放地圖邊界限制
+        const bound = 1400;
+        state.player.x = Math.max(-bound, Math.min(bound, state.player.x));
+        state.player.y = Math.max(-bound, Math.min(bound, state.player.y));
+
+        // 拾取道具
+        pickupNearby(true);
+        state.pickupSpawnTimer -= dt;
+        if (state.pickupSpawnTimer <= 0 && state.pickups.length < 18) {
+          state.pickupSpawnTimer = 5.5;
+          const a = Math.random() * Math.PI * 2;
+          const d = 140 + Math.random() * 340;
+          spawnPickup(state.player.x + Math.cos(a) * d, state.player.y + Math.sin(a) * d);
+        }
+
+        // 生成敵人
+        state.spawnTimer -= dt;
+        const maxEnemies = Math.min(85, 16 + state.wave * 5);
+        if (state.spawnTimer <= 0 && state.enemies.length < maxEnemies) {
+          state.spawnTimer = Math.max(0.22, 0.95 - state.wave * 0.05);
+          spawnEnemy();
+        }
+
+        // 敵人移動與攻擊（THE WORLD 時停期間不移動）
+        if (state.timeStopTimer <= 0) {
+          for (const e of state.enemies) {
+            e.hitFlash = Math.max(0, e.hitFlash - dt);
+            const dx = state.player.x - e.x;
+            const dy = state.player.y - e.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            const nx = dx / dist;
+            const ny = dy / dist;
+
+            e.vx *= Math.pow(0.05, dt);
+            e.vy *= Math.pow(0.05, dt);
+            e.x += (nx * e.speed + e.vx) * dt;
+            e.y += (ny * e.speed + e.vy) * dt;
+
+            if (dist < e.radius + state.player.radius && state.invulnTimer <= 0) {
+              state.hp -= e.dmg;
+              state.invulnTimer = 0.55;
+              state.shake = 9;
+              playTone(130, "sawtooth", 0.16, 0.1, 70);
+              addFloatingText(state.player.x, state.player.y - 20, `-${Math.round(e.dmg)}`, "#ef4444");
+              updateHud();
+              if (state.hp <= 0) {
+                state.hp = 0;
+                state.running = false;
+                document.getElementById("endTitle").textContent = "GAME OVER";
+                document.getElementById("endSummary").textContent =
+                  `你在第 ${state.wave} 波倒下，共擊破 ${state.totalKills} 名敵人，累計賺取 $${state.money}。`;
+                document.getElementById("endScreen").classList.remove("hidden");
+                return;
+              }
+            }
+          }
+        }
+
+        // 投射物更新
+        for (let i = state.projectiles.length - 1; i >= 0; i--) {
+          const pr = state.projectiles[i];
+          pr.life -= dt;
+          if (pr.homing) {
+            const target = getNearestEnemy(600);
+            if (target) {
+              const a = Math.atan2(target.y - pr.y, target.x - pr.x);
+              pr.vx = Math.cos(a) * 450;
+              pr.vy = Math.sin(a) * 450;
+            }
+          }
+          pr.x += pr.vx * dt;
+          pr.y += pr.vy * dt;
+
+          let hit = false;
+          for (let j = state.enemies.length - 1; j >= 0; j--) {
+            const e = state.enemies[j];
+            if (Math.hypot(e.x - pr.x, e.y - pr.y) <= e.radius + pr.radius) {
+              hit = true;
+              if (pr.explosive) {
+                state.explosions.push({ x: pr.x, y: pr.y, r: 10, maxR: pr.explosive, color: pr.color, life: 0.25, maxLife: 0.25 });
+                for (const other of state.enemies) {
+                  if (Math.hypot(other.x - pr.x, other.y - pr.y) <= pr.explosive + other.radius) {
+                    damageEnemy(other, pr.dmg, 0, 0, true);
+                  }
+                }
+              } else {
+                damageEnemy(e, pr.dmg, pr.vx * 0.25, pr.vy * 0.25);
+              }
+              pr.pierce--;
+              if (pr.pierce <= 0) break;
+            }
+          }
+
+          if (pr.life <= 0 || (hit && pr.pierce <= 0)) {
+            state.projectiles.splice(i, 1);
+          }
+        }
+
+        // 爆炸圈、粒子與飄字更新
+        for (let i = state.explosions.length - 1; i >= 0; i--) {
+          const ex = state.explosions[i];
+          ex.life -= dt;
+          const p = 1 - Math.max(0, ex.life / ex.maxLife);
+          ex.r = 12 + (ex.maxR - 12) * p;
+          if (ex.life <= 0) state.explosions.splice(i, 1);
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life -= dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.life -= dt;
+          ft.y -= 36 * dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        for (const item of state.pickups) {
+          item.bob += dt * 4;
+          item.life -= dt;
+        }
+        state.pickups = state.pickups.filter((it) => it.life > 0);
+
+        updateHud();
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, worldW, worldH);
+
+        // 背景網格（開放 2D 競技場）
+        ctx.fillStyle = "#0b0e17";
+        ctx.fillRect(0, 0, worldW, worldH);
+
+        const sx = (Math.random() - 0.5) * state.shake;
+        const sy = (Math.random() - 0.5) * state.shake;
+        const camX = worldW / 2 - state.player.x + sx;
+        const camY = worldH / 2 - state.player.y + sy;
+
+        ctx.save();
+        ctx.translate(camX, camY);
+
+        const gridSize = 80;
+        const startX = Math.floor((state.player.x - worldW / 2) / gridSize) * gridSize;
+        const endX = state.player.x + worldW / 2 + gridSize;
+        const startY = Math.floor((state.player.y - worldH / 2) / gridSize) * gridSize;
+        const endY = state.player.y + worldH / 2 + gridSize;
+
+        ctx.strokeStyle = state.timeStopTimer > 0 ? "rgba(168, 85, 247, 0.24)" : "rgba(255, 255, 255, 0.05)";
+        ctx.lineWidth = 1;
+        for (let x = startX; x <= endX; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, startY);
+          ctx.lineTo(x, endY);
+          ctx.stroke();
+        }
+        for (let y = startY; y <= endY; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(startX, y);
+          ctx.lineTo(endX, y);
+          ctx.stroke();
+        }
+
+        // 競技場邊界框
+        ctx.strokeStyle = "rgba(245, 197, 66, 0.35)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(-1400, -1400, 2800, 2800);
+
+        // 地上道具（替身光碟、替身之箭、回血、金幣）
+        for (const item of state.pickups) {
+          const by = Math.sin(item.bob) * 4;
+          ctx.save();
+          ctx.translate(item.x, item.y + by);
+
+          if (item.type === "disc") {
+            const st = STANDS[item.standKey];
+            ctx.fillStyle = st.glow;
+            ctx.beginPath();
+            ctx.arc(0, 0, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#111827";
+            ctx.strokeStyle = st.color;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(0, 0, 12, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(st.name.slice(0, 2), 0, -17);
+          } else if (item.type === "arrow") {
+            ctx.fillStyle = "rgba(245, 197, 66, 0.3)";
+            ctx.beginPath();
+            ctx.arc(0, 0, 20, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "#f5c542";
+            ctx.beginPath();
+            ctx.moveTo(0, -14);
+            ctx.lineTo(9, 4);
+            ctx.lineTo(3, 4);
+            ctx.lineTo(3, 13);
+            ctx.lineTo(-3, 13);
+            ctx.lineTo(-3, 4);
+            ctx.lineTo(-9, 4);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#fde68a";
+            ctx.font = "bold 10px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("替身之箭", 0, -18);
+          } else if (item.type === "heal") {
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath();
+            ctx.arc(0, 0, 9, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = "#f5c542";
+            ctx.beginPath();
+            ctx.arc(0, 0, 7, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 爆炸特效
+        for (const ex of state.explosions) {
+          const alpha = Math.max(0, ex.life / ex.maxLife);
+          ctx.strokeStyle = ex.color;
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // 敵人
+        for (const e of state.enemies) {
+          ctx.fillStyle = e.hitFlash > 0 ? "#ffffff" : e.color;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 小血條
+          const bw = e.radius * 2;
+          const hpRatio = Math.max(0, e.hp / e.maxHp);
+          ctx.fillStyle = "rgba(0,0,0,0.5)";
+          ctx.fillRect(e.x - bw / 2, e.y - e.radius - 10, bw, 4);
+          ctx.fillStyle = "#ef4444";
+          ctx.fillRect(e.x - bw / 2, e.y - e.radius - 10, bw * hpRatio, 4);
+        }
+
+        // 投射物
+        for (const pr of state.projectiles) {
+          ctx.fillStyle = pr.color;
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 玩家與替身本體投影
+        const p = state.player;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+
+        ctx.fillStyle = state.invulnTimer > 0 ? "#93c5fd" : "#f8fafc";
+        ctx.beginPath();
+        ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 面向箭頭
+        ctx.fillStyle = "#f5c542";
+        ctx.beginPath();
+        ctx.moveTo(p.radius + 9, 0);
+        ctx.lineTo(p.radius - 2, -6);
+        ctx.lineTo(p.radius - 2, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // 替身站在玩家右後方浮動
+        if (state.standId) {
+          const st = STANDS[state.standId];
+          const standX = p.x + Math.cos(p.angle + 0.7) * 34;
+          const standY = p.y + Math.sin(p.angle + 0.7) * 34 + Math.sin(performance.now() * 0.006) * 5;
+          ctx.fillStyle = st.glow;
+          ctx.beginPath();
+          ctx.arc(standX, standY, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = st.color;
+          ctx.beginPath();
+          ctx.arc(standX, standY, 13, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 粒子
+        for (const pt of state.particles) {
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // 飄字
+        ctx.font = "900 13px sans-serif";
+        ctx.textAlign = "center";
+        for (const ft of state.floatingTexts) {
+          ctx.fillStyle = ft.color;
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>
