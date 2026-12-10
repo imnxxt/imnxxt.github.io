@@ -32,114 +32,97 @@
       line-height: 1.65;
     }
 
-    /* ================= 機關偽裝層 ================= */
+    /* ================= 外層機關 ================= */
     #gateLayer {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 28px 20px;
+      padding: 24px;
       text-align: center;
       user-select: none;
     }
 
     .cover-line {
       font-size: 1.5rem;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       font-weight: 500;
-      color: var(--text-main);
     }
 
-    .glyph {
-      display: inline-block;
+    #secretDot {
       cursor: default;
-      transition: color 0.25s ease, opacity 0.25s ease;
+      display: inline-block;
+      padding: 0 2px;
     }
 
-    .glyph.lit {
-      color: #8c96a6;
-    }
-
-    .terminal-wrap {
-      margin-top: 32px;
-      max-width: 560px;
+    .riddle-box {
+      margin-top: 28px;
+      max-width: 480px;
       width: 100%;
       opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
+      transform: translateY(6px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
       pointer-events: none;
     }
 
-    .terminal-wrap.active {
+    .riddle-box.revealed {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
     }
 
-    .manuscript {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.88rem;
+    .riddle-text {
+      font-size: 0.92rem;
       color: #464e5c;
-      line-height: 1.85;
-      white-space: pre-line;
-      margin-bottom: 18px;
-      letter-spacing: 0.02em;
-    }
-
-    .whisper-note {
+      margin-bottom: 14px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
-      color: #9aa3b2;
-      margin-bottom: 16px;
-      font-style: italic;
+      white-space: pre-line;
+      line-height: 1.8;
     }
 
-    .cipher-line {
+    .ghost-input {
       background: transparent;
       border: none;
       border-bottom: 1px solid #cbd3df;
       border-radius: 0;
       text-align: center;
-      font-size: 0.96rem;
+      font-size: 1rem;
       letter-spacing: 0.14em;
       color: var(--text-main);
-      padding: 7px 12px;
-      width: min(320px, 88vw);
+      padding: 6px 12px;
+      width: min(240px, 85vw);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    .cipher-line:focus {
+    .ghost-input:focus {
       outline: none;
       border-bottom-color: var(--text-main);
     }
 
-    .feedback-line {
-      margin-top: 12px;
-      font-size: 0.76rem;
+    .status-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
       color: #8c95a4;
-      min-height: 1.3em;
+      min-height: 1.2em;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      letter-spacing: 0.04em;
     }
 
-    .feedback-line.warn {
+    .status-hint.err { color: var(--danger); }
+
+    .locked-screen {
       color: var(--danger);
-    }
-
-    .burnout {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.95rem;
-      color: var(--danger);
       letter-spacing: 0.08em;
-      line-height: 1.9;
+      line-height: 1.8;
     }
 
     /* ================= 真正的網站 ================= */
     #realSite {
       display: none;
       padding: 20px 16px 90px;
-      animation: fadeIn 0.5s ease;
+      animation: fadeIn 0.45s ease;
     }
 
     @keyframes fadeIn {
@@ -428,13 +411,12 @@
 <body>
 
   <div id="gateLayer">
-    <p class="cover-line" id="coverLine"></p>
+    <p class="cover-line">imnxt hyshi<span id="secretDot" onclick="tapDot()">.</span></p>
 
-    <div class="terminal-wrap" id="terminalWrap">
-      <p class="manuscript" id="manuscriptText"></p>
-      <p class="whisper-note" id="whisperText"></p>
-      <input type="text" id="cipherInput" class="cipher-line" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter') verifyChamber()" />
-      <p class="feedback-line" id="feedbackLine"></p>
+    <div class="riddle-box" id="riddleBox">
+      <p class="riddle-text" id="riddleText"></p>
+      <input type="text" id="cipherInput" class="ghost-input" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter') checkAnswer()" />
+      <p class="status-hint" id="statusHint">press enter to verify</p>
     </div>
   </div>
 
@@ -492,143 +474,76 @@
   </div>
 
   <script>
-    (function initMechanism() {
-      const COVER_TEXT = "imnxt hyshi";
-      const GLYPH_SEQUENCE = [0, 3, 6, 10];
-      const MAX_STRIKES = 3;
-
-      const CHAMBERS = [
+    const PUZZLE_CONFIG = {
+      dotTapsRequired: 3,
+      maxAttempts: 5,
+      stages: [
         {
-          text: [
-            "CHAMBER I // THE MISSING GLYPH",
-            "",
-            "In the line above, two letters were omitted from the first word,",
-            "and one letter was duplicated from the second.",
-            "Take the two missing letters in alphabetical order,",
-            "followed by the letter that sits directly between them in the alphabet,",
-            "and close with the single letter that separates the two words on a QWERTY top row."
-          ].join("\n"),
-          whisper: "four lowercase letters. no spaces.",
-          verify: (v) => v === atob("ZWF0cg==")
+          riddle: "STAGE 01 //\n[T]ravel far,\n[R]eturn light,\n[I]n the morning,\n[P]ast the sea.\n— first letters, four letters.",
+          answer: "trip"
         },
         {
-          text: [
-            "CHAMBER II // SHIFTED ARCHIVE",
-            "",
-            "A note left in the drawer reads:",
-            "\"WKH SDJH LV WKH NHB\"",
-            "",
-            "Caesar walked three steps forward to hide it.",
-            "Walk back to read the final noun, then reverse its letters."
-          ].join("\n"),
-          whisper: "three lowercase letters.",
-          verify: (v) => v === atob("eWVr")
-        },
-        {
-          text: [
-            "CHAMBER III // VIGENERE MARGINALIA",
-            "",
-            "Ciphertext:  Q L K V W",
-            "Key:         N I G H T",
-            "",
-            "Subtract the key from the ciphertext (A=0 ... Z=25)."
-          ].join("\n"),
-          whisper: "five lowercase letters.",
-          verify: (v) => v === atob("ZGVhdGg=")
-        },
-        {
-          text: [
-            "CHAMBER IV // DOUBLE LOCK",
-            "",
-            "Combine the three relics you uncovered in order,",
-            "separated by hyphens, and append the count of characters",
-            "in the cover phrase (excluding spaces)."
-          ].join("\n"),
-          whisper: "format: word-word-word-number",
-          verify: (v) => v === atob("ZWF0ci15ZWstZGVhdGgtMTA=")
+          riddle: "STAGE 02 //\nSpell the word for a small note you write to remember a place.",
+          answer: "note"
         }
-      ];
+      ]
+    };
 
-      let seqProgress = 0;
-      let chamberIndex = 0;
-      let strikes = 0;
-      let sealed = false;
-      let terminalOpened = false;
+    let dotClicks = 0;
+    let currentStage = 0;
+    let wrongAttempts = 0;
+    let isLocked = false;
 
-      const coverEl = document.getElementById("coverLine");
-      COVER_TEXT.split("").forEach((ch, idx) => {
-        const span = document.createElement("span");
-        span.textContent = ch === " " ? "\u00A0" : ch;
-        span.className = "glyph";
-        span.addEventListener("click", () => {
-          if (sealed || terminalOpened) return;
-          if (idx === GLYPH_SEQUENCE[seqProgress]) {
-            span.classList.add("lit");
-            seqProgress++;
-            if (seqProgress === GLYPH_SEQUENCE.length) {
-              openTerminal();
-            }
-          } else {
-            seqProgress = 0;
-            document.querySelectorAll(".glyph").forEach(g => g.classList.remove("lit"));
-          }
-        });
-        coverEl.appendChild(span);
-      });
-
-      function openTerminal() {
-        terminalOpened = true;
-        const wrap = document.getElementById("terminalWrap");
-        wrap.classList.add("active");
-        renderChamber(0);
-        setTimeout(() => document.getElementById("cipherInput").focus(), 100);
+    function tapDot() {
+      if (isLocked || currentStage > 0) return;
+      dotClicks++;
+      if (dotClicks >= PUZZLE_CONFIG.dotTapsRequired) {
+        const box = document.getElementById('riddleBox');
+        box.classList.add('revealed');
+        loadStage(0);
+        document.getElementById('cipherInput').focus();
       }
+    }
 
-      function renderChamber(idx) {
-        chamberIndex = idx;
-        document.getElementById("manuscriptText").textContent = CHAMBERS[idx].text;
-        document.getElementById("whisperText").textContent = CHAMBERS[idx].whisper;
-        document.getElementById("cipherInput").value = "";
-        const fb = document.getElementById("feedbackLine");
-        fb.classList.remove("warn");
-        fb.textContent = `chamber ${idx + 1} of ${CHAMBERS.length}  |  tolerance remaining: ${MAX_STRIKES - strikes}`;
-      }
+    function loadStage(index) {
+      currentStage = index;
+      document.getElementById('riddleText').textContent = PUZZLE_CONFIG.stages[index].riddle;
+      document.getElementById('cipherInput').value = '';
+      const hint = document.getElementById('statusHint');
+      hint.classList.remove('err');
+      hint.textContent = `stage ${index + 1} / ${PUZZLE_CONFIG.stages.length} · attempts left: ${PUZZLE_CONFIG.maxAttempts - wrongAttempts}`;
+    }
 
-      window.verifyChamber = function () {
-        if (sealed || !terminalOpened) return;
-        const input = document.getElementById("cipherInput");
-        const attempt = input.value.trim().toLowerCase();
-        if (!attempt) return;
+    function checkAnswer() {
+      if (isLocked) return;
+      const input = document.getElementById('cipherInput');
+      const val = input.value.trim().toLowerCase();
+      const target = PUZZLE_CONFIG.stages[currentStage].answer.toLowerCase();
 
-        if (CHAMBERS[chamberIndex].verify(attempt)) {
-          if (chamberIndex + 1 < CHAMBERS.length) {
-            renderChamber(chamberIndex + 1);
-          } else {
-            document.getElementById("gateLayer").style.display = "none";
-            document.getElementById("realSite").style.display = "block";
-            render();
-          }
+      if (val === target) {
+        if (currentStage + 1 < PUZZLE_CONFIG.stages.length) {
+          loadStage(currentStage + 1);
         } else {
-          strikes++;
-          input.value = "";
-          const left = MAX_STRIKES - strikes;
-          if (left <= 0) {
-            sealed = true;
-            document.getElementById("gateLayer").innerHTML = `
-              <p class="burnout">
-                FALSE KEY DETECTED.<br>
-                INNER COMPARTMENT INCINERATED.<br>
-                RELOAD TO RECONSTRUCT.
-              </p>
-            `;
-          } else {
-            const fb = document.getElementById("feedbackLine");
-            fb.classList.add("warn");
-            fb.textContent = `invalid deduction. ${left} chance(s) left before ignition.`;
-          }
+          document.getElementById('gateLayer').style.display = 'none';
+          document.getElementById('realSite').style.display = 'block';
+          render();
         }
-      };
-    })();
+      } else {
+        wrongAttempts++;
+        input.value = '';
+        const left = PUZZLE_CONFIG.maxAttempts - wrongAttempts;
+        if (left <= 0) {
+          isLocked = true;
+          document.getElementById('gateLayer').innerHTML = `
+            <p class="locked-screen">ACCESS LOCKED.<br>REFRESH TO TRY AGAIN.</p>
+          `;
+        } else {
+          const hint = document.getElementById('statusHint');
+          hint.classList.add('err');
+          hint.textContent = `not quite. ${left} attempt(s) left.`;
+        }
+      }
+    }
 
     /* ================= 真正的網站邏輯 ================= */
     const POSTS_KEY = 'hyshi_travel_posts_v1';
