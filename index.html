@@ -15,7 +15,6 @@
       --text-sub: #646d7d;
       --text-dim: #9aa3b2;
       --danger: #dc2626;
-      --ok: #181c24;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -57,8 +56,18 @@
       color: #7c8596;
     }
 
+    .tiny-whisper {
+      margin-top: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      color: #b5bdc9;
+      letter-spacing: 0.04em;
+      max-width: 460px;
+      line-height: 1.6;
+    }
+
     .chamber-shell {
-      margin-top: 34px;
+      margin-top: 28px;
       max-width: 540px;
       width: 100%;
       opacity: 0;
@@ -82,16 +91,14 @@
       margin-bottom: 22px;
     }
 
-    /* 互動文字陣列 / 轉輪 / 開關 */
     .mech-board {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
-    /* 機關 1：可切換文字符號格 */
     .glyph-grid {
       display: grid;
       grid-template-columns: repeat(4, 52px);
@@ -110,9 +117,7 @@
       transition: all 0.16s ease;
     }
 
-    .tile-btn:hover {
-      border-color: #aeb8c9;
-    }
+    .tile-btn:hover { border-color: #aeb8c9; }
 
     .tile-btn.engaged {
       background: var(--text-main);
@@ -120,7 +125,6 @@
       border-color: var(--text-main);
     }
 
-    /* 機關 2：文字轉輪 */
     .dial-row {
       display: flex;
       gap: 12px;
@@ -165,7 +169,6 @@
       font-weight: 600;
     }
 
-    /* 機關 3：可點選單字句子 */
     .sentence-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.94rem;
@@ -183,16 +186,13 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .word-token:hover {
-      background: #e9edf4;
-    }
+    .word-token:hover { background: #e9edf4; }
 
     .word-token.picked {
       background: var(--text-main);
       color: #ffffff;
     }
 
-    /* 極簡觸發文字按鈕 */
     .action-word {
       background: transparent;
       border: 1px solid var(--border);
@@ -238,9 +238,7 @@
       letter-spacing: 0.05em;
     }
 
-    .status-line.warn {
-      color: var(--danger);
-    }
+    .status-line.warn { color: var(--danger); }
 
     .sealed-msg {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -261,9 +259,7 @@
       animation: fadeIn 0.6s ease;
     }
 
-    #realSite.unlocked {
-      display: grid;
-    }
+    #realSite.unlocked { display: grid; }
 
     #realSite p {
       font-size: 1.5rem;
@@ -282,9 +278,7 @@
       cursor: pointer;
     }
 
-    .relock:hover {
-      color: var(--text-main);
-    }
+    .relock:hover { color: var(--text-main); }
 
     @keyframes fadeIn {
       from { opacity: 0; }
@@ -294,18 +288,18 @@
 </head>
 <body>
 
-  <!-- 機關偽裝層 -->
   <div id="gateLayer">
     <p class="cover-line" id="coverLine"></p>
+    <p class="tiny-whisper" id="coverWhisper">not every letter above is silent; four steps in order wake the mechanism.</p>
 
     <div class="chamber-shell" id="chamberShell">
       <p class="clue-text" id="clueText"></p>
       <div class="mech-board" id="mechBoard"></div>
       <p class="status-line" id="statusLine"></p>
+      <p class="tiny-whisper" id="stageWhisper"></p>
     </div>
   </div>
 
-  <!-- 真正的網站 -->
   <div id="realSite">
     <p>why?</p>
     <button class="relock" onclick="location.reload()">lock</button>
@@ -314,9 +308,15 @@
   <script>
     (function () {
       const COVER = "imnxt hyshi";
-      // 外層隱藏觸發序：依序點擊特定位置的字元
       const ENTRY_SEQ = [1, 4, 8, 10];
       const MAX_FAULTS = 4;
+
+      const STAGE_WHISPERS = [
+        "hint: work from corners inward; wrong taps reset on error.",
+        "hint: count the letters of each word carefully before tapping.",
+        "hint: A is 1st, Z is 26th; mirror means 27 minus position.",
+        "hint: count only the letters, ignoring the space."
+      ];
 
       let entryStep = 0;
       let faults = 0;
@@ -335,6 +335,7 @@
             entryStep++;
             if (entryStep === ENTRY_SEQ.length) {
               opened = true;
+              document.getElementById("coverWhisper").style.display = "none";
               document.getElementById("chamberShell").classList.add("open");
               loadChamber(0);
             }
@@ -380,10 +381,11 @@
       function loadChamber(stage) {
         const clue = document.getElementById("clueText");
         const board = document.getElementById("mechBoard");
+        const whisper = document.getElementById("stageWhisper");
         board.innerHTML = "";
+        whisper.textContent = STAGE_WHISPERS[stage] || "";
         setStatus(`layer ${stage + 1} / 4  ·  tolerance ${MAX_FAULTS - faults}`);
 
-        /* ---------- LAYER 1: 互動文字方陣（十字聯動燈謎） ---------- */
         if (stage === 0) {
           clue.textContent = [
             "I // ALIGN THE SILENCE",
@@ -397,7 +399,6 @@
             "L", "O", "C", "K",
             "V", "O", "I", "D"
           ];
-          // 初始亮起狀態（有解盤面）
           const state = [
             1, 1, 0, 0,
             1, 0, 0, 0,
@@ -443,7 +444,6 @@
           board.appendChild(grid);
         }
 
-        /* ---------- LAYER 2: 語句抽取互動（點選特定單字） ---------- */
         else if (stage === 1) {
           clue.textContent = [
             "II // EXTRACT THE RULE",
@@ -461,7 +461,7 @@
           const box = document.createElement("div");
           box.className = "sentence-box";
 
-          words.forEach((w, idx) => {
+          words.forEach((w) => {
             const tok = document.createElement("span");
             tok.className = "word-token";
             tok.textContent = w;
@@ -497,7 +497,6 @@
           board.appendChild(resetBtn);
         }
 
-        /* ---------- LAYER 3: 機械字母轉輪（4 輪轉盤） ---------- */
         else if (stage === 2) {
           clue.textContent = [
             "III // MECHANICAL TUMBLER",
@@ -564,7 +563,6 @@
           board.appendChild(verifyBtn);
         }
 
-        /* ---------- LAYER 4: 終端極短輸入鎖（僅需輸入 3 個字元） ---------- */
         else if (stage === 3) {
           clue.textContent = [
             "IV // FINAL SEAL",
