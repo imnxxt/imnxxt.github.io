@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>imnxt hyshi — L vs Kira</title>
+  <title>L vs Kira</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -24,7 +24,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
       background-color: var(--bg);
       color: var(--text-main);
       min-height: 100vh;
@@ -32,92 +32,49 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ================= 外層潛入層 ================= */
-    #gateLayer {
-      position: relative;
+    /* ================= 開始畫面（只有一個 start） ================= */
+    #startScreen {
       min-height: 100vh;
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 56px 20px;
-      text-align: center;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
     }
 
-    .corner-sigil {
-      position: fixed;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
-      letter-spacing: 0.14em;
-      color: #b4becd;
-      cursor: pointer;
-      padding: 6px 9px;
-      border-radius: 6px;
-      transition: all 0.2s ease;
-      z-index: 5;
-      user-select: none;
-    }
-    .corner-sigil:hover {
+    .start-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--text-main);
-      background: rgba(255, 255, 255, 0.75);
-    }
-    .corner-sigil.armed {
-      color: #ffffff;
-      background: var(--text-main);
-      font-weight: 700;
-    }
-
-    .sigil-tl { top: 14px; left: 16px; }
-    .sigil-tr { top: 14px; right: 16px; }
-    .sigil-bl { bottom: 14px; left: 16px; }
-    .sigil-br { bottom: 14px; right: 16px; }
-
-    .cover-header {
-      z-index: 2;
-      user-select: none;
-    }
-
-    .cover-tag {
+      padding: 14px 40px;
+      border-radius: 999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
+      font-size: 1rem;
       letter-spacing: 0.18em;
-      color: var(--text-dim);
-      text-transform: uppercase;
-      margin-bottom: 8px;
-    }
-
-    .cover-line {
-      font-size: 1.75rem;
-      letter-spacing: 0.06em;
-      font-weight: 600;
-    }
-
-    .c-char {
-      display: inline-block;
       cursor: pointer;
-      transition: transform 0.2s ease, color 0.2s ease;
-    }
-    .c-char.picked-char {
-      transform: translateY(-4px);
-      color: var(--accent);
-      text-decoration: underline;
-      text-underline-offset: 6px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+      transition: all 0.18s ease;
     }
 
-    .tiny-whisper {
-      margin-top: 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.7rem;
-      color: var(--whisper);
-      letter-spacing: 0.03em;
-      max-width: 660px;
-      line-height: 1.65;
+    .start-btn:hover {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+      transform: translateY(-1px);
     }
 
-    /* ================= 遊戲主控制台 ================= */
-    .game-shell {
-      margin-top: 22px;
+    /* ================= 遊戲主舞台 ================= */
+    #gameScreen {
+      display: none;
+      min-height: 100vh;
+      padding: 28px 18px 44px;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #gameScreen.active {
+      display: flex;
+    }
+
+    .case-panel {
       max-width: 780px;
       width: 100%;
       background: var(--surface);
@@ -125,21 +82,9 @@
       border-radius: 16px;
       padding: 22px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
-      opacity: 0;
-      transform: translateY(12px);
-      transition: opacity 0.45s ease, transform 0.45s ease;
-      pointer-events: none;
-      z-index: 2;
-      text-align: left;
     }
 
-    .game-shell.open {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
-    }
-
-    .hud-bar {
+    .hud-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -148,68 +93,76 @@
       padding-bottom: 14px;
       margin-bottom: 16px;
       border-bottom: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
     }
 
-    .act-pills {
+    .stage-pills {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .act-pill {
-      padding: 4px 9px;
+    .stage-pill {
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      color: var(--text-dim);
       background: var(--surface-alt);
+      color: var(--text-dim);
+      font-size: 0.74rem;
     }
-    .act-pill.active {
+    .stage-pill.now {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
       font-weight: 700;
     }
-    .act-pill.cleared {
+    .stage-pill.pass {
       background: #e6f4f1;
       color: var(--ok);
       border-color: #99d5c9;
       font-weight: 600;
     }
 
-    .story-box {
+    .status-txt {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.83rem;
-      color: var(--text-sub);
-      line-height: 1.85;
-      white-space: pre-line;
-      margin-bottom: 18px;
-      background: var(--surface-alt);
-      padding: 13px 15px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+    .status-txt.warn {
+      color: var(--danger);
+      font-weight: 700;
     }
 
-    .stage-workspace {
+    .brief-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+      line-height: 1.85;
+      color: var(--text-sub);
+      white-space: pre-line;
+      margin-bottom: 18px;
+    }
+
+    .work-area {
       display: flex;
       flex-direction: column;
       gap: 14px;
       margin-bottom: 14px;
-      width: 100%;
     }
 
-    /* 廣播監測台 */
-    .signal-grid {
+    .card-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(220px, 1fr));
-      gap: 10px;
+      gap: 11px;
+      user-select: none;
     }
     @media (max-width: 540px) {
-      .signal-grid { grid-template-columns: 1fr; }
+      .card-grid { grid-template-columns: 1fr; }
     }
 
-    .signal-card {
+    .option-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -217,27 +170,87 @@
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .signal-card:hover { border-color: #9aa5b8; }
-    .signal-card.selected {
+    .option-card:hover { border-color: #9aa5b8; }
+    .option-card.picked {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
     }
 
-    .sig-title {
+    .card-head {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.75rem;
       font-weight: 700;
       opacity: 0.75;
       margin-bottom: 4px;
     }
-    .sig-desc {
-      font-size: 0.85rem;
-      line-height: 1.48;
+
+    .card-text {
+      font-size: 0.88rem;
+      line-height: 1.55;
+    }
+
+    /* 審訊室 */
+    .suspect-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill-btn:hover { border-color: #9aa5b8; color: var(--text-main); }
+    .pill-btn.active {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+      font-weight: 600;
+    }
+
+    .chat-log {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 112px;
+      max-height: 195px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+      line-height: 1.75;
+      color: var(--text-main);
+      white-space: pre-line;
+    }
+
+    .ask-bar {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ask-input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      color: var(--text-main);
+    }
+    .ask-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
     }
 
     /* 監視盲區矩陣 */
-    .cam-layout {
+    .cam-wrap {
       display: flex;
       flex-wrap: wrap;
       gap: 18px;
@@ -245,110 +258,73 @@
       justify-content: center;
     }
 
-    .cam-grid {
+    .cam-matrix {
       display: grid;
-      grid-template-columns: repeat(4, 54px);
+      grid-template-columns: repeat(4, 56px);
       gap: 8px;
       user-select: none;
     }
 
-    .cam-tile {
-      height: 54px;
+    .cam-slot {
+      height: 56px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 9px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
-      font-weight: 600;
+      font-size: 0.92rem;
+      font-weight: 700;
       color: var(--text-main);
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .cam-tile:hover { border-color: #9aa5b8; }
-    .cam-tile.flagged {
+    .cam-slot:hover { border-color: #9aa5b8; }
+    .cam-slot.marked {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
     }
 
-    .log-feed {
+    .memo-box {
       flex: 1;
       min-width: 240px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
-      line-height: 1.72;
+      font-size: 0.82rem;
+      line-height: 1.78;
       color: var(--text-sub);
       white-space: pre-line;
     }
 
-    /* 審訊對話區 */
-    .suspect-bar {
+    /* 死神之眼／假名籌碼 */
+    .chip-row {
       display: flex;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
+      justify-content: center;
+      user-select: none;
     }
 
-    .tab-chip {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      color: var(--text-sub);
-      padding: 7px 14px;
+    .eye-chip {
+      padding: 9px 16px;
       border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 0.85rem;
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .tab-chip:hover { border-color: #9aa5b8; color: var(--text-main); }
-    .tab-chip.active {
+    .eye-chip:hover { border-color: #9aa5b8; }
+    .eye-chip.picked {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
       font-weight: 600;
     }
 
-    .chat-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      min-height: 110px;
-      max-height: 190px;
-      overflow-y: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.81rem;
-      line-height: 1.7;
-      color: var(--text-main);
-      white-space: pre-line;
-    }
-
-    .input-line {
-      display: flex;
-      gap: 8px;
-    }
-
-    .text-q {
-      flex: 1;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.83rem;
-      color: var(--text-main);
-    }
-    .text-q:focus {
-      outline: none;
-      border-color: var(--accent);
-      background: var(--surface);
-    }
-
-    /* 最終轉盤 */
-    .dial-set {
+    /* 四輪解碼器 */
+    .rotor-group {
       display: flex;
       gap: 14px;
       justify-content: center;
@@ -356,30 +332,30 @@
       user-select: none;
     }
 
-    .dial-col {
+    .rotor-col {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
     }
 
-    .dial-btn {
+    .rotor-btn {
       width: 46px;
       height: 26px;
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       color: var(--text-sub);
       cursor: pointer;
     }
-    .dial-btn:hover {
+    .rotor-btn:hover {
       border-color: var(--text-main);
       color: var(--text-main);
     }
 
-    .dial-val {
+    .rotor-face {
       width: 46px;
       height: 48px;
       background: var(--surface);
@@ -392,7 +368,7 @@
       font-weight: 700;
     }
 
-    .footer-actions {
+    .action-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -401,61 +377,65 @@
       margin-top: 4px;
     }
 
-    .btn-primary {
+    .btn-dark {
       background: var(--text-main);
       border: 1px solid var(--text-main);
       color: #ffffff;
       padding: 8px 18px;
       border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
-      letter-spacing: 0.08em;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn-primary:hover {
+    .btn-dark:hover {
       background: var(--accent);
       border-color: var(--accent);
     }
 
-    .btn-ghost {
+    .btn-light {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-main);
       padding: 8px 16px;
       border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
+      font-size: 0.82rem;
       cursor: pointer;
       transition: all 0.15s ease;
     }
-    .btn-ghost:hover {
+    .btn-light:hover {
       border-color: var(--text-main);
       background: var(--surface-alt);
     }
 
-    .status-readout {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
-      color: var(--text-dim);
-      letter-spacing: 0.04em;
+    .subtle-hint {
+      margin-top: 10px;
+      font-size: 0.72rem;
+      color: var(--whisper);
+      line-height: 1.65;
+      letter-spacing: 0.02em;
     }
-    .status-readout.err { color: var(--danger); font-weight: 600; }
 
-    .lockout-card {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.94rem;
-      color: var(--danger);
-      line-height: 1.9;
-      letter-spacing: 0.08em;
+    .trap-end {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .trap-card {
       background: var(--surface);
-      padding: 28px 32px;
-      border-radius: 14px;
       border: 1px solid #fecaca;
+      color: var(--danger);
+      padding: 28px 34px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      line-height: 1.9;
     }
 
-    /* ================= 通關終點（純淨畫面 + why?） ================= */
-    #realSite {
+    /* ================= 終點畫面（純淨空白 + why?） ================= */
+    #finalWhy {
       display: none;
       min-height: 100vh;
       position: relative;
@@ -465,8 +445,8 @@
       animation: fadeIn 0.6s ease;
       user-select: none;
     }
-    #realSite.unlocked { display: grid; }
-    #realSite p {
+    #finalWhy.unlocked { display: grid; }
+    #finalWhy p {
       font-size: 1.6rem;
       letter-spacing: 0.05em;
     }
@@ -492,252 +472,197 @@
 </head>
 <body>
 
-  <div id="gateLayer">
-    <span class="corner-sigil sigil-tl" data-corner="tl">nw</span>
-    <span class="corner-sigil sigil-tr" data-corner="tr">ne</span>
-    <span class="corner-sigil sigil-bl" data-corner="bl">sw</span>
-    <span class="corner-sigil sigil-br" data-corner="br">se</span>
+  <!-- 開始畫面：只有一個 start -->
+  <div id="startScreen">
+    <button class="start-btn" id="startBtn" type="button">start</button>
+  </div>
 
-    <div class="cover-header" id="coverHeader">
-      <div class="cover-tag">l vs kira // psychological game</div>
-      <p class="cover-line" id="coverLine"></p>
-    </div>
-    <p class="tiny-whisper" id="coverWhisper">
-      a perimeter sweep precedes the interior; repetition leaves traces.
-    </p>
-
-    <div class="game-shell" id="gameShell">
-      <div class="hud-bar">
-        <div class="act-pills" id="actPills"></div>
-        <div class="status-readout" id="statusReadout"></div>
+  <!-- 遊戲主舞台 -->
+  <div id="gameScreen">
+    <div class="case-panel" id="casePanel">
+      <div class="hud-top">
+        <div class="stage-pills" id="stagePills"></div>
+        <div class="status-txt" id="statusTxt"></div>
       </div>
-      <p class="story-box" id="storyBox"></p>
-      <div class="stage-workspace" id="stageWorkspace"></div>
-      <p class="tiny-whisper" id="stageWhisper"></p>
+      <div class="brief-box" id="briefBox"></div>
+      <div class="work-area" id="workArea"></div>
+      <p class="subtle-hint" id="subtleHint"></p>
     </div>
   </div>
 
-  <div id="realSite">
+  <!-- 終點：純淨畫面中央 why? -->
+  <div id="finalWhy">
     <p>why?</p>
     <button class="relock" onclick="location.reload()">lock</button>
   </div>
 
   <script>
     (function () {
-      const COVER = "imnxt hyshi";
-      const PERIMETER_SEQ = ["tr", "br", "bl", "tl"];
-      const MAX_ERRORS = 4;
+      const MAX_MISTAKES = 4;
 
-      const WHISPERS = [
-        "hint: test timing, region, and cause of death against a live broadcast trap.",
-        "hint: cross-reference every camera timestamp with the room's blind spot.",
-        "hint: ask direct questions about alibis, badges, and timelines.",
-        "hint: a rule that cannot hold without contradiction is a trap."
+      const HINTS = [
+        "提示：先對照廣播挑釁的時間、地區與死因，排除不符合作案特徵的案件。",
+        "提示：把列、欄與字母條件拆開交叉比對，不要只看單一線索。",
+        "提示：可以打字問他們幾點、在哪裡、有沒有人作證或門禁紀錄，找出說謊者。",
+        "提示：假設其中一條規則為真，順著推導看看哪裡會自相矛盾。",
+        "提示：看清楚每個選項的字數與是否包含特定字元，別被看似帥氣的代號迷惑。",
+        "提示：把前幾關推導出的四個關鍵字母轉出來，最後按下指控。"
       ];
 
-      let perimStep = 0;
-      let seenI = false;
-      let seenH = false;
-      let errors = 0;
-      let lockedOut = false;
-      let started = false;
+      let mistakes = 0;
+      let locked = false;
 
-      const corners = document.querySelectorAll(".corner-sigil");
-      corners.forEach(el => {
-        el.addEventListener("click", () => {
-          if (lockedOut || started) return;
-          const dir = el.getAttribute("data-corner");
-          if (dir === PERIMETER_SEQ[perimStep]) {
-            el.classList.add("armed");
-            perimStep++;
-          } else {
-            resetGate();
-          }
-        });
+      const startBtn = document.getElementById("startBtn");
+      startBtn.addEventListener("click", () => {
+        document.getElementById("startScreen").style.display = "none";
+        document.getElementById("gameScreen").classList.add("active");
+        loadStage(0);
       });
 
-      function resetGate() {
-        perimStep = 0;
-        seenI = false;
-        seenH = false;
-        corners.forEach(s => s.classList.remove("armed"));
-        document.querySelectorAll(".c-char").forEach(ch => ch.classList.remove("picked-char"));
-      }
-
-      const coverEl = document.getElementById("coverLine");
-      COVER.split("").forEach((ch) => {
-        const span = document.createElement("span");
-        span.textContent = ch === " " ? "\u00A0" : ch;
-        span.className = "c-char";
-        span.addEventListener("click", () => {
-          if (lockedOut || started) return;
-          if (perimStep < PERIMETER_SEQ.length) {
-            resetGate();
-            return;
-          }
-          const lower = ch.toLowerCase();
-          if (lower === "i" && !seenI) {
-            seenI = true;
-            span.classList.add("picked-char");
-          } else if (lower === "h" && !seenH) {
-            seenH = true;
-            span.classList.add("picked-char");
-          } else if (lower !== "i" && lower !== "h") {
-            resetGate();
-            return;
-          }
-
-          if (seenI && seenH) {
-            started = true;
-            corners.forEach(s => (s.style.display = "none"));
-            document.getElementById("coverWhisper").style.display = "none";
-            document.getElementById("gameShell").classList.add("open");
-            loadAct(0);
-          }
-        });
-        coverEl.appendChild(span);
-      });
-
-      function updateHud(actIndex) {
-        const labels = ["ACT I · Trap", "ACT II · Blind Spot", "ACT III · Interrogation", "ACT IV · Verdict"];
-        const el = document.getElementById("actPills");
-        el.innerHTML = labels.map((t, idx) => {
-          let cls = "act-pill";
-          if (idx < actIndex) cls += " cleared";
-          else if (idx === actIndex) cls += " active";
+      function renderPills(current) {
+        const titles = [
+          "01 廣播陷阱",
+          "02 監視盲區",
+          "03 審訊盤問",
+          "04 規則矛盾",
+          "05 假名陷阱",
+          "06 最終指認"
+        ];
+        document.getElementById("stagePills").innerHTML = titles.map((t, i) => {
+          let cls = "stage-pill";
+          if (i < current) cls += " pass";
+          else if (i === current) cls += " now";
           return `<span class="${cls}">${t}</span>`;
         }).join("");
       }
 
-      function failMove(reason) {
-        errors++;
-        const left = MAX_ERRORS - errors;
+      function fail(reason) {
+        mistakes++;
+        const left = MAX_MISTAKES - mistakes;
         if (left <= 0) {
-          lockedOut = true;
-          document.getElementById("gateLayer").innerHTML = `
-            <p class="lockout-card">
-              KIRA'S TRAP TRIGGERED.<br>
-              L LOST THE TRAIL IN THE DARK.<br>
-              RELOAD TO PLAY AGAIN.
-            </p>
+          locked = true;
+          document.getElementById("gameScreen").innerHTML = `
+            <div class="trap-end">
+              <div class="trap-card">
+                Kira 的陷阱已經啟動。<br>
+                L 在黑暗中失去了最後的線索。<br>
+                重新整理頁面即可再次挑戰。
+              </div>
+            </div>
           `;
           return true;
         }
-        const st = document.getElementById("statusReadout");
-        st.classList.add("err");
-        st.textContent = `${reason} · ${left} left`;
+        const st = document.getElementById("statusTxt");
+        st.classList.add("warn");
+        st.textContent = `${reason} · 剩餘容錯 ${left} 次`;
         return false;
       }
 
       function setStatus(msg) {
-        const st = document.getElementById("statusReadout");
-        st.classList.remove("err");
+        const st = document.getElementById("statusTxt");
+        st.classList.remove("warn");
         st.textContent = msg;
       }
 
-      function openFinalWhy() {
-        document.getElementById("gateLayer").style.display = "none";
-        document.getElementById("realSite").classList.add("unlocked");
+      function unlockWhy() {
+        document.getElementById("gameScreen").style.display = "none";
+        document.getElementById("finalWhy").classList.add("unlocked");
       }
 
-      function loadAct(act) {
-        updateHud(act);
-        const story = document.getElementById("storyBox");
-        const ws = document.getElementById("stageWorkspace");
-        const whisper = document.getElementById("stageWhisper");
-        ws.innerHTML = "";
-        whisper.textContent = WHISPERS[act] || "";
-        setStatus(`act ${act + 1} / 4 · margin ${MAX_ERRORS - errors}`);
+      function loadStage(stage) {
+        if (locked) return;
+        renderPills(stage);
+        const brief = document.getElementById("briefBox");
+        const area = document.getElementById("workArea");
+        const hint = document.getElementById("subtleHint");
+        area.innerHTML = "";
+        hint.textContent = HINTS[stage] || "";
+        setStatus(`第 ${stage + 1} / 6 關 · 剩餘容錯 ${MAX_MISTAKES - mistakes}`);
 
-        /* ---------- ACT I: 假廣播陷阱與作案時間窗 ---------- */
-        if (act === 0) {
-          story.textContent = [
-            "ACT I // LIND L. TAILOR BROADCAST TRAP",
-            "L airs a live decoy broadcast exclusively in KANTO after 17:00.",
-            "Heart attacks spike immediately during the live window.",
-            "Select EVERY incident that aligns with Kira's actual strike profile."
+        /* ---------- 第 1 關：廣播陷阱與作案規律 ---------- */
+        if (stage === 0) {
+          brief.textContent = [
+            "第一關 // 廣播挑釁測試",
+            "L 針對「關東地區」在「17:00 之後」播出直播挑釁，",
+            "Kira 隨即以「心臟麻痺」作出回應。",
+            "請勾選出所有符合 Kira 實際作案特徵的案件。"
           ].join("\n");
 
-          const items = [
-            { id: "B1", text: "17:42 · Kanto · Sudden heart attack", valid: true },
-            { id: "B2", text: "08:50 · Kanto · Sudden heart attack", valid: false },
-            { id: "B3", text: "19:15 · Kansai · Sudden heart attack", valid: false },
-            { id: "B4", text: "18:05 · Kanto · Sudden heart attack", valid: true }
+          const cases = [
+            { id: "A1", text: "17:42 · 關東 · 心臟麻痺", ok: true },
+            { id: "A2", text: "08:50 · 關東 · 心臟麻痺", ok: false },
+            { id: "A3", text: "19:15 · 關西 · 心臟麻痺", ok: false },
+            { id: "A4", text: "18:05 · 關東 · 心臟麻痺", ok: true }
           ];
           const picked = new Set();
 
           const grid = document.createElement("div");
-          grid.className = "signal-grid";
+          grid.className = "card-grid";
 
-          items.forEach(item => {
+          cases.forEach(c => {
             const card = document.createElement("div");
-            card.className = "signal-card";
-            card.innerHTML = `<div class="sig-title">${item.id}</div><div class="sig-desc">${item.text}</div>`;
+            card.className = "option-card";
+            card.innerHTML = `<div class="card-head">${c.id}</div><div class="card-text">${c.text}</div>`;
             card.onclick = () => {
-              if (picked.has(item.id)) {
-                picked.delete(item.id);
-                card.classList.remove("selected");
+              if (picked.has(c.id)) {
+                picked.delete(c.id);
+                card.classList.remove("picked");
               } else {
-                picked.add(item.id);
-                card.classList.add("selected");
+                picked.add(c.id);
+                card.classList.add("picked");
               }
             };
             grid.appendChild(card);
           });
 
-          const footer = document.createElement("div");
-          footer.className = "footer-actions";
+          const bar = document.createElement("div");
+          bar.className = "action-bar";
 
-          const clearBtn = document.createElement("button");
-          clearBtn.type = "button";
-          clearBtn.className = "btn-ghost";
-          clearBtn.textContent = "clear";
-          clearBtn.onclick = () => {
+          const clr = document.createElement("button");
+          clr.type = "button";
+          clr.className = "btn-light";
+          clr.textContent = "清除重選";
+          clr.onclick = () => {
             picked.clear();
-            grid.querySelectorAll(".signal-card").forEach(c => c.classList.remove("selected"));
+            grid.querySelectorAll(".option-card").forEach(el => el.classList.remove("picked"));
           };
 
-          const nextBtn = document.createElement("button");
-          nextBtn.type = "button";
-          nextBtn.className = "btn-primary";
-          nextBtn.textContent = "lock profile";
-          nextBtn.onclick = () => {
-            const want = items.filter(x => x.valid).map(x => x.id);
-            const ok = picked.size === want.length && want.every(id => picked.has(id));
-            if (ok) {
-              setTimeout(() => loadAct(1), 220);
-            } else {
-              if (!failMove("profile error")) {
-                picked.clear();
-                grid.querySelectorAll(".signal-card").forEach(c => c.classList.remove("selected"));
-              }
+          const go = document.createElement("button");
+          go.type = "button";
+          go.className = "btn-dark";
+          go.textContent = "鎖定特徵";
+          go.onclick = () => {
+            const want = cases.filter(x => x.ok).map(x => x.id);
+            const pass = picked.size === want.length && want.every(id => picked.has(id));
+            if (pass) {
+              setTimeout(() => loadStage(1), 220);
+            } else if (!fail("作案特徵判斷有誤")) {
+              picked.clear();
+              grid.querySelectorAll(".option-card").forEach(el => el.classList.remove("picked"));
             }
           };
 
-          footer.appendChild(clearBtn);
-          footer.appendChild(nextBtn);
-          ws.appendChild(grid);
-          ws.appendChild(footer);
+          bar.appendChild(clr);
+          bar.appendChild(go);
+          area.appendChild(grid);
+          area.appendChild(bar);
         }
 
-        /* ---------- ACT II: 監視器盲區與行動推演 (4x4) ---------- */
-        /* 4x4 監視網格（列 R1..R4, 欄 C1..C4）：
-           線索：
-           - 盲區只出現在「偶數列（R2, R4）」與「奇數欄（C1, C3）」的交會格
-           - 且該格代號字母必須是母音（A, E, I, O, U）
-           網格字母：
-           R1: A, B, C, D
-           R2: E, F, I, G  -> (R2,C1)='E'(母音->選), (R2,C3)='I'(母音->選)
-           R3: H, J, K, L
-           R4: O, M, U, N  -> (R4,C1)='O'(母音->選), (R4,C3)='U'(母音->選)
-           共 4 格：索引 4 ('E'), 6 ('I'), 12 ('O'), 14 ('U')
+        /* ---------- 第 2 關：監視器盲區推演 (4x4) ---------- */
+        /* 條件：偶數列（第 2、4 列）且 奇數欄（第 1、3 欄），且格子字母為母音（A, E, I, O, U）
+           第 1 列：A, B, C, D
+           第 2 列：E, F, I, G -> 第1欄 E(選), 第3欄 I(選)
+           第 3 列：H, J, K, L
+           第 4 列：O, M, U, N -> 第1欄 O(選), 第3欄 U(選)
         */
-        else if (act === 1) {
-          story.textContent = [
-            "ACT II // SURVEILLANCE BLIND SPOTS",
-            "Grid is 4x4: Rows R1..R4 (top-down), Cols C1..C4 (left-right).",
-            "Flag every cell on an EVEN row (R2, R4) and ODD column (C1, C3)",
-            "whose letter is a VOWEL (A, E, I, O, U)."
+        else if (stage === 1) {
+          brief.textContent = [
+            "第二關 // 監視器死角推演",
+            "下方是 4×4 監視網格（由上到下第 1～4 列，由左到右第 1～4 欄）。",
+            "請標記所有同時符合以下條件的格子：",
+            "1. 位於「偶數列」（第 2 或第 4 列）",
+            "2. 位於「奇數欄」（第 1 或第 3 欄）",
+            "3. 格子內的字母是「母音」（A、E、I、O、U）"
           ].join("\n");
 
           const letters = [
@@ -747,272 +672,417 @@
             "O", "M", "U", "N"
           ];
           const vowels = new Set(["A", "E", "I", "O", "U"]);
-          const target = new Set();
+          const ans = new Set();
           for (let i = 0; i < 16; i++) {
             const r = Math.floor(i / 4) + 1;
             const c = (i % 4) + 1;
             if (r % 2 === 0 && c % 2 === 1 && vowels.has(letters[i])) {
-              target.add(i);
+              ans.add(i);
             }
           }
 
-          const flagged = new Set();
-          const layout = document.createElement("div");
-          layout.className = "cam-layout";
+          const marked = new Set();
+          const wrap = document.createElement("div");
+          wrap.className = "cam-wrap";
 
-          const grid = document.createElement("div");
-          grid.className = "cam-grid";
+          const matrix = document.createElement("div");
+          matrix.className = "cam-matrix";
 
           letters.forEach((ch, idx) => {
-            const tile = document.createElement("button");
-            tile.type = "button";
-            tile.className = "cam-tile";
-            tile.textContent = ch;
-            tile.onclick = () => {
-              if (flagged.has(idx)) {
-                flagged.delete(idx);
-                tile.classList.remove("flagged");
+            const slot = document.createElement("button");
+            slot.type = "button";
+            slot.className = "cam-slot";
+            slot.textContent = ch;
+            slot.onclick = () => {
+              if (marked.has(idx)) {
+                marked.delete(idx);
+                slot.classList.remove("marked");
               } else {
-                flagged.add(idx);
-                tile.classList.add("flagged");
+                marked.add(idx);
+                slot.classList.add("marked");
               }
             };
-            grid.appendChild(tile);
+            matrix.appendChild(slot);
           });
 
-          const noteBox = document.createElement("div");
-          noteBox.className = "log-feed";
-          noteBox.textContent = [
-            "L'S FIELD NOTES:",
-            "• Even rows = R2, R4",
-            "• Odd columns = C1, C3",
-            "• Vowels = A, E, I, O, U",
-            "• Blind spots = intersection of all three"
+          const memo = document.createElement("div");
+          memo.className = "memo-box";
+          memo.textContent = [
+            "L 的調查備忘：",
+            "· 偶數列：第 2 列、第 4 列",
+            "· 奇數欄：第 1 欄、第 3 欄",
+            "· 母音字母：A、E、I、O、U",
+            "· 三者交集即為監視盲區"
           ].join("\n");
 
-          layout.appendChild(grid);
-          layout.appendChild(noteBox);
+          wrap.appendChild(matrix);
+          wrap.appendChild(memo);
 
-          const footer = document.createElement("div");
-          footer.className = "footer-actions";
+          const bar = document.createElement("div");
+          bar.className = "action-bar";
 
-          const clearBtn = document.createElement("button");
-          clearBtn.type = "button";
-          clearBtn.className = "btn-ghost";
-          clearBtn.textContent = "reset grid";
-          clearBtn.onclick = () => {
-            flagged.clear();
-            grid.querySelectorAll(".cam-tile").forEach(t => t.classList.remove("flagged"));
+          const clr = document.createElement("button");
+          clr.type = "button";
+          clr.className = "btn-light";
+          clr.textContent = "清除標記";
+          clr.onclick = () => {
+            marked.clear();
+            matrix.querySelectorAll(".cam-slot").forEach(s => s.classList.remove("marked"));
           };
 
-          const lockBtn = document.createElement("button");
-          lockBtn.type = "button";
-          lockBtn.className = "btn-primary";
-          lockBtn.textContent = "confirm blind spots";
-          lockBtn.onclick = () => {
-            const ok = flagged.size === target.size && [...flagged].every(x => target.has(x));
-            if (ok) {
-              setTimeout(() => loadAct(2), 220);
-            } else {
-              if (!failMove("blind spot miss")) {
-                flagged.clear();
-                grid.querySelectorAll(".cam-tile").forEach(t => t.classList.remove("flagged"));
-              }
+          const go = document.createElement("button");
+          go.type = "button";
+          go.className = "btn-dark";
+          go.textContent = "確認盲區";
+          go.onclick = () => {
+            const pass = marked.size === ans.size && [...marked].every(x => ans.has(x));
+            if (pass) {
+              setTimeout(() => loadStage(2), 220);
+            } else if (!fail("監視盲區標記有誤")) {
+              marked.clear();
+              matrix.querySelectorAll(".cam-slot").forEach(s => s.classList.remove("marked"));
             }
           };
 
-          footer.appendChild(clearBtn);
-          footer.appendChild(lockBtn);
-          ws.appendChild(layout);
-          ws.appendChild(footer);
+          bar.appendChild(clr);
+          bar.appendChild(go);
+          area.appendChild(wrap);
+          area.appendChild(bar);
         }
 
-        /* ---------- ACT III: 打字審訊嫌疑人（抓出 S2 的破綻） ---------- */
-        else if (act === 2) {
-          story.textContent = [
-            "ACT III // DIRECT INTERROGATION",
-            "Type English questions to interrogate S1, S2, and S3.",
-            "Expose WHO has an impossible alibi for Kanto after 17:00,",
-            "select that suspect, and press accuse."
+        /* ---------- 第 3 關：打字審訊嫌疑人（抓出 S2 的破綻） ---------- */
+        else if (stage === 2) {
+          brief.textContent = [
+            "第三關 // 嫌疑人審訊室",
+            "你可以切換不同嫌疑人，直接打字向他們提問（中文或英文皆可）。",
+            "找出誰在 17:00 之後的關東行動與證詞出現矛盾，",
+            "選取該嫌疑人並按下「指控」。"
           ].join("\n");
 
           const suspects = {
             S1: {
-              name: "S1 · High Schooler",
-              intro: "S1: Ask where I was, what time I left, or who saw me.",
-              ask(q) {
-                if (/time|when|hour|17|18|evening|schedule/i.test(q)) {
-                  return "S1: I stayed at the Kanto library from 16:00 until 19:30.";
+              label: "S1 · 高中生",
+              hello: "S1：你可以問我幾點在、在哪裡，或是有沒有人看到我。",
+              reply(q) {
+                if (/幾點|時間|下午|晚上|傍晚|17|18|19|多久|離開/i.test(q)) {
+                  return "S1：我從 16:00 到 19:30 都在關東區的圖書館看書。";
                 }
-                if (/where|place|kanto|library/i.test(q)) {
-                  return "S1: At the library table near the window in Kanto.";
+                if (/哪裡|地點|位置|關東|圖書館/i.test(q)) {
+                  return "S1：我坐在關東圖書館靠窗的位子，一直沒離開。";
                 }
-                if (/alibi|witness|who|card|badge/i.test(q)) {
-                  return "S1: The front desk stamped my study slip at 18:15.";
+                if (/證人|作證|誰|證明|看到|卡|紀錄/i.test(q)) {
+                  return "S1：18:15 的時候圖書館櫃檯人員還在我的自習單上蓋了章。";
                 }
-                return "S1: Ask about my time, place, or witness.";
+                return "S1：問得具體一點吧，例如我在哪裡、幾點離開或有沒有人作證。";
               }
             },
             S2: {
-              name: "S2 · Task Force Analyst",
-              intro: "S2: My access logs are clear. Ask whatever you like.",
-              ask(q) {
-                if (/time|when|hour|17|18|19|evening/i.test(q)) {
-                  return "S2: I was inside the Kanto archive from 17:00 to 21:00.";
+              label: "S2 · 警視廳分析官",
+              hello: "S2：我的紀錄很乾淨，你想問什麼都可以。",
+              reply(q) {
+                if (/幾點|時間|下午|晚上|傍晚|17|18|19|20|多久/i.test(q)) {
+                  return "S2：我 17:00 到 21:00 都待在關東警視廳檔案室裡，一步也沒出去。";
                 }
-                if (/where|place|kanto|archive|door|badge|card|camera/i.test(q)) {
-                  return "S2: In the Kanto archive—though badge scans were offline after 17:30.";
+                if (/哪裡|地點|位置|關東|檔案|門|刷卡|門禁|監視/i.test(q)) {
+                  return "S2：在關東檔案室——不過 17:30 之後那邊的門禁刷卡機剛好斷線了。";
                 }
-                if (/alibi|witness|who|heart|note|kill/i.test(q)) {
-                  return "S2: Nobody was with me, yet I knew the exact minute each heart attack hit.";
+                if (/證人|作證|誰|證明|心臟|筆記|知道|時間點/i.test(q)) {
+                  return "S2：當時沒人在我旁邊，但我很清楚每一波心臟麻痺發作的精確分鐘數。";
                 }
-                return "S2: Ask about my alibi, badge access, or timeline.";
+                return "S2：如果你懷疑我，可以問我的時間、門禁紀錄或在場證明。";
               }
             },
             S3: {
-              name: "S3 · News Anchor",
-              intro: "S3: I was miles away on live television.",
-              ask(q) {
-                if (/time|when|hour|17|18|evening/i.test(q)) {
-                  return "S3: My broadcast ran live from 17:30 to 19:00.";
+              label: "S3 · 新聞主播",
+              hello: "S3：案發時我正在遠方播報現場新聞。",
+              reply(q) {
+                if (/幾點|時間|下午|晚上|傍晚|17|18|19|直播/i.test(q)) {
+                  return "S3：我的直播時段是 17:30 到 19:00。";
                 }
-                if (/where|place|kanto|kansai|studio/i.test(q)) {
-                  return "S3: In a Kansai studio, far from Kanto.";
+                if (/哪裡|地點|位置|關東|關西|攝影棚/i.test(q)) {
+                  return "S3：我在關西攝影棚，離關東很遠。";
                 }
-                if (/alibi|witness|who|crew/i.test(q)) {
-                  return "S3: Dozens of studio staff watched me on air.";
+                if (/證人|作證|誰|證明|團隊|工作人員/i.test(q)) {
+                  return "S3：整個直播過程都有攝影師、導播跟棚內工作人員看著我。";
                 }
-                return "S3: Ask about my location, broadcast time, or studio crew.";
+                return "S3：你可以問我在哪個地區、直播時間或工作人員。";
               }
             }
           };
 
           let curId = "S1";
-          let accused = null;
-          const history = {
-            S1: [suspects.S1.intro],
-            S2: [suspects.S2.intro],
-            S3: [suspects.S3.intro]
+          let targetId = null;
+          const logs = {
+            S1: [suspects.S1.hello],
+            S2: [suspects.S2.hello],
+            S3: [suspects.S3.hello]
           };
 
-          const tabRow = document.createElement("div");
-          tabRow.className = "suspect-bar";
+          const tabBar = document.createElement("div");
+          tabBar.className = "suspect-bar";
 
-          const chat = document.createElement("div");
-          chat.className = "chat-box";
+          const logBox = document.createElement("div");
+          logBox.className = "chat-log";
 
-          const qRow = document.createElement("div");
-          qRow.className = "input-line";
+          const askBar = document.createElement("div");
+          askBar.className = "ask-bar";
 
-          const qInput = document.createElement("input");
-          qInput.type = "text";
-          qInput.className = "text-q";
-          qInput.placeholder = "type a question (e.g. who was with you after 17:00?)";
+          const input = document.createElement("input");
+          input.type = "text";
+          input.className = "ask-input";
+          input.placeholder = "輸入問題，例如：你 18:00 在哪裡？門禁有紀錄嗎？";
 
-          const qBtn = document.createElement("button");
-          qBtn.type = "button";
-          qBtn.className = "btn-ghost";
-          qBtn.textContent = "ask";
+          const askBtn = document.createElement("button");
+          askBtn.type = "button";
+          askBtn.className = "btn-light";
+          askBtn.textContent = "提問";
 
-          function renderChat() {
-            chat.textContent = history[curId].join("\n");
-            chat.scrollTop = chat.scrollHeight;
+          function paintLog() {
+            logBox.textContent = logs[curId].join("\n");
+            logBox.scrollTop = logBox.scrollHeight;
           }
 
-          function submitQ() {
-            const txt = qInput.value.trim();
-            if (!txt) return;
-            history[curId].push(`L: ${txt}`);
-            history[curId].push(suspects[curId].ask(txt));
-            qInput.value = "";
-            renderChat();
+          function sendAsk() {
+            const q = input.value.trim();
+            if (!q) return;
+            logs[curId].push(`L：${q}`);
+            logs[curId].push(suspects[curId].reply(q));
+            input.value = "";
+            paintLog();
           }
 
-          qBtn.onclick = submitQ;
-          qInput.onkeydown = (e) => {
-            if (e.key === "Enter") submitQ();
+          askBtn.onclick = sendAsk;
+          input.onkeydown = (e) => {
+            if (e.key === "Enter") sendAsk();
           };
 
-          qRow.appendChild(qInput);
-          qRow.appendChild(qBtn);
+          askBar.appendChild(input);
+          askBar.appendChild(askBtn);
 
-          const suspectPickBar = document.createElement("div");
-          suspectPickBar.className = "suspect-bar";
+          const pickBar = document.createElement("div");
+          pickBar.className = "suspect-bar";
 
           ["S1", "S2", "S3"].forEach((id, idx) => {
-            const t = document.createElement("button");
-            t.type = "button";
-            t.className = "tab-chip" + (idx === 0 ? " active" : "");
-            t.textContent = suspects[id].name;
-            t.onclick = () => {
+            const tab = document.createElement("button");
+            tab.type = "button";
+            tab.className = "pill-btn" + (idx === 0 ? " active" : "");
+            tab.textContent = suspects[id].label;
+            tab.onclick = () => {
               curId = id;
-              tabRow.querySelectorAll(".tab-chip").forEach((el, i) => {
-                el.classList.toggle("active", i === idx);
+              tabBar.querySelectorAll(".pill-btn").forEach((b, i) => {
+                b.classList.toggle("active", i === idx);
               });
-              renderChat();
+              paintLog();
             };
-            tabRow.appendChild(t);
+            tabBar.appendChild(tab);
 
-            const pickBtn = document.createElement("button");
-            pickBtn.type = "button";
-            pickBtn.className = "tab-chip";
-            pickBtn.textContent = `target ${id}`;
-            pickBtn.onclick = () => {
-              accused = id;
-              suspectPickBar.querySelectorAll(".tab-chip").forEach(b => b.classList.remove("active"));
-              pickBtn.classList.add("active");
+            const pick = document.createElement("button");
+            pick.type = "button";
+            pick.className = "pill-btn";
+            pick.textContent = `鎖定 ${id}`;
+            pick.onclick = () => {
+              targetId = id;
+              pickBar.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+              pick.classList.add("active");
             };
-            suspectPickBar.appendChild(pickBtn);
+            pickBar.appendChild(pick);
           });
 
-          const footer = document.createElement("div");
-          footer.className = "footer-actions";
+          const bar = document.createElement("div");
+          bar.className = "action-bar";
 
           const accuseBtn = document.createElement("button");
           accuseBtn.type = "button";
-          accuseBtn.className = "btn-primary";
-          accuseBtn.textContent = "accuse";
+          accuseBtn.className = "btn-dark";
+          accuseBtn.textContent = "指控";
           accuseBtn.onclick = () => {
-            if (accused === "S2") {
-              setTimeout(() => loadAct(3), 220);
-            } else {
-              if (!failMove("wrong suspect")) {
-                accused = null;
-                suspectPickBar.querySelectorAll(".tab-chip").forEach(b => b.classList.remove("active"));
-              }
+            if (targetId === "S2") {
+              setTimeout(() => loadStage(3), 220);
+            } else if (!fail("指控對象與證詞矛盾不符")) {
+              targetId = null;
+              pickBar.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
             }
           };
 
-          footer.appendChild(suspectPickBar);
-          footer.appendChild(accuseBtn);
+          bar.appendChild(pickBar);
+          bar.appendChild(accuseBtn);
 
-          ws.appendChild(tabRow);
-          ws.appendChild(chat);
-          ws.appendChild(qRow);
-          ws.appendChild(footer);
-          renderChat();
+          area.appendChild(tabBar);
+          area.appendChild(logBox);
+          area.appendChild(askBar);
+          area.appendChild(bar);
+          paintLog();
         }
 
-        /* ---------- ACT IV: 最終四輪指認鎖（拼出 KIRA） ---------- */
-        else if (act === 3) {
-          story.textContent = [
-            "ACT IV // FINAL CONFRONTATION",
-            "Set the 4 rotors to the alias L has cornered:",
-            "1st: 11th letter of the alphabet",
-            "2nd: 9th letter of the alphabet",
-            "3rd: 18th letter of the alphabet",
-            "4th: 1st letter of the alphabet"
+        /* ---------- 第 4 關：假筆記規則矛盾 ---------- */
+        /* 設計：四條條文中恰有一條為真（其餘三條自相矛盾）：
+           - R1：R2 是真的。
+           - R2：R1 是假的。
+           - R3：R4 是真的。
+           - R4：R3 是真的。
+           若 R3=假、R4=假，且 R1=真、R2=假 => 恰有 1 條為真，唯一解為 R1。
+        */
+        else if (stage === 3) {
+          brief.textContent = [
+            "第四關 // 假筆記規則矛盾",
+            "筆記本裡寫了四條看似合理的規則，但其中「恰有一條是真的」，",
+            "其餘三條都是假的。請找出唯一沒有矛盾的那一條。"
+          ].join("\n");
+
+          const rules = [
+            { id: "R1", text: "R2 是真的。" },
+            { id: "R2", text: "R1 是假的。" },
+            { id: "R3", text: "R4 是真的。" },
+            { id: "R4", text: "R3 是真的。" }
+          ];
+          const chosen = new Set();
+
+          const grid = document.createElement("div");
+          grid.className = "card-grid";
+
+          rules.forEach(r => {
+            const card = document.createElement("div");
+            card.className = "option-card";
+            card.innerHTML = `<div class="card-head">${r.id}</div><div class="card-text">${r.text}</div>`;
+            card.onclick = () => {
+              if (chosen.has(r.id)) {
+                chosen.delete(r.id);
+                card.classList.remove("picked");
+              } else {
+                chosen.add(r.id);
+                card.classList.add("picked");
+              }
+            };
+            grid.appendChild(card);
+          });
+
+          const bar = document.createElement("div");
+          bar.className = "action-bar";
+
+          const clr = document.createElement("button");
+          clr.type = "button";
+          clr.className = "btn-light";
+          clr.textContent = "清除";
+          clr.onclick = () => {
+            chosen.clear();
+            grid.querySelectorAll(".option-card").forEach(c => c.classList.remove("picked"));
+          };
+
+          const go = document.createElement("button");
+          go.type = "button";
+          go.className = "btn-dark";
+          go.textContent = "驗證規則";
+          go.onclick = () => {
+            if (chosen.size === 1 && chosen.has("R1")) {
+              setTimeout(() => loadStage(4), 220);
+            } else if (!fail("規則推論出現矛盾")) {
+              chosen.clear();
+              grid.querySelectorAll(".option-card").forEach(c => c.classList.remove("picked"));
+            }
+          };
+
+          bar.appendChild(clr);
+          bar.appendChild(go);
+          area.appendChild(grid);
+          area.appendChild(bar);
+        }
+
+        /* ---------- 第 5 關：假名與字元陷阱 ---------- */
+        /* 條件：選出所有「英文字母數量剛好是 4 個」且「不包含字母 E」的代號：
+           - KIRA（4 個字母，無 E -> 選）
+           - LIND（4 個字母，無 E -> 選）
+           - NOTE（含 E -> 不選）
+           - SHINIGAMI（9 個字母 -> 不選）
+        */
+        else if (stage === 4) {
+          brief.textContent = [
+            "第五關 // 假名與字元陷阱",
+            "在混雜的代號與假名中，請挑出所有同時符合以下條件的項目：",
+            "1. 英文字母數量剛好是 4 個",
+            "2. 不包含字母 E（不分大小寫）"
+          ].join("\n");
+
+          const chips = [
+            { label: "KIRA", ok: true },
+            { label: "NOTE", ok: false },
+            { label: "LIND", ok: true },
+            { label: "SHINIGAMI", ok: false }
+          ];
+          const picked = new Set();
+
+          const row = document.createElement("div");
+          row.className = "chip-row";
+
+          chips.forEach(item => {
+            const el = document.createElement("button");
+            el.type = "button";
+            el.className = "eye-chip";
+            el.textContent = item.label;
+            el.onclick = () => {
+              if (picked.has(item.label)) {
+                picked.delete(item.label);
+                el.classList.remove("picked");
+              } else {
+                picked.add(item.label);
+                el.classList.add("picked");
+              }
+            };
+            row.appendChild(el);
+          });
+
+          const bar = document.createElement("div");
+          bar.className = "action-bar";
+
+          const clr = document.createElement("button");
+          clr.type = "button";
+          clr.className = "btn-light";
+          clr.textContent = "清除";
+          clr.onclick = () => {
+            picked.clear();
+            row.querySelectorAll(".eye-chip").forEach(c => c.classList.remove("picked"));
+          };
+
+          const go = document.createElement("button");
+          go.type = "button";
+          go.className = "btn-dark";
+          go.textContent = "篩選代號";
+          go.onclick = () => {
+            const want = chips.filter(x => x.ok).map(x => x.label);
+            const pass = picked.size === want.length && want.every(lbl => picked.has(lbl));
+            if (pass) {
+              setTimeout(() => loadStage(5), 220);
+            } else if (!fail("落入假名陷阱")) {
+              picked.clear();
+              row.querySelectorAll(".eye-chip").forEach(c => c.classList.remove("picked"));
+            }
+          };
+
+          bar.appendChild(clr);
+          bar.appendChild(go);
+          area.appendChild(row);
+          area.appendChild(bar);
+        }
+
+        /* ---------- 第 6 關：最終指認轉盤（拼出 KIRA） ---------- */
+        else if (stage === 5) {
+          brief.textContent = [
+            "第六關 // 最終指認對決",
+            "將四個字母轉盤調整到 L 鎖定的代號：",
+            "第 1 輪：英文字母表第 11 個字母",
+            "第 2 輪：英文字母表第 9 個字母",
+            "第 3 輪：英文字母表第 18 個字母",
+            "第 4 輪：英文字母表第 1 個字母"
           ].join("\n");
 
           const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
           const dials = [2, 14, 7, 11];
           const target = "KIRA";
 
-          const row = document.createElement("div");
-          row.className = "dial-set";
+          const group = document.createElement("div");
+          group.className = "rotor-group";
           const faces = [];
 
-          function refresh() {
+          function sync() {
             dials.forEach((v, i) => {
               faces[i].textContent = ABC[(v + 2600) % 26];
             });
@@ -1020,59 +1090,59 @@
 
           dials.forEach((_, idx) => {
             const col = document.createElement("div");
-            col.className = "dial-col";
+            col.className = "rotor-col";
 
             const up = document.createElement("button");
             up.type = "button";
-            up.className = "dial-btn";
+            up.className = "rotor-btn";
             up.textContent = "+";
 
             const face = document.createElement("div");
-            face.className = "dial-val";
+            face.className = "rotor-face";
             faces.push(face);
 
             const dn = document.createElement("button");
             dn.type = "button";
-            dn.className = "dial-btn";
+            dn.className = "rotor-btn";
             dn.textContent = "-";
 
             up.onclick = () => {
               dials[idx] = (dials[idx] + 1) % 26;
-              refresh();
+              sync();
             };
             dn.onclick = () => {
               dials[idx] = (dials[idx] + 25) % 26;
-              refresh();
+              sync();
             };
 
             col.appendChild(up);
             col.appendChild(face);
             col.appendChild(dn);
-            row.appendChild(col);
+            group.appendChild(col);
           });
 
-          refresh();
+          sync();
 
-          const footer = document.createElement("div");
-          footer.className = "footer-actions";
-          footer.style.justifyContent = "flex-end";
+          const bar = document.createElement("div");
+          bar.className = "action-bar";
+          bar.style.justifyContent = "flex-end";
 
-          const finalBtn = document.createElement("button");
-          finalBtn.type = "button";
-          finalBtn.className = "btn-primary";
-          finalBtn.textContent = "final accusation";
-          finalBtn.onclick = () => {
-            const word = dials.map(i => ABC[i]).join("");
-            if (word === target) {
-              openFinalWhy();
+          const go = document.createElement("button");
+          go.type = "button";
+          go.className = "btn-dark";
+          go.textContent = "最終指控";
+          go.onclick = () => {
+            const cur = dials.map(i => ABC[i]).join("");
+            if (cur === target) {
+              unlockWhy();
             } else {
-              failMove("accusation rejected");
+              fail("最終指認有誤");
             }
           };
 
-          footer.appendChild(finalBtn);
-          ws.appendChild(row);
-          ws.appendChild(footer);
+          bar.appendChild(go);
+          area.appendChild(group);
+          area.appendChild(bar);
         }
       }
     })();
