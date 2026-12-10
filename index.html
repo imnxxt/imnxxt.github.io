@@ -3,1158 +3,1062 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>L vs Kira AI — 全版都市心理推理</title>
+  <title>DEATH NOTE // L-00</title>
   <style>
     :root {
-      --bg: #eef2f6;
-      --panel: rgba(255, 255, 255, 0.9);
-      --panel-solid: #ffffff;
-      --surface-alt: #f1f5f9;
-      --border: rgba(20, 24, 32, 0.14);
-      --text-main: #111827;
-      --text-sub: #374151;
-      --text-dim: #6b7280;
-      --whisper: #9aa5b4;
-      --accent: #1d4ed8;
-      --danger: #dc2626;
-      --ok: #0f766e;
+      --bg: #f4f3ef;
+      --paper: rgba(255, 255, 255, 0.94);
+      --paper-solid: #ffffff;
+      --ink: #121212;
+      --muted: #666660;
+      --faint: #d2d1ca;
+      --hint: #b4b4ae;
+      --border: #1e1e1e;
+      --danger: #8e1919;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
     html, body {
-      width: 100vw;
-      height: 100vh;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #111;
+      color: var(--ink);
+      font-family: "Noto Serif TC", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", serif;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-      background: var(--bg);
-      color: var(--text-main);
-      -webkit-tap-highlight-color: transparent;
     }
 
-    /* ================= 開始畫面（只有一個 start） ================= */
-    #startScreen {
+    /* 1. 極簡開始畫面 */
+    #start-screen {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
+      background: #ffffff;
       display: flex;
-      justify-content: center;
       align-items: center;
-      background: var(--bg);
-      z-index: 30;
+      justify-content: center;
+      z-index: 500;
     }
 
-    .start-btn {
-      background: var(--panel-solid);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 15px 46px;
-      border-radius: 999px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.05rem;
-      letter-spacing: 0.2em;
+    #start-btn {
+      background: transparent;
+      color: #111;
+      border: 1px solid #111;
+      padding: 13px 44px;
+      font-size: 15px;
+      letter-spacing: 0.28em;
+      text-transform: lowercase;
       cursor: pointer;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-      transition: all 0.18s ease;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      transition: background 0.18s ease, color 0.18s ease;
     }
 
-    .start-btn:hover {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-      transform: translateY(-1px);
+    #start-btn:hover, #start-btn:active {
+      background: #111;
+      color: #fff;
     }
 
-    /* ================= 全版第一人稱城市舞台 ================= */
-    #gameScreen {
+    /* 2. 全版遊戲主舞台 */
+    #game-stage {
       display: none;
       position: fixed;
       inset: 0;
       width: 100vw;
       height: 100vh;
       overflow: hidden;
+      background: #e9e8e3;
     }
 
-    #cityCanvas {
-      position: absolute;
+    /* 全版第一人稱畫布 */
+    #fpv-canvas {
+      position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
       display: block;
       cursor: grab;
       touch-action: none;
     }
-    #cityCanvas:active { cursor: grabbing; }
 
-    .crosshair {
-      position: absolute;
-      left: 50%;
-      top: 46%;
-      width: 18px;
-      height: 18px;
-      transform: translate(-50%, -50%);
-      border: 1.5px solid rgba(17, 24, 39, 0.65);
-      border-radius: 50%;
+    #fpv-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* 微微暗角與卷宗顆粒感 */
+    #vignette {
+      position: fixed;
+      inset: 0;
       pointer-events: none;
+      background: radial-gradient(circle at center, transparent 52%, rgba(12, 12, 12, 0.22) 100%);
       z-index: 5;
     }
-    .crosshair::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 4px;
-      height: 4px;
-      transform: translate(-50%, -50%);
-      border-radius: 50%;
-      background: var(--accent);
-    }
 
-    /* 頂部 HUD */
-    .top-hud {
+    /* 頂部懸浮狀態列 */
+    #top-hud {
       position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
+      border-bottom: 1px solid var(--border);
       display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      pointer-events: none;
-      z-index: 10;
+      padding: 0 16px;
+      z-index: 30;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.06em;
     }
 
-    .hud-card {
-      pointer-events: auto;
-      background: var(--panel);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 14px;
+    .hud-left, .hud-right {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      gap: 14px;
     }
 
-    .stage-badge {
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text-dim);
-    }
-    .stage-badge.now {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
+    .l-mark {
+      font-family: "Times New Roman", Georgia, serif;
       font-weight: 700;
-    }
-    .stage-badge.pass {
-      background: #e6f4f1;
-      color: var(--ok);
-      border-color: #99d5c9;
-      font-weight: 600;
+      font-size: 20px;
+      line-height: 1;
+      border: 1px solid var(--ink);
+      padding: 2px 8px;
+      background: #fff;
     }
 
-    .status-read {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
-      color: var(--text-dim);
-    }
-    .status-read.warn {
-      color: var(--danger);
+    .phase-tag {
       font-weight: 700;
+      color: var(--ink);
     }
 
-    .target-pill {
-      position: fixed;
-      left: 50%;
-      top: 64px;
-      transform: translateX(-50%);
-      background: var(--panel);
-      backdrop-filter: blur(8px);
+    .hud-btn {
+      background: #fff;
       border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 6px 16px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      pointer-events: none;
-      z-index: 10;
-      white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-    }
-
-    /* 左下移動／轉向控制 */
-    .move-pad {
-      position: fixed;
-      left: 16px;
-      bottom: 248px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      z-index: 12;
-      user-select: none;
-    }
-
-    .pad-line {
-      display: flex;
-      gap: 5px;
-      justify-content: center;
-    }
-
-    .pad-key {
-      width: 42px;
-      height: 36px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      color: var(--text-main);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.78rem;
-      font-weight: 600;
+      color: var(--ink);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: inherit;
       cursor: pointer;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
-    }
-    .pad-key:hover { background: #ffffff; border-color: var(--text-main); }
-    .pad-key.wide { width: auto; padding: 0 12px; }
-    .pad-key.act {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
+      letter-spacing: 0.06em;
     }
 
-    /* 底部推理與 Kira AI 鬥智控制台 */
-    .bottom-dock {
+    .hud-btn:hover, .hud-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* 準星與目標提示 */
+    #crosshair {
       position: fixed;
-      left: 14px;
-      right: 14px;
-      bottom: 12px;
-      max-height: 230px;
-      background: var(--panel);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px 16px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      top: 50%;
+      left: 50%;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
       z-index: 15;
     }
 
-    .dock-scroll {
-      overflow-y: auto;
-      font-size: 0.84rem;
-      line-height: 1.72;
-      color: var(--text-sub);
-      white-space: pre-line;
-      max-height: 92px;
-      padding-right: 4px;
+    #crosshair::before, #crosshair::after {
+      content: "";
+      position: absolute;
+      background: rgba(18, 18, 18, 0.8);
     }
 
-    .suspect-strip {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    #crosshair::before { top: 10px; left: 0; width: 22px; height: 1px; }
+    #crosshair::after { top: 0; left: 10px; width: 1px; height: 22px; }
 
-    .sus-btn {
-      padding: 4px 12px;
-      border-radius: 999px;
+    #target-prompt {
+      position: fixed;
+      top: calc(50% + 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text-sub);
-      font-size: 0.76rem;
-      cursor: pointer;
+      padding: 4px 12px;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      display: none;
+      z-index: 20;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
     }
-    .sus-btn.active {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
+
+    /* 右上角迷你雷達 */
+    #radar-wrap {
+      position: fixed;
+      top: 56px;
+      right: 16px;
+      width: 118px;
+      height: 118px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      z-index: 25;
+      pointer-events: none;
+      transition: right 0.22s ease;
+    }
+
+    #radar-wrap.shifted {
+      right: 446px;
+    }
+
+    #radar-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* 左下角觸控/鍵盤輔助操控區 */
+    #fpv-controls {
+      position: fixed;
+      left: 16px;
+      bottom: 36px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      z-index: 25;
+    }
+
+    .ctrl-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 40px);
+      grid-template-rows: repeat(2, 36px);
+      gap: 4px;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ctrl-btn:active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    #inspect-btn {
+      height: 36px;
+      padding: 0 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    #inspect-btn:active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* 右側懸浮式調查卷宗與 Kira AI 審訊終端 */
+    #dossier-drawer {
+      position: fixed;
+      top: 44px;
+      right: 0;
+      bottom: 24px;
+      width: 430px;
+      max-width: 92vw;
+      background: var(--paper);
+      backdrop-filter: blur(8px);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 28;
+      transform: translateX(0);
+      transition: transform 0.22s ease;
+    }
+
+    #dossier-drawer.collapsed {
+      transform: translateX(100%);
+    }
+
+    #dossier-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: rgba(244, 243, 239, 0.9);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      padding: 9px 6px;
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      color: var(--muted);
+      font-family: inherit;
+    }
+
+    .tab-btn:last-child { border-right: none; }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--ink);
       font-weight: 700;
     }
 
-    .input-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .dock-input {
-      flex: 1;
-      min-width: 190px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      color: var(--text-main);
-    }
-    .dock-input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .btn-exec {
-      background: var(--text-main);
-      color: #ffffff;
-      border: 1px solid var(--text-main);
-      border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 0.8rem;
-      cursor: pointer;
-      letter-spacing: 0.05em;
-    }
-    .btn-exec:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .btn-ask {
-      background: #ffffff;
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: 999px;
+    /* Kira AI 心理狀態監控條（第二階段顯示） */
+    #kira-meter {
+      display: none;
       padding: 8px 14px;
-      font-size: 0.8rem;
-      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      background: #faf9f6;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
     }
-    .btn-ask:hover { background: var(--surface-alt); }
 
-    .tiny-hint {
-      font-size: 0.7rem;
-      color: var(--whisper);
-      line-height: 1.4;
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 5px;
+      background: #e2e1da;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #141414;
+      transition: width 0.3s ease;
+    }
+
+    #log-stream {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      font-size: 13.5px;
+      line-height: 1.68;
+      user-select: text;
+    }
+
+    .entry {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--faint);
+    }
+
+    .entry:last-child { border-bottom: none; }
+
+    .entry-meta {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .entry-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    .entry-body {
+      white-space: pre-wrap;
+      color: var(--ink);
+    }
+
+    .entry.system-alert .entry-body {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .entry.player-msg {
+      background: #f5f5f2;
+      padding: 8px 10px;
+      border: 1px solid #dcdbd4;
+    }
+
+    .entry.ai-msg {
+      border-left: 2.5px solid #141414;
+      padding-left: 11px;
+      background: rgba(250, 250, 248, 0.7);
+    }
+
+    /* 輸入終端 */
+    #input-area {
+      border-top: 1px solid var(--border);
+      padding: 10px 12px;
+      background: #f4f3ef;
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    #command-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 10px;
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 0 12px;
+      font-size: 12px;
+      cursor: pointer;
       white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .action-btn.primary {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* 底部極淡提示列 */
+    #stage-hint {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.94);
+      border-top: 1px solid #e2e1da;
+      display: flex;
+      align-items: center;
+      padding: 0 14px;
+      font-size: 11px;
+      color: var(--hint);
+      letter-spacing: 0.04em;
+      z-index: 35;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    /* 陷阱失敗畫面 */
-    #trapScreen {
+    /* Kira 陷阱失敗畫面 */
+    #trap-screen {
       display: none;
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
-      justify-content: center;
+      background: #0d0d0d;
+      color: #ecece8;
+      z-index: 600;
+      flex-direction: column;
       align-items: center;
-      background: var(--bg);
+      justify-content: center;
       padding: 24px;
       text-align: center;
-      z-index: 40;
     }
 
-    .trap-card {
-      background: #ffffff;
-      border: 1px solid #fecaca;
-      color: var(--danger);
-      padding: 30px 36px;
-      border-radius: 16px;
-      font-size: 0.96rem;
-      line-height: 1.9;
-      box-shadow: 0 12px 32px rgba(220, 38, 38, 0.08);
+    #trap-screen h1 {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 26px;
+      letter-spacing: 0.24em;
+      font-weight: 500;
+      margin: 0 0 14px 0;
+      color: #ffffff;
     }
 
-    /* ================= 終點畫面（純淨白底 + why?） ================= */
-    #finalWhy {
+    #trap-reason {
+      max-width: 460px;
+      font-size: 13.5px;
+      line-height: 1.75;
+      color: #b5b5ae;
+      margin-bottom: 26px;
+    }
+
+    #trap-note {
+      font-size: 12px;
+      color: #70706a;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    /* 終點純淨白底畫面 */
+    #end-screen {
       display: none;
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100vh;
-      justify-content: center;
-      align-items: center;
       background: #ffffff;
-      color: var(--text-main);
-      animation: fadeIn 0.6s ease;
-      user-select: none;
-      z-index: 50;
-    }
-    #finalWhy.unlocked { display: flex; }
-    #finalWhy p {
-      font-size: 1.65rem;
-      letter-spacing: 0.05em;
+      color: #111111;
+      z-index: 700;
+      align-items: center;
+      justify-content: center;
     }
 
-    .relock {
+    #why-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 28px;
+      letter-spacing: 0.14em;
+      font-weight: 400;
+    }
+
+    #lock-btn {
       position: fixed;
-      bottom: 16px;
       right: 18px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.72rem;
-      color: #b0b8c5;
+      bottom: 16px;
       background: transparent;
       border: none;
+      color: #d8d8d2;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      letter-spacing: 0.15em;
       cursor: pointer;
+      padding: 6px 8px;
     }
-    .relock:hover { color: var(--text-main); }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    #lock-btn:hover { color: #888882; }
+
+    @media (max-width: 820px) {
+      #radar-wrap.shifted { right: 16px; }
+      #dossier-drawer { width: 100vw; max-width: 100vw; height: 52vh; top: auto; border-left: none; border-top: 1px solid var(--border); }
+      #dossier-drawer.collapsed { transform: translateY(100%); }
+      #fpv-controls { bottom: 32px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 開始畫面：只有一個 start -->
-  <div id="startScreen">
-    <button class="start-btn" id="startBtn" type="button" onclick="window.__startCityGame && window.__startCityGame()">start</button>
+  <!-- 極簡開始畫面 -->
+  <div id="start-screen">
+    <button id="start-btn" type="button">start</button>
   </div>
 
-  <!-- 全版第一人稱都市推理畫面 -->
-  <div id="gameScreen">
-    <canvas id="cityCanvas"></canvas>
-    <div class="crosshair"></div>
+  <!-- 全版遊戲主舞台 -->
+  <div id="game-stage">
+    <canvas id="fpv-canvas"></canvas>
+    <div id="vignette"></div>
 
-    <div class="top-hud">
-      <div class="hud-card" id="stageBadges"></div>
-      <div class="hud-card">
-        <span class="status-read" id="statusRead"></span>
+    <!-- 頂部懸浮狀態列 -->
+    <div id="top-hud">
+      <div class="hud-left">
+        <span class="l-mark">L</span>
+        <span class="phase-tag" id="phase-badge">PHASE 01 // 現場物證推演</span>
+      </div>
+      <div class="hud-right">
+        <span id="evidence-count">EVIDENCE 0/4</span>
+        <span id="tolerance-display">容錯餘額: 3</span>
+        <button id="toggle-drawer-btn" class="hud-btn active" type="button">卷宗終端</button>
       </div>
     </div>
 
-    <div class="target-pill" id="targetPill">走近街頭物證調查，或拖曳／WASD／Q E 移動視角</div>
+    <!-- 準星與目標提示 -->
+    <div id="crosshair"></div>
+    <div id="target-prompt"></div>
 
-    <div class="move-pad">
-      <div class="pad-line">
-        <button class="pad-key" type="button" data-move="fwd">W</button>
-      </div>
-      <div class="pad-line">
-        <button class="pad-key" type="button" data-move="left">A</button>
-        <button class="pad-key" type="button" data-move="back">S</button>
-        <button class="pad-key" type="button" data-move="right">D</button>
-      </div>
-      <div class="pad-line">
-        <button class="pad-key wide" type="button" data-turn="-1">Q 左轉</button>
-        <button class="pad-key wide" type="button" data-turn="1">E 右轉</button>
-        <button class="pad-key wide act" type="button" id="inspectBtn">Space 調查</button>
-      </div>
+    <!-- 右上角迷你雷達 -->
+    <div id="radar-wrap" class="shifted">
+      <canvas id="radar-canvas" width="118" height="118"></canvas>
     </div>
 
-    <div class="bottom-dock">
-      <div class="dock-scroll" id="dockScroll"></div>
-      <div class="suspect-strip" id="suspectStrip" style="display:none;"></div>
-      <div class="input-bar" id="askBar" style="display:none;">
-        <input class="dock-input" id="askInput" type="text" placeholder="向目前對象打字提問、施壓或對質" />
-        <button class="btn-ask" id="askBtn" type="button">提問</button>
+    <!-- 左下角觸控/滑鼠輔助控制 -->
+    <div id="fpv-controls">
+      <div class="ctrl-pad">
+        <button class="ctrl-btn" data-act="turnL" title="左轉 (Q)">Q↺</button>
+        <button class="ctrl-btn" data-act="fwd" title="前進 (W)">W↑</button>
+        <button class="ctrl-btn" data-act="turnR" title="右轉 (E)">E↻</button>
+        <button class="ctrl-btn" data-act="left" title="左移 (A)">A←</button>
+        <button class="ctrl-btn" data-act="back" title="後退 (S)">S↓</button>
+        <button class="ctrl-btn" data-act="right" title="右移 (D)">D→</button>
       </div>
-      <div class="input-bar">
-        <input class="dock-input" id="deduceInput" type="text" placeholder="打字輸入你的推論或最終指認" />
-        <button class="btn-exec" id="deduceBtn" type="button">送出推論</button>
-      </div>
-      <p class="tiny-hint" id="tinyHint"></p>
+      <button id="inspect-btn" type="button">[SPACE] 調查物證</button>
     </div>
+
+    <!-- 右側懸浮式調查卷宗與 Kira AI 審訊終端 -->
+    <aside id="dossier-drawer">
+      <div id="dossier-tabs">
+        <button class="tab-btn active" data-tab="log" type="button">調查紀錄</button>
+        <button class="tab-btn" data-tab="evidence" type="button">已採集物證</button>
+        <button class="tab-btn" data-tab="suspects" type="button" id="tab-suspects" style="display:none;">嫌疑人檔案</button>
+      </div>
+
+      <div id="kira-meter">
+        <div class="meter-row">
+          <span id="kira-tone-label">KIRA AI 心理防線：從容偽裝</span>
+          <span id="kira-pressure-val">壓力 0%</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" id="kira-bar"></div></div>
+      </div>
+
+      <div id="log-stream"></div>
+
+      <div id="input-area">
+        <div class="input-row">
+          <input id="command-input" type="text" autocomplete="off" spellcheck="false" placeholder="輸入推論出的案件編號..." />
+          <button id="ask-btn" class="action-btn" type="button" style="display:none;">審訊提問</button>
+          <button id="submit-btn" class="action-btn primary" type="button">提交判定</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 底部極淡提示 -->
+    <div id="stage-hint">提示：在封鎖現場走動採集四項物證，交叉比對斷網區間、40 秒心臟麻痺延遲與物理極限規則，找出唯一成立的案件編號。</div>
   </div>
 
   <!-- 陷阱失敗畫面 -->
-  <div id="trapScreen">
-    <div class="trap-card">
-      Kira 的陷阱已經啟動，都市監控與調查紀錄被徹底抹除。<br>
-      L 在心理博弈中失去了最後的線索。<br>
-      重新整理頁面即可再次挑戰。
-    </div>
+  <div id="trap-screen">
+    <h1>HEART ATTACK</h1>
+    <div id="trap-reason">你的錯誤推論已暴露調查軌跡。Kira 完成了最後一筆書寫，40 秒倒數結束。</div>
+    <div id="trap-note">請重新整理頁面（F5 / Reload）以重置調查卷宗。</div>
   </div>
 
-  <!-- 終點：純淨畫面中央 why? -->
-  <div id="finalWhy">
-    <p>why?</p>
-    <button class="relock" onclick="location.reload()">lock</button>
+  <!-- 終點純淨白底畫面 -->
+  <div id="end-screen">
+    <div id="why-text">why?</div>
+    <button id="lock-btn" type="button">lock</button>
   </div>
 
-  <script>
-    (function () {
-      const MAX_MISTAKES = 3;
+<script>
+(function () {
+  "use strict";
 
-      const HINTS = [
-        "線索方向：走近不同街頭物證按 Space 或點擊調查；對照死因時間規則與門禁／監控斷線時段是否同時成立。",
-        "線索方向：Kira AI 會隨你的提問策略反擊——注意誰用未經證實的規則掩護行蹤，並抓出矛盾。",
-        "線索方向：把字母序數（11、9、18、1）拼出最終代號。"
-      ];
+  // =========================
+  // 1. 狀態與案件資料庫
+  // =========================
+  const STATE = {
+    started: false,
+    phase: 1,
+    errors: 0,
+    maxErrors: 3,
+    activeTab: "log",
+    drawerOpen: true,
+    inspectedIds: new Set(),
+    logHistory: [],
+    selectedSuspect: "S-02",
+    kira: {
+      pressure: 0,
+      exposed: new Set(),
+      turns: 0,
+      baitActive: false
+    }
+  };
 
-      let stage = 0;
-      let mistakes = 0;
-      let locked = false;
-      let started = false;
-      let lastTime = performance.now();
+  const MAP_SIZE = 10;
+  const WORLD_MAP = [
+    [1,1,1,1,1,1,1,1,1,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,1,0,0,1,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,1,0,0,1,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,0,0,0,0,0,0,0,0,1],
+    [1,1,1,1,1,1,1,1,1,1]
+  ];
 
-      // 城市座標系（X: 0..24, Y: 0..24），中央為十字路口與大道
-      const player = {
-        x: 12.0,
-        y: 19.5,
-        angle: -Math.PI / 2,
-        bobPhase: 0
-      };
+  const player = { x: 5.0, y: 7.8, angle: -Math.PI / 2, fov: Math.PI / 3 };
 
-      const keys = new Set();
-      let dragging = false;
-      let lastPointerX = 0;
-      const inspected = new Set();
+  const EVIDENCES = [
+    {
+      id: "EV-01",
+      code: "E1",
+      name: "死神筆記殘頁（規則第 I / XIII 條）",
+      x: 2.1, y: 2.1,
+      detail:
+        "【物證 EV-01｜死神筆記殘頁】\n" +
+        "• 規則原文：『名字被寫入此筆記本的人類將會死亡。若未寫明死因，40 秒後一律死於心臟麻痺。』\n" +
+        "• 規則補充：『書寫死因須符合物理極限；若寫下不可能實現的死因，該條件無效並自動轉為心臟麻痺。』\n" +
+        "• 頁緣偽規則（墨水較新、筆壓異常）：『若連續 13 日未寫入名字，持有者將死亡。』——筆跡鑑定為人為偽造的免責藉口。"
+    },
+    {
+      id: "EV-02",
+      code: "E2",
+      name: "B3 門禁刷卡終端",
+      x: 7.9, y: 2.1,
+      detail:
+        "【物證 EV-02｜B3 封鎖區門禁終端】\n" +
+        "• 23:10:00 — 系統排程自動斷網維護，門禁物理鎖死至 23:25:00。\n" +
+        "• 進出刷卡紀錄：\n" +
+        "  - 23:08:14 [S-01 霧島 怜] 刷卡離開 B3 區（大廳安檢影像佐證）。\n" +
+        "  - 23:09:40 [S-02 久遠 誠] 刷卡進入 B3 區（斷網期間獨自受困於內）。\n" +
+        "  - 23:14:22 [S-03 朝倉 律] 由外部刷卡進入失敗（門禁拒絕）。"
+    },
+    {
+      id: "EV-03",
+      code: "E3",
+      name: "案件時間軸白板",
+      x: 2.1, y: 5.1,
+      detail:
+        "【物證 EV-03｜四起異常死亡案件白板】\n" +
+        "• [CASE-401] 23:05 心臟麻痺。死者當時正在車站直播，但筆記持有者 23:04 雙手被銬且無影像接觸。\n" +
+        "• [CASE-409] 23:12 心臟麻痺。法醫確認死前 40 秒區間（23:11:15–23:11:20）有內部影像訊號傳入 B3 區。\n" +
+        "• [CASE-413] 23:13 記載死因為『密室中同時於巴黎鐵塔頂端墜落』——違反物理極限，該案卷編號已作廢。\n" +
+        "• [CASE-418] 23:30 記載死於特定車輛撞擊，但該車於 22:50 已被警方扣押報廢。"
+    },
+    {
+      id: "EV-04",
+      code: "E4",
+      name: "監控中繼站日誌",
+      x: 7.9, y: 5.1,
+      detail:
+        "【物證 EV-04｜監控中繼站日誌】\n" +
+        "• 23:11:15 — B3 區內部 04 號攝影機（拘留室畫面）被鏡像轉發至一組內建口袋型螢幕。\n" +
+        "• 該螢幕電池序號為『NO.09』，僅配發給當時身處 B3 區內部的值班技術員。\n" +
+        "• 調查備註：『要執行制裁，必須同時知曉對方的姓名，並在腦海中浮現其長相。』"
+    }
+  ];
 
-      // 都市建築群（用於 3D 透視投影與迷你地圖）
-      const buildings = [
-        { x: 3.5, y: 4.5, w: 5.0, d: 5.0, h: 48, color: "#9aa8bc", accent: "#64748b" },
-        { x: 16.5, y: 4.5, w: 5.0, d: 5.0, h: 58, color: "#8e9db2", accent: "#475569" },
-        { x: 3.5, y: 15.0, w: 5.0, d: 4.5, h: 42, color: "#a4b1c4", accent: "#64748b" },
-        { x: 16.5, y: 15.0, w: 5.0, d: 4.5, h: 52, color: "#93a2b7", accent: "#475569" }
-      ];
+  const SUSPECTS = {
+    "S-01": {
+      id: "S-01", name: "霧島 怜", role: "外部情報分析官", isKira: false,
+      alibi: "23:08:14 刷卡離開 B3 區，23:11 位於地面大廳安檢通道。"
+    },
+    "S-02": {
+      id: "S-02", name: "久遠 誠", role: "B3 機房值班技術員", isKira: true,
+      alibi: "23:09:40 進入 B3 區後遇上斷網鎖死，宣稱全程檢修機櫃、無法接觸外界，並援引『13 日規則』自證清白。"
+    },
+    "S-03": {
+      id: "S-03", name: "朝倉 律", role: "現場外圍警備組長", isKira: false,
+      alibi: "23:14:22 試圖刷卡進入 B3 區失敗，走廊監視器全程拍下其行蹤。"
+    }
+  };
 
-      // 街頭可調查物證
-      const clues = [
-        {
-          id: "note",
-          name: "掉落的筆記殘頁",
-          x: 9.2,
-          y: 11.2,
-          color: "#1e293b",
-          kind: "note",
-          text: [
-            "【街角掉落的筆記殘頁】",
-            "· 若未寫明死因，默認為「心臟麻痺」。",
-            "· 若寫明死因，須在「40 秒內」發生；若為心臟麻痺，則在「6 分鐘 40 秒內」發生。",
-            "· 案件 C1（18:05・門禁正常・寫明「墜樓」但 9 分鐘後才墜樓）",
-            "· 案件 C2（18:22・門禁正常・未寫明死因・心臟麻痺）",
-            "· 案件 C3（18:40・門禁斷線・心臟麻痺）",
-            "· 案件 C4（19:15・門禁正常・寫明「心臟麻痺」・2 分鐘後發作）"
-          ].join("\n")
-        },
-        {
-          id: "gate",
-          name: "十字路口門禁終端",
-          x: 14.8,
-          y: 11.2,
-          color: "#1d4ed8",
-          kind: "gate",
-          text: [
-            "【十字路口門禁與封鎖紀錄】",
-            "· 18:00 至 19:30 街區門禁正常運作；18:35 至 18:50 曾短暫斷線。",
-            "· 調查組判定：凡發生在「門禁斷線時段（18:35～18:50）」的案件，現場進出紀錄皆無法排除外部干擾。"
-          ].join("\n")
-        },
-        {
-          id: "board",
-          name: "都市案情看板",
-          x: 9.2,
-          y: 14.2,
-          color: "#0f766e",
-          kind: "board",
-          text: [
-            "【都市案情時間軸看板】",
-            "· C1：18:05 紀錄寫下「墜樓」，法醫確認 18:14 才墜樓（超過 40 秒規則）。",
-            "· C2：18:22 紀錄未填寫死因，18:22 突發心臟麻痺；當時門禁正常。",
-            "· C3：18:40 突發心臟麻痺；恰逢 18:35～18:50 門禁斷線。",
-            "· C4：19:15 紀錄寫下「心臟麻痺」，19:17 發作（在 6 分鐘 40 秒內）；當時門禁正常。"
-          ].join("\n")
-        },
-        {
-          id: "cam",
-          name: "高架監視中繼柱",
-          x: 14.8,
-          y: 14.2,
-          color: "#7c3aed",
-          kind: "cam",
-          text: [
-            "【高架監視中繼柱】",
-            "· 只有「符合筆記死因時間規則」且「發生在門禁正常時段」的案件，才被列入 Kira 有效作案名單。",
-            "· 推算出符合條件的案件編號後，在下方輸入推論。"
-          ].join("\n")
+  // DOM 參照
+  const startScreen = document.getElementById("start-screen");
+  const startBtn = document.getElementById("start-btn");
+  const gameStage = document.getElementById("game-stage");
+  const fpvCanvas = document.getElementById("fpv-canvas");
+  const fpvCtx = fpvCanvas.getContext("2d");
+  const radarCanvas = document.getElementById("radar-canvas");
+  const radarCtx = radarCanvas.getContext("2d");
+  const radarWrap = document.getElementById("radar-wrap");
+  const targetPrompt = document.getElementById("target-prompt");
+  const dossierDrawer = document.getElementById("dossier-drawer");
+  const toggleDrawerBtn = document.getElementById("toggle-drawer-btn");
+  const logStream = document.getElementById("log-stream");
+  const commandInput = document.getElementById("command-input");
+  const submitBtn = document.getElementById("submit-btn");
+  const askBtn = document.getElementById("ask-btn");
+  const phaseBadge = document.getElementById("phase-badge");
+  const evidenceCountEl = document.getElementById("evidence-count");
+  const toleranceDisplay = document.getElementById("tolerance-display");
+  const stageHint = document.getElementById("stage-hint");
+  const tabSuspects = document.getElementById("tab-suspects");
+  const kiraMeter = document.getElementById("kira-meter");
+  const kiraToneLabel = document.getElementById("kira-tone-label");
+  const kiraPressureVal = document.getElementById("kira-pressure-val");
+  const kiraBar = document.getElementById("kira-bar");
+  const trapScreen = document.getElementById("trap-screen");
+  const trapReason = document.getElementById("trap-reason");
+  const endScreen = document.getElementById("end-screen");
+  const lockBtn = document.getElementById("lock-btn");
+
+  // =========================
+  // 2. 日誌與介面控制
+  // =========================
+  function setDrawer(open) {
+    STATE.drawerOpen = open;
+    dossierDrawer.classList.toggle("collapsed", !open);
+    toggleDrawerBtn.classList.toggle("active", open);
+    radarWrap.classList.toggle("shifted", open);
+  }
+
+  function appendLog(type, meta, title, body) {
+    STATE.logHistory.push({ type, meta, title, body });
+    if (STATE.activeTab === "log") renderLogStream();
+  }
+
+  function renderLogStream() {
+    logStream.innerHTML = "";
+    if (STATE.activeTab === "log") {
+      STATE.logHistory.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "entry " + (item.type || "");
+        if (item.meta) {
+          const m = document.createElement("div");
+          m.className = "entry-meta";
+          m.textContent = item.meta;
+          div.appendChild(m);
         }
-      ];
-
-      // Kira AI 心理狀態（S3 為 Kira AI）
-      const kiraAI = {
-        pressure: 0,
-        rounds: 0,
-        defensive: false,
-        accusedWrong: []
-      };
-
-      function replySuspect(id, q) {
-        const text = q.trim();
-        if (id === "S1") {
-          if (/s3|假|規則|13天|矛盾|藉口/i.test(text)) {
-            return "S1：S3 一直在拿『沒人驗證過的規則』當擋箭牌，但規則本身沒有任何紀錄佐證。";
-          }
-          if (/幾點|時間|18|19|值班|監視/i.test(text)) {
-            return "S1：我 18:00 到 19:30 都在街區監控中心值班，值班日誌有刷卡紀錄。";
-          }
-          return "S1：我只負責監控畫面，你可以去追問其他人。";
+        if (item.title) {
+          const t = document.createElement("div");
+          t.className = "entry-title";
+          t.textContent = item.title;
+          div.appendChild(t);
         }
-        if (id === "S2") {
-          if (/s3|假|規則|13天|矛盾|藉口/i.test(text)) {
-            return "S2：那條規則是 S3 自己提出來的，他想用它讓大家不敢懷疑他的不在場證明。";
-          }
-          if (/幾點|時間|18|19|地下|測試/i.test(text)) {
-            return "S2：18:15 到 19:00 我在地下機房測試設備，現場有技術員在場。";
-          }
-          return "S2：我的時間線很清楚，真正靠話術轉移焦點的是 S3。";
+        const b = document.createElement("div");
+        b.className = "entry-body";
+        b.textContent = item.body;
+        div.appendChild(b);
+        logStream.appendChild(div);
+      });
+      logStream.scrollTop = logStream.scrollHeight;
+    } else if (STATE.activeTab === "evidence") {
+      if (STATE.inspectedIds.size === 0) {
+        logStream.innerHTML = '<div class="entry"><div class="entry-body" style="color:#666;">尚未採集現場物證。請移動並對準場內編號標記柱（E1–E4）按 [SPACE] 或點擊調查。</div></div>';
+        return;
+      }
+      EVIDENCES.forEach(ev => {
+        if (STATE.inspectedIds.has(ev.id)) {
+          const div = document.createElement("div");
+          div.className = "entry";
+          div.innerHTML = `<div class="entry-meta">${ev.id}</div><div class="entry-title">${ev.name}</div><div class="entry-body">${ev.detail}</div>`;
+          logStream.appendChild(div);
         }
-        if (id === "S4") {
-          if (/s3|假|規則|13天|矛盾|藉口/i.test(text)) {
-            return "S4：如果只要寫出一條假規則就能免除嫌疑，那調查就沒有意義了。";
-          }
-          if (/幾點|時間|17|18|19|會議|錄音/i.test(text)) {
-            return "S4：我 17:50 到 19:20 都在會議室開會，有完整錄音。";
-          }
-          return "S4：你可以再仔細檢視 S3 的說詞邏輯。";
-        }
-
-        // id === "S3" -> Kira AI 本體
-        kiraAI.pressure++;
-        kiraAI.rounds++;
-        if (/假|規則|13天|矛盾|藉口|證據|漏洞|謊/i.test(text)) {
-          kiraAI.defensive = true;
-          if (kiraAI.pressure >= 3) {
-            return "S3（Kira AI）：你居然順著這條線追過來了……L，就算你看出那條規則是偽造的，你能證明『寫出規則的人』就是執行者嗎？別太自滿。";
-          }
-          return "S3（Kira AI）：規則既然寫在那裡，你怎麼能武斷說它是假的？或許你才是被表象誘導的那個人。";
-        }
-        if (/幾點|時間|18|19|離開|不在場|證明/i.test(text)) {
-          return kiraAI.defensive
-            ? "S3（Kira AI）：我 18:20 離開街區了又怎樣？你手邊有直接拍到我下手的畫面嗎？"
-            : "S3（Kira AI）：我 18:20 離開街區，但只要符合規則，這並不構成嫌疑。你打算指控誰？";
-        }
-        if (/你|kira|兇手|指認|抓/i.test(text)) {
-          return "S3（Kira AI）：L，你每次逼近一步，都是在替我測試你的推理極限。想指控就出手，別只用問句試探。";
-        }
-        return kiraAI.pressure > 1
-          ? "S3（Kira AI）：你問得越來越針對了。不過在沒有確切指認前，一切都只是你的假設。"
-          : "S3（Kira AI）：很有意思的切入點。你想從我的時間、規則，還是別人的證詞開始？";
-      }
-
-      let curSus = "S1";
-      const susLogs = {
-        S1: ["S1：你可以問我任何問題。"],
-        S2: ["S2：有什麼想問的就問吧。"],
-        S3: ["S3（Kira AI）：我的不在場證明很完整，你想問什麼？"],
-        S4: ["S4：請開始提問。"]
-      };
-
-      function resizeCanvas() {
-        const canvas = document.getElementById("cityCanvas");
-        if (!canvas) return;
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
-      }
-
-      window.addEventListener("resize", resizeCanvas);
-
-      function startCityGame() {
-        if (started) return;
-        started = true;
-        resizeCanvas();
-        document.getElementById("startScreen").style.display = "none";
-        document.getElementById("gameScreen").style.display = "block";
-        setupStage();
-        lastTime = performance.now();
-        requestAnimationFrame(loop);
-      }
-
-      window.__startCityGame = startCityGame;
-
-      const startBtn = document.getElementById("startBtn");
-      if (startBtn) {
-        startBtn.addEventListener("click", startCityGame);
-        startBtn.addEventListener("pointerup", startCityGame);
-      }
-
-      function renderBadges() {
-        const titles = [
-          "01 都市物證與規則",
-          "02 Kira AI 心理鬥智",
-          "03 最終代號指認"
-        ];
-        document.getElementById("stageBadges").innerHTML = titles.map((t, i) => {
-          let cls = "stage-badge";
-          if (i < stage) cls += " pass";
-          else if (i === stage) cls += " now";
-          return `<span class="${cls}">${t}</span>`;
-        }).join("");
-      }
-
-      function setStatus(txt, isWarn) {
-        const el = document.getElementById("statusRead");
-        el.classList.toggle("warn", !!isWarn);
-        el.textContent = txt;
-      }
-
-      function triggerTrap(msg) {
-        mistakes++;
-        const left = MAX_MISTAKES - mistakes;
-        if (left <= 0) {
-          locked = true;
-          document.getElementById("gameScreen").style.display = "none";
-          document.getElementById("trapScreen").style.display = "flex";
-          return true;
-        }
-        setStatus(`${msg} · 剩餘容錯 ${left} 次`, true);
-        return false;
-      }
-
-      function openFinalWhy() {
-        document.getElementById("gameScreen").style.display = "none";
-        const f = document.getElementById("finalWhy");
-        f.style.display = "flex";
-        f.classList.add("unlocked");
-      }
-
-      function setupStage() {
-        renderBadges();
-        setStatus(`階段 ${stage + 1} / 3 · 剩餘容錯 ${MAX_MISTAKES - mistakes}`, false);
-        document.getElementById("tinyHint").textContent = HINTS[stage] || "";
-
-        const scroll = document.getElementById("dockScroll");
-        const susStrip = document.getElementById("suspectStrip");
-        const askBar = document.getElementById("askBar");
-        const dedInp = document.getElementById("deduceInput");
-
-        if (stage === 0) {
-          susStrip.style.display = "none";
-          askBar.style.display = "none";
-          dedInp.placeholder = "輸入符合死因規則與門禁條件的案件編號";
-          scroll.textContent = [
-            "你在都市十字路口的第一人稱視角中。走近四處街頭物證按 Space 或點擊調查，",
-            "將時間、門禁與死因規則比對後，在下方輸入你的推論結果。"
-          ].join("\n");
-        } else if (stage === 1) {
-          susStrip.style.display = "flex";
-          askBar.style.display = "flex";
-          dedInp.placeholder = "輸入你鎖定的嫌疑人代號";
-          buildSuspects();
-          paintSusLog();
-        } else if (stage === 2) {
-          susStrip.style.display = "none";
-          askBar.style.display = "none";
-          dedInp.placeholder = "輸入最終鎖定的代號";
-          scroll.textContent = [
-            "【最終推演卷宗】",
-            "· 第 1 個字母：英文字母表第 11 個字母",
-            "· 第 2 個字母：英文字母表第 9 個字母",
-            "· 第 3 個字母：英文字母表第 18 個字母",
-            "· 第 4 個字母：英文字母表第 1 個字母",
-            "",
-            "輸入最終代號並送出。"
-          ].join("\n");
-        }
-      }
-
-      function buildSuspects() {
-        const susStrip = document.getElementById("suspectStrip");
-        susStrip.innerHTML = "";
-        ["S1", "S2", "S3", "S4"].forEach((id) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "sus-btn" + (id === curSus ? " active" : "");
-          b.textContent = id;
-          b.onclick = () => {
-            curSus = id;
-            susStrip.querySelectorAll(".sus-btn").forEach((el) => {
-              el.classList.toggle("active", el.textContent === id);
-            });
-            paintSusLog();
-          };
-          susStrip.appendChild(b);
+      });
+    } else if (STATE.activeTab === "suspects") {
+      Object.values(SUSPECTS).forEach(s => {
+        const div = document.createElement("div");
+        div.className = "entry";
+        const mark = STATE.selectedSuspect === s.id ? " [當前審訊中]" : "";
+        div.innerHTML =
+          `<div class="entry-meta">CODE: ${s.id}${mark}</div>` +
+          `<div class="entry-title">${s.name} — ${s.role}</div>` +
+          `<div class="entry-body">供詞：${s.alibi}\n（點擊切換審訊對象）</div>`;
+        div.style.cursor = "pointer";
+        div.addEventListener("click", () => {
+          STATE.selectedSuspect = s.id;
+          STATE.activeTab = "log";
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "log"));
+          appendLog("system", "TARGET SWITCH", `鎖定審訊對象：${s.id} ${s.name}`, "請打字提出你的詰問，或直接輸入嫌疑人代號（S-01 / S-02 / S-03）提交判定。");
         });
+        logStream.appendChild(div);
+      });
+    }
+  }
+
+  function updateHUD() {
+    evidenceCountEl.textContent = `EVIDENCE ${STATE.inspectedIds.size}/${EVIDENCES.length}`;
+    const left = Math.max(0, STATE.maxErrors - STATE.errors);
+    toleranceDisplay.textContent = `容錯餘額: ${left}`;
+    toleranceDisplay.style.color = left <= 1 ? "var(--danger)" : "var(--ink)";
+  }
+
+  function registerMistake(msg) {
+    STATE.errors += 1;
+    updateHUD();
+    if (STATE.errors >= STATE.maxErrors) {
+      trapReason.textContent = msg + " 你的假名與行為模式已被 Kira 逆向鎖定。";
+      trapScreen.style.display = "flex";
+      return true;
+    }
+    appendLog("system-alert", `WARNING // ERROR ${STATE.errors}/${STATE.maxErrors}`, "推論遭反駁", `${msg}\n剩餘容錯次數：${STATE.maxErrors - STATE.errors}。`);
+    return false;
+  }
+
+  // =========================
+  // 3. 全版第一人稱 Raycasting 引擎
+  // =========================
+  function resizeFPV() {
+    fpvCanvas.width = window.innerWidth;
+    fpvCanvas.height = window.innerHeight;
+  }
+
+  function castRay(angle) {
+    const sin = Math.sin(angle), cos = Math.cos(angle);
+    let dist = 0, step = 0.028, maxDist = 14;
+    while (dist < maxDist) {
+      dist += step;
+      const rx = player.x + cos * dist;
+      const ry = player.y + sin * dist;
+      const mx = Math.floor(rx), my = Math.floor(ry);
+      if (mx < 0 || mx >= MAP_SIZE || my < 0 || my >= MAP_SIZE || WORLD_MAP[my][mx] === 1) {
+        const fx = rx - mx, fy = ry - my;
+        const side = (fx < 0.04 || fx > 0.96) ? 1 : 0;
+        const texU = side ? fy : fx;
+        return { dist, side, texU };
       }
+    }
+    return { dist: maxDist, side: 0, texU: 0 };
+  }
 
-      function paintSusLog() {
-        const scroll = document.getElementById("dockScroll");
-        scroll.textContent = susLogs[curSus].join("\n");
-        scroll.scrollTop = scroll.scrollHeight;
-      }
-
-      function findNearestClue() {
-        let best = null;
-        let bestDist = 3.0;
-        for (const c of clues) {
-          const d = Math.hypot(c.x - player.x, c.y - player.y);
-          if (d < bestDist) {
-            bestDist = d;
-            best = c;
-          }
-        }
-        return best;
-      }
-
-      function inspectClue() {
-        if (stage !== 0) return;
-        const c = findNearestClue();
-        const scroll = document.getElementById("dockScroll");
-        if (!c) {
-          scroll.textContent = "附近沒有可調查的街頭物證，請走近發光的物證點或標誌。";
-          return;
-        }
-        inspected.add(c.id);
-        scroll.textContent = c.text;
-        scroll.scrollTop = 0;
-      }
-
-      function submitDeduction() {
-        if (locked) return;
-        const inp = document.getElementById("deduceInput");
-        const val = inp.value.trim().toUpperCase();
-        if (!val) return;
-
-        if (stage === 0) {
-          const tokens = val.split(/[^A-Z0-9]+/).filter(Boolean);
-          const uniq = [...new Set(tokens)].sort();
-          if (uniq.length === 2 && uniq[0] === "C2" && uniq[1] === "C4") {
-            inp.value = "";
-            stage = 1;
-            setupStage();
-          } else if (!triggerTrap("案件推論與線索不符")) {
-            inp.value = "";
-          }
-        } else if (stage === 1) {
-          if (val === "S3") {
-            inp.value = "";
-            stage = 2;
-            setupStage();
-          } else {
-            kiraAI.accusedWrong.push(val);
-            if (!triggerTrap(`Kira AI 反制：${val} 並非真兇`)) {
-              inp.value = "";
-            }
-          }
-        } else if (stage === 2) {
-          if (val === "KIRA") {
-            openFinalWhy();
-          } else {
-            triggerTrap("最終代號未命中目標");
-          }
+  function getTargetedEvidence() {
+    let best = null, bestDist = 2.8;
+    for (const ev of EVIDENCES) {
+      const dx = ev.x - player.x, dy = ev.y - player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > bestDist) continue;
+      let diff = Math.atan2(dy, dx) - player.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) < 0.24) {
+        const wall = castRay(Math.atan2(dy, dx));
+        if (wall.dist >= dist - 0.15) {
+          best = ev;
+          bestDist = dist;
         }
       }
+    }
+    return best;
+  }
 
-      document.getElementById("deduceBtn").addEventListener("click", submitDeduction);
-      document.getElementById("deduceInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") submitDeduction();
-      });
+  function renderFPV() {
+    const w = fpvCanvas.width, h = fpvCanvas.height;
 
-      document.getElementById("askBtn").addEventListener("click", () => {
-        if (stage !== 1) return;
-        const askInp = document.getElementById("askInput");
-        const q = askInp.value.trim();
-        if (!q) return;
-        susLogs[curSus].push(`L：${q}`);
-        susLogs[curSus].push(replySuspect(curSus, q));
-        askInp.value = "";
-        paintSusLog();
-      });
+    // 漸層天花板與地板（冷峻調查空間感）
+    const ceilGrad = fpvCtx.createLinearGradient(0, 0, 0, h / 2);
+    ceilGrad.addColorStop(0, "#d7d6d0");
+    ceilGrad.addColorStop(1, "#ecebe6");
+    fpvCtx.fillStyle = ceilGrad;
+    fpvCtx.fillRect(0, 0, w, h / 2);
 
-      document.getElementById("askInput").addEventListener("keydown", (e) => {
-        if (e.key === "Enter") document.getElementById("askBtn").click();
-      });
+    const floorGrad = fpvCtx.createLinearGradient(0, h / 2, 0, h);
+    floorGrad.addColorStop(0, "#deddd7");
+    floorGrad.addColorStop(1, "#c9c8c0");
+    fpvCtx.fillStyle = floorGrad;
+    fpvCtx.fillRect(0, h / 2, w, h / 2);
 
-      document.getElementById("inspectBtn").addEventListener("click", inspectClue);
+    const numRays = Math.min(w, 420);
+    const colW = w / numRays;
+    const zBuf = new Array(numRays);
 
-      document.querySelectorAll("[data-move]").forEach((btn) => {
-        const dir = btn.getAttribute("data-move");
-        btn.addEventListener("pointerdown", () => keys.add("move:" + dir));
-        btn.addEventListener("pointerup", () => keys.delete("move:" + dir));
-        btn.addEventListener("pointerleave", () => keys.delete("move:" + dir));
-      });
+    for (let i = 0; i < numRays; i++) {
+      const camX = (2 * i) / numRays - 1;
+      const rayAngle = player.angle + Math.atan(camX * Math.tan(player.fov / 2));
+      const hit = castRay(rayAngle);
+      const perp = Math.max(0.12, hit.dist * Math.cos(rayAngle - player.angle));
+      zBuf[i] = perp;
 
-      document.querySelectorAll("[data-turn]").forEach((btn) => {
-        const t = Number(btn.getAttribute("data-turn"));
-        btn.addEventListener("pointerdown", () => {
-          player.angle += t * 0.3;
-        });
-      });
+      const lineH = Math.min(h * 1.45, h / perp);
+      const startY = (h - lineH) / 2;
 
-      window.addEventListener("keydown", (e) => {
-        if (!started || locked) return;
-        if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
-        const k = e.key.toLowerCase();
-        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "q", "e"].includes(k)) {
-          keys.add(k);
-        }
-        if (e.code === "Space") {
-          e.preventDefault();
-          inspectClue();
-        }
-      });
+      // 精細建築接縫紋理
+      const seam = (hit.texU < 0.03 || hit.texU > 0.97) ? -22 : 0;
+      const panelBand = (Math.abs(hit.texU - 0.5) < 0.012) ? -10 : 0;
+      const shade = Math.max(138, Math.min(244, Math.floor(242 - perp * 14 - (hit.side ? 16 : 0) + seam + panelBand)));
 
-      window.addEventListener("keyup", (e) => {
-        keys.delete(e.key.toLowerCase());
-      });
+      fpvCtx.fillStyle = `rgb(${shade},${shade},${shade - 3})`;
+      fpvCtx.fillRect(i * colW, startY, colW + 1, lineH);
 
-      const canvasEl = document.getElementById("cityCanvas");
-      canvasEl.addEventListener("pointerdown", (e) => {
-        dragging = true;
-        lastPointerX = e.clientX;
-      });
-      window.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - lastPointerX;
-        lastPointerX = e.clientX;
-        player.angle += dx * 0.0075;
-      });
-      window.addEventListener("pointerup", (e) => {
-        if (!dragging) return;
-        dragging = false;
-        if (stage === 0 && Math.abs(e.clientX - lastPointerX) < 3) {
-          inspectClue();
-        }
-      });
+      // 牆壁上下緣收邊與踢腳線
+      fpvCtx.fillStyle = "rgba(18,18,18,0.5)";
+      fpvCtx.fillRect(i * colW, startY, colW + 1, 1.5);
+      fpvCtx.fillRect(i * colW, startY + lineH - 2, colW + 1, 2);
+    }
 
-      function collidesBuilding(nx, ny) {
-        for (const b of buildings) {
-          if (
-            nx > b.x - b.w / 2 - 0.35 &&
-            nx < b.x + b.w / 2 + 0.35 &&
-            ny > b.y - b.d / 2 - 0.35 &&
-            ny < b.y + b.d / 2 + 0.35
-          ) {
-            return true;
-          }
-        }
-        return false;
+    // 繪製現場物證立牌
+    const sprites = EVIDENCES.map(ev => {
+      const dx = ev.x - player.x, dy = ev.y - player.y;
+      return { ev, dist: Math.hypot(dx, dy), dx, dy };
+    }).sort((a, b) => b.dist - a.dist);
+
+    const halfFovTan = Math.tan(player.fov / 2);
+    for (const s of sprites) {
+      let diff = Math.atan2(s.dy, s.dx) - player.angle;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) > player.fov * 0.78) continue;
+
+      const perp = Math.max(0.25, s.dist * Math.cos(diff));
+      const screenX = (0.5 + Math.tan(diff) / (2 * halfFovTan)) * w;
+      const rayIdx = Math.floor((screenX / w) * numRays);
+
+      if (rayIdx >= 0 && rayIdx < numRays && perp < zBuf[rayIdx]) {
+        const sh = Math.min(h * 0.72, (h / perp) * 0.5);
+        const sw = sh * 0.54;
+        const topY = h / 2 - sh * 0.32;
+        const leftX = screenX - sw / 2;
+        const done = STATE.inspectedIds.has(s.ev.id);
+
+        // 陰影
+        fpvCtx.fillStyle = "rgba(0,0,0,0.14)";
+        fpvCtx.fillRect(leftX + 4, topY + sh - 2, sw, 6);
+
+        // 證物卷宗立牌
+        fpvCtx.fillStyle = done ? "#ffffff" : "#151515";
+        fpvCtx.fillRect(leftX, topY, sw, sh);
+        fpvCtx.strokeStyle = "#111111";
+        fpvCtx.lineWidth = 1.5;
+        fpvCtx.strokeRect(leftX, topY, sw, sh);
+
+        fpvCtx.fillStyle = done ? "#111111" : "#ffffff";
+        fpvCtx.font = `bold ${Math.max(11, Math.floor(sw * 0.34))}px monospace`;
+        fpvCtx.textAlign = "center";
+        fpvCtx.textBaseline = "middle";
+        fpvCtx.fillText(s.ev.code, screenX, topY + sh * 0.46);
       }
+    }
 
-      function updateMovement(dt) {
-        const speed = 3.8 * dt;
-        const turnSpeed = 2.1 * dt;
-        if (keys.has("q")) player.angle -= turnSpeed;
-        if (keys.has("e")) player.angle += turnSpeed;
+    const target = getTargetedEvidence();
+    if (target) {
+      targetPrompt.style.display = "block";
+      targetPrompt.textContent = `[SPACE] 檢視 ${target.id}：${target.name}`;
+    } else {
+      targetPrompt.style.display = "none";
+    }
 
-        let fwd = 0;
-        let str = 0;
-        if (keys.has("w") || keys.has("arrowup") || keys.has("move:fwd")) fwd += 1;
-        if (keys.has("s") || keys.has("arrowdown") || keys.has("move:back")) fwd -= 1;
-        if (keys.has("d") || keys.has("arrowright") || keys.has("move:right")) str += 1;
-        if (keys.has("a") || keys.has("arrowleft") || keys.has("move:left")) str -= 1;
+    renderRadar();
+  }
 
-        if (fwd !== 0 || str !== 0) {
-          player.bobPhase += dt * 9.5;
-        } else {
-          player.bobPhase += dt * 1.6;
-        }
+  function renderRadar() {
+    const size = radarCanvas.width, cell = size / MAP_SIZE;
+    radarCtx.fillStyle = "#ffffff";
+    radarCtx.fillRect(0, 0, size, size);
 
-        const cos = Math.cos(player.angle);
-        const sin = Math.sin(player.angle);
-        const nx = player.x + (cos * fwd - sin * str) * speed;
-        const ny = player.y + (sin * fwd + cos * str) * speed;
-
-        if (nx > 1.2 && nx < 22.8 && !collidesBuilding(nx, player.y)) player.x = nx;
-        if (ny > 1.2 && ny < 22.8 && !collidesBuilding(player.x, ny)) player.y = ny;
-      }
-
-      function renderCity() {
-        const ctx = canvasEl.getContext("2d");
-        const w = canvasEl.width;
-        const h = canvasEl.height;
-        const bob = Math.sin(player.bobPhase) * 3.5;
-        const horizon = h * 0.46 + bob;
-
-        // 天空漸層
-        const sky = ctx.createLinearGradient(0, 0, 0, horizon);
-        sky.addColorStop(0, "#cbd8ea");
-        sky.addColorStop(1, "#eef3f8");
-        ctx.fillStyle = sky;
-        ctx.fillRect(0, 0, w, horizon);
-
-        // 遠景天際線建築剪影
-        ctx.fillStyle = "rgba(100, 116, 139, 0.22)";
-        const towers = [0.04, 0.13, 0.24, 0.38, 0.56, 0.72, 0.85];
-        towers.forEach((tx, idx) => {
-          const tw = w * 0.08;
-          const th = (42 + (idx % 3) * 24) * (h / 700);
-          ctx.fillRect(w * tx, horizon - th, tw, th);
-        });
-
-        // 柏油街道與人行道
-        const roadGrad = ctx.createLinearGradient(0, horizon, 0, h);
-        roadGrad.addColorStop(0, "#aeb8c6");
-        roadGrad.addColorStop(1, "#7b8798");
-        ctx.fillStyle = roadGrad;
-        ctx.fillRect(0, horizon, w, h - horizon);
-
-        // 道路透視線與斑馬線
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
-        ctx.lineWidth = 2;
-        for (let i = -5; i <= 5; i++) {
-          ctx.beginPath();
-          ctx.moveTo(w / 2 + i * 28, horizon);
-          ctx.lineTo(w / 2 + i * 190, h);
-          ctx.stroke();
-        }
-
-        // 投影四棟都市建築
-        const fov = Math.PI / 2.5;
-        const renderList = [];
-
-        for (const b of buildings) {
-          const dx = b.x - player.x;
-          const dy = b.y - player.y;
-          const dist = Math.hypot(dx, dy);
-          let rel = Math.atan2(dy, dx) - player.angle;
-          while (rel > Math.PI) rel -= Math.PI * 2;
-          while (rel < -Math.PI) rel += Math.PI * 2;
-          if (Math.abs(rel) < fov * 0.85 && dist > 0.4) {
-            renderList.push({ type: "bld", b, dist, rel });
-          }
-        }
-
-        for (const c of clues) {
-          const dx = c.x - player.x;
-          const dy = c.y - player.y;
-          const dist = Math.hypot(dx, dy);
-          let rel = Math.atan2(dy, dx) - player.angle;
-          while (rel > Math.PI) rel -= Math.PI * 2;
-          while (rel < -Math.PI) rel += Math.PI * 2;
-          if (Math.abs(rel) < fov * 0.85 && dist > 0.3) {
-            renderList.push({ type: "clue", c, dist, rel });
-          }
-        }
-
-        renderList.sort((a, b) => b.dist - a.dist);
-
-        for (const item of renderList) {
-          const sx = w / 2 + Math.tan(item.rel) * (w / 2 / Math.tan(fov / 2));
-
-          if (item.type === "bld") {
-            const { b, dist } = item;
-            const bw = Math.min(340, (b.w * 260) / dist);
-            const bh = Math.min(420, (b.h * 9) / dist);
-            const top = horizon - bh * 0.72;
-
-            ctx.fillStyle = b.color;
-            ctx.fillRect(sx - bw / 2, top, bw, bh);
-            ctx.strokeStyle = b.accent;
-            ctx.lineWidth = 2;
-            ctx.strokeRect(sx - bw / 2, top, bw, bh);
-
-            // 建築窗格細節
-            const cols = 3;
-            const rows = 4;
-            const padX = bw * 0.14;
-            const padY = bh * 0.12;
-            const winW = (bw - padX * (cols + 1)) / cols;
-            const winH = (bh * 0.65 - padY * (rows + 1)) / rows;
-            ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
-            for (let r = 0; r < rows; r++) {
-              for (let col = 0; col < cols; col++) {
-                const wx = sx - bw / 2 + padX + col * (winW + padX);
-                const wy = top + padY + r * (winH + padY);
-                if (winW > 4 && winH > 4) {
-                  ctx.fillRect(wx, wy, winW, winH);
-                }
-              }
-            }
-          } else {
-            const { c, dist } = item;
-            const sz = Math.min(110, Math.max(24, 150 / dist));
-            const baseY = horizon + Math.min(130, 170 / dist);
-            const top = baseY - sz;
-
-            // 物證底座光暈
-            ctx.fillStyle = inspected.has(c.id) ? "rgba(15, 118, 110, 0.25)" : "rgba(29, 78, 216, 0.22)";
-            ctx.beginPath();
-            ctx.ellipse(sx, baseY, sz * 0.55, sz * 0.18, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // 物證主體造型
-            ctx.fillStyle = inspected.has(c.id) ? "#0f766e" : c.color;
-            ctx.fillRect(sx - sz * 0.36, top, sz * 0.72, sz * 0.85);
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
-            ctx.strokeRect(sx - sz * 0.36, top, sz * 0.72, sz * 0.85);
-
-            // 物證內部細節線條
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.75)";
-            ctx.lineWidth = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(sx - sz * 0.2, top + sz * 0.25);
-            ctx.lineTo(sx + sz * 0.2, top + sz * 0.25);
-            ctx.moveTo(sx - sz * 0.2, top + sz * 0.48);
-            ctx.lineTo(sx + sz * 0.15, top + sz * 0.48);
-            ctx.stroke();
-
-            ctx.fillStyle = "#111827";
-            ctx.font = "bold 13px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText(c.name, sx, top - 8);
-          }
-        }
-
-        // 右上角城市迷你地圖
-        const mapW = 112;
-        const mapH = 112;
-        const mx = w - mapW - 16;
-        const my = 68;
-
-        ctx.fillStyle = "rgba(255, 255, 255, 0.88)";
-        ctx.fillRect(mx, my, mapW, mapH);
-        ctx.strokeStyle = "rgba(20, 24, 32, 0.2)";
-        ctx.lineWidth = 1.5;
-        ctx.strokeRect(mx, my, mapW, mapH);
-
-        for (const b of buildings) {
-          ctx.fillStyle = "rgba(100, 116, 139, 0.45)";
-          ctx.fillRect(
-            mx + ((b.x - b.w / 2) / 24) * mapW,
-            my + ((b.y - b.d / 2) / 24) * mapH,
-            (b.w / 24) * mapW,
-            (b.d / 24) * mapH
-          );
-        }
-
-        for (const c of clues) {
-          ctx.fillStyle = inspected.has(c.id) ? "#0f766e" : "#1d4ed8";
-          ctx.beginPath();
-          ctx.arc(mx + (c.x / 24) * mapW, my + (c.y / 24) * mapH, 3.2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        const px = mx + (player.x / 24) * mapW;
-        const py = my + (player.y / 24) * mapH;
-        ctx.fillStyle = "#dc2626";
-        ctx.beginPath();
-        ctx.arc(px, py, 3.8, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = "#dc2626";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px + Math.cos(player.angle) * 14, py + Math.sin(player.angle) * 14);
-        ctx.stroke();
-
-        const near = findNearestClue();
-        const pill = document.getElementById("targetPill");
-        if (stage === 0) {
-          pill.textContent = near
-            ? `可調查：${near.name}（按 Space 或點擊畫面調查）`
-            : `已調查 ${inspected.size} / ${clues.length} 項物證 · 走近街頭物證調查`;
-        } else if (stage === 1) {
-          pill.textContent = kiraAI.defensive
-            ? "Kira AI 已進入防禦反制狀態"
-            : "都市心理審訊進行中";
-        } else {
-          pill.textContent = "最終代號指認";
+    for (let y = 0; y < MAP_SIZE; y++) {
+      for (let x = 0; x < MAP_SIZE; x++) {
+        if (WORLD_MAP[y][x] === 1) {
+          radarCtx.fillStyle = "#1f1f1f";
+          radarCtx.fillRect(x * cell, y * cell, cell, cell);
         }
       }
+    }
 
-      function loop(now) {
-        if (!started || locked) return;
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        updateMovement(dt);
-        renderCity();
-        requestAnimationFrame(loop);
-      }
-    })();
-  </script>
-</body>
-</html>
+    for (const ev of EVIDENCES) {
+      radarCtx.fillStyle = STATE.inspectedIds.has(ev.id) ? "#a5a59e" : "#111111";
+      radarCtx.beginPath();
+      radarCtx.arc(ev.x * cell, ev.y * cell, cell * 0.3, 0, Math.PI * 2);
+      radarCtx.fill();
+    }
+
+    const px = player.x * cell, py = player.y * cell;
+    radarCtx.strokeStyle = "rgba(17,17,17,0.45)";
+    radarCtx.beginPath();
+    radarCtx.moveTo(px, py);
+    radarCtx.lineTo(px + Math.cos(player.angle - player.fov / 2) * cell * 2.2, py + Math.sin(player.angle - player.fov / 2) * cell * 2.2);
+    radarCtx.moveTo(px, py);
+    radarCtx.lineTo(px + Math.cos(player.angle + player.fov / 2) * cell * 2.2, py + Math.sin(player.angle + player.fov / 2) * cell * 2.2);
+    radarCtx.stroke();
+
+    radarCtx.fillStyle = "#111111";
+    radarCtx.beginPath();
+    radarCtx.arc(px, py, cell * 0.34, 0, Math.PI * 2);
+    radarCtx.fill();
+  }
+
+  function movePlayer(fwd, strafe) {
+    const dx = Math.cos(player.angle) * fwd - Math.sin(player.angle) * strafe;
+    const dy = Math.sin(player.angle) * fwd + Math.cos(player.angle) * strafe;
+    const pad = 0.28;
+    const nx = player.x + dx;
+    if (WORLD_MAP[Math.floor(player.y)][Math.floor(nx + pad)] === 0 && WORLD_MAP[Math.floor(player.y)][Math.floor(nx - pad)] === 0) player.x = nx;
+    const ny = player.y + dy;
+    if (WORLD_MAP[Math.floor(ny + pad)][Math.floor(player.x)] === 0 && WORLD_MAP[Math.floor(ny - pad)][Math.floor(player.x)] === 0) player.y = ny;
+    renderFPV();
+  }
+
+  function inspectTarget() {
+    const t = getTargetedEvidence();
+    if (!t) return;
+    STATE.inspectedIds.add(t.id);
+    updateHUD();
+    renderFPV();
+    setDrawer(true);
+    STATE.activeTab = "log";
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.
