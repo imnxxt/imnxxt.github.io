@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>imnxt hyshi — L Investigation</title>
+  <title>imnxt hyshi — L vs Kira</title>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f3f5f8;
       --surface: #ffffff;
       --surface-alt: #eef2f6;
-      --border: #d7dee8;
-      --text-main: #151922;
-      --text-sub: #556070;
-      --text-dim: #8f99a8;
+      --border: #d5dde8;
+      --text-main: #141820;
+      --text-sub: #525d6e;
+      --text-dim: #8b95a5;
       --whisper: #b3bcc9;
       --accent: #1d4ed8;
       --danger: #dc2626;
@@ -32,7 +32,7 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* ================= 全版面潛入層 ================= */
+    /* ================= 外層潛入層 ================= */
     #gateLayer {
       position: relative;
       min-height: 100vh;
@@ -115,16 +115,16 @@
       line-height: 1.65;
     }
 
-    /* ================= L 調查主面板 ================= */
-    .case-shell {
-      margin-top: 24px;
-      max-width: 760px;
+    /* ================= 遊戲主控制台 ================= */
+    .game-shell {
+      margin-top: 22px;
+      max-width: 780px;
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
-      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.05);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
       opacity: 0;
       transform: translateY(12px);
       transition: opacity 0.45s ease, transform 0.45s ease;
@@ -133,13 +133,13 @@
       text-align: left;
     }
 
-    .case-shell.open {
+    .game-shell.open {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
     }
 
-    .top-hud {
+    .hud-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -152,33 +152,33 @@
       font-size: 0.75rem;
     }
 
-    .phase-steps {
+    .act-pills {
       display: flex;
       gap: 5px;
       flex-wrap: wrap;
     }
 
-    .phase-badge {
+    .act-pill {
       padding: 4px 9px;
       border-radius: 999px;
       border: 1px solid var(--border);
       color: var(--text-dim);
       background: var(--surface-alt);
     }
-    .phase-badge.current {
+    .act-pill.active {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
       font-weight: 700;
     }
-    .phase-badge.done {
+    .act-pill.cleared {
       background: #e6f4f1;
       color: var(--ok);
       border-color: #99d5c9;
       font-weight: 600;
     }
 
-    .brief-text {
+    .story-box {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.83rem;
       color: var(--text-sub);
@@ -191,66 +191,108 @@
       border: 1px solid var(--border);
     }
 
-    .board-area {
+    .stage-workspace {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 16px;
+      gap: 14px;
       margin-bottom: 14px;
       width: 100%;
     }
 
-    .card-grid-2 {
+    /* 廣播監測台 */
+    .signal-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(220px, 1fr));
-      gap: 11px;
-      width: 100%;
-      user-select: none;
+      gap: 10px;
     }
-
     @media (max-width: 540px) {
-      .card-grid-2 { grid-template-columns: 1fr; }
+      .signal-grid { grid-template-columns: 1fr; }
     }
 
-    .choice-card {
+    .signal-card {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
-      text-align: left;
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .choice-card:hover { border-color: #9aa5b8; }
-    .choice-card.picked {
+    .signal-card:hover { border-color: #9aa5b8; }
+    .signal-card.selected {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
     }
 
-    .choice-tag {
+    .sig-title {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
       opacity: 0.75;
       margin-bottom: 4px;
     }
-
-    .choice-body {
+    .sig-desc {
       font-size: 0.85rem;
-      line-height: 1.5;
+      line-height: 1.48;
     }
 
-    /* 審訊室 */
-    .suspect-tabs {
+    /* 監視盲區矩陣 */
+    .cam-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cam-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 54px);
+      gap: 8px;
+      user-select: none;
+    }
+
+    .cam-tile {
+      height: 54px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .cam-tile:hover { border-color: #9aa5b8; }
+    .cam-tile.flagged {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .log-feed {
+      flex: 1;
+      min-width: 240px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.72;
+      color: var(--text-sub);
+      white-space: pre-line;
+    }
+
+    /* 審訊對話區 */
+    .suspect-bar {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      justify-content: flex-start;
-      width: 100%;
     }
 
-    .suspect-pill {
+    .tab-chip {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--text-sub);
@@ -261,33 +303,22 @@
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .suspect-pill:hover { border-color: #9aa5b8; color: var(--text-main); }
-    .suspect-pill.active {
+    .tab-chip:hover { border-color: #9aa5b8; color: var(--text-main); }
+    .tab-chip.active {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
       font-weight: 600;
     }
 
-    .interrogation-panel {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 11px;
-    }
-
-    .reply-box {
-      min-height: 105px;
-      max-height: 185px;
-      overflow-y: auto;
+    .chat-box {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 11px 13px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 110px;
+      max-height: 190px;
+      overflow-y: auto;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.81rem;
       line-height: 1.7;
@@ -295,12 +326,12 @@
       white-space: pre-line;
     }
 
-    .ask-row {
+    .input-line {
       display: flex;
       gap: 8px;
     }
 
-    .ask-input {
+    .text-q {
       flex: 1;
       background: var(--bg);
       border: 1px solid var(--border);
@@ -310,68 +341,14 @@
       font-size: 0.83rem;
       color: var(--text-main);
     }
-    .ask-input:focus {
+    .text-q:focus {
       outline: none;
       border-color: var(--accent);
       background: var(--surface);
     }
 
-    /* 5x5 監視矩陣 */
-    .sector-grid {
-      display: grid;
-      grid-template-columns: repeat(5, 50px);
-      gap: 8px;
-      user-select: none;
-    }
-
-    .sector-cell {
-      height: 50px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.94rem;
-      font-weight: 600;
-      color: var(--text-main);
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .sector-cell:hover { border-color: #9aa5b8; }
-    .sector-cell.marked {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-    }
-
-    /* 代號與死神之眼選項 */
-    .alias-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      justify-content: center;
-      user-select: none;
-    }
-
-    .alias-chip {
-      padding: 9px 16px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.84rem;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .alias-chip:hover { border-color: #9aa5b8; }
-    .alias-chip.active {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-      font-weight: 600;
-    }
-
-    /* 四輪解碼器 */
-    .rotor-row {
+    /* 最終轉盤 */
+    .dial-set {
       display: flex;
       gap: 14px;
       justify-content: center;
@@ -379,14 +356,14 @@
       user-select: none;
     }
 
-    .rotor {
+    .dial-col {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
     }
 
-    .rotor-step {
+    .dial-btn {
       width: 46px;
       height: 26px;
       background: var(--surface-alt);
@@ -397,12 +374,12 @@
       color: var(--text-sub);
       cursor: pointer;
     }
-    .rotor-step:hover {
+    .dial-btn:hover {
       border-color: var(--text-main);
       color: var(--text-main);
     }
 
-    .rotor-window {
+    .dial-val {
       width: 46px;
       height: 48px;
       background: var(--surface);
@@ -415,7 +392,16 @@
       font-weight: 700;
     }
 
-    .cmd-btn {
+    .footer-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
       background: var(--text-main);
       border: 1px solid var(--text-main);
       color: #ffffff;
@@ -426,33 +412,37 @@
       letter-spacing: 0.08em;
       cursor: pointer;
       transition: all 0.15s ease;
-      white-space: nowrap;
     }
-    .cmd-btn:hover {
+    .btn-primary:hover {
       background: var(--accent);
       border-color: var(--accent);
     }
 
-    .cmd-btn.secondary {
+    .btn-ghost {
       background: var(--surface);
+      border: 1px solid var(--border);
       color: var(--text-main);
-      border-color: var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .cmd-btn.secondary:hover {
+    .btn-ghost:hover {
       border-color: var(--text-main);
       background: var(--surface-alt);
     }
 
-    .telemetry {
+    .status-readout {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.76rem;
       color: var(--text-dim);
-      min-height: 1.3em;
       letter-spacing: 0.04em;
     }
-    .telemetry.alert { color: var(--danger); font-weight: 600; }
+    .status-readout.err { color: var(--danger); font-weight: 600; }
 
-    .gameover-screen {
+    .lockout-card {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.94rem;
       color: var(--danger);
@@ -509,21 +499,21 @@
     <span class="corner-sigil sigil-br" data-corner="br">se</span>
 
     <div class="cover-header" id="coverHeader">
-      <div class="cover-tag">case file // l vs kira</div>
+      <div class="cover-tag">l vs kira // psychological game</div>
       <p class="cover-line" id="coverLine"></p>
     </div>
     <p class="tiny-whisper" id="coverWhisper">
       a perimeter sweep precedes the interior; repetition leaves traces.
     </p>
 
-    <div class="case-shell" id="caseShell">
-      <div class="top-hud">
-        <div class="phase-steps" id="phaseSteps"></div>
-        <div class="telemetry" id="telemetry"></div>
+    <div class="game-shell" id="gameShell">
+      <div class="hud-bar">
+        <div class="act-pills" id="actPills"></div>
+        <div class="status-readout" id="statusReadout"></div>
       </div>
-      <p class="brief-text" id="briefText"></p>
-      <div class="board-area" id="boardArea"></div>
-      <p class="tiny-whisper" id="caseWhisper"></p>
+      <p class="story-box" id="storyBox"></p>
+      <div class="stage-workspace" id="stageWorkspace"></div>
+      <p class="tiny-whisper" id="stageWhisper"></p>
     </div>
   </div>
 
@@ -536,42 +526,40 @@
     (function () {
       const COVER = "imnxt hyshi";
       const PERIMETER_SEQ = ["tr", "br", "bl", "tl"];
-      const MAX_MISTAKES = 4;
+      const MAX_ERRORS = 4;
 
       const WHISPERS = [
-        "hint: a decoy broadcast exposes geography and timing.",
-        "hint: question each suspect about time, place, or alibi; inconsistencies expose the liar.",
-        "hint: eliminate by contradiction before looking for what remains.",
-        "hint: fake rules often contradict themselves when tested together.",
-        "hint: separate real aliases from theatrical decoys.",
-        "hint: each dial corresponds to one deduced fact from the investigation."
+        "hint: test timing, region, and cause of death against a live broadcast trap.",
+        "hint: cross-reference every camera timestamp with the room's blind spot.",
+        "hint: ask direct questions about alibis, badges, and timelines.",
+        "hint: a rule that cannot hold without contradiction is a trap."
       ];
 
       let perimStep = 0;
-      let hitI = false;
-      let hitH = false;
-      let mistakes = 0;
-      let terminated = false;
-      let terminalOpen = false;
+      let seenI = false;
+      let seenH = false;
+      let errors = 0;
+      let lockedOut = false;
+      let started = false;
 
       const corners = document.querySelectorAll(".corner-sigil");
       corners.forEach(el => {
         el.addEventListener("click", () => {
-          if (terminated || terminalOpen) return;
+          if (lockedOut || started) return;
           const dir = el.getAttribute("data-corner");
           if (dir === PERIMETER_SEQ[perimStep]) {
             el.classList.add("armed");
             perimStep++;
           } else {
-            resetProbe();
+            resetGate();
           }
         });
       });
 
-      function resetProbe() {
+      function resetGate() {
         perimStep = 0;
-        hitI = false;
-        hitH = false;
+        seenI = false;
+        seenH = false;
         corners.forEach(s => s.classList.remove("armed"));
         document.querySelectorAll(".c-char").forEach(ch => ch.classList.remove("picked-char"));
       }
@@ -582,529 +570,434 @@
         span.textContent = ch === " " ? "\u00A0" : ch;
         span.className = "c-char";
         span.addEventListener("click", () => {
-          if (terminated || terminalOpen) return;
+          if (lockedOut || started) return;
           if (perimStep < PERIMETER_SEQ.length) {
-            resetProbe();
+            resetGate();
             return;
           }
           const lower = ch.toLowerCase();
-          if (lower === "i" && !hitI) {
-            hitI = true;
+          if (lower === "i" && !seenI) {
+            seenI = true;
             span.classList.add("picked-char");
-          } else if (lower === "h" && !hitH) {
-            hitH = true;
+          } else if (lower === "h" && !seenH) {
+            seenH = true;
             span.classList.add("picked-char");
           } else if (lower !== "i" && lower !== "h") {
-            resetProbe();
+            resetGate();
             return;
           }
 
-          if (hitI && hitH) {
-            terminalOpen = true;
+          if (seenI && seenH) {
+            started = true;
             corners.forEach(s => (s.style.display = "none"));
             document.getElementById("coverWhisper").style.display = "none";
-            document.getElementById("caseShell").classList.add("open");
-            loadPhase(0);
+            document.getElementById("gameShell").classList.add("open");
+            loadAct(0);
           }
         });
         coverEl.appendChild(span);
       });
 
-      function renderSteps(currentStage) {
-        const names = [
-          "01 Broadcast",
-          "02 Interrogation",
-          "03 Grid",
-          "04 Fake Rule",
-          "05 Decoy",
-          "06 Verdict"
-        ];
-        const wrap = document.getElementById("phaseSteps");
-        wrap.innerHTML = names.map((label, idx) => {
-          let cls = "phase-badge";
-          if (idx < currentStage) cls += " done";
-          else if (idx === currentStage) cls += " current";
-          return `<span class="${cls}">${label}</span>`;
+      function updateHud(actIndex) {
+        const labels = ["ACT I · Trap", "ACT II · Blind Spot", "ACT III · Interrogation", "ACT IV · Verdict"];
+        const el = document.getElementById("actPills");
+        el.innerHTML = labels.map((t, idx) => {
+          let cls = "act-pill";
+          if (idx < actIndex) cls += " cleared";
+          else if (idx === actIndex) cls += " active";
+          return `<span class="${cls}">${t}</span>`;
         }).join("");
       }
 
-      function recordMistake(msg) {
-        mistakes++;
-        const left = MAX_MISTAKES - mistakes;
+      function failMove(reason) {
+        errors++;
+        const left = MAX_ERRORS - errors;
         if (left <= 0) {
-          terminated = true;
+          lockedOut = true;
           document.getElementById("gateLayer").innerHTML = `
-            <p class="gameover-screen">
-              L'S INVESTIGATION ENDED.<br>
-              KIRA SLIPPED INTO THE SHADOWS.<br>
-              RELOAD TO REOPEN THE CASE.
+            <p class="lockout-card">
+              KIRA'S TRAP TRIGGERED.<br>
+              L LOST THE TRAIL IN THE DARK.<br>
+              RELOAD TO PLAY AGAIN.
             </p>
           `;
           return true;
         }
-        const t = document.getElementById("telemetry");
-        t.classList.add("alert");
-        t.textContent = `${msg} · ${left} left`;
+        const st = document.getElementById("statusReadout");
+        st.classList.add("err");
+        st.textContent = `${reason} · ${left} left`;
         return false;
       }
 
-      function setTelemetry(msg) {
-        const t = document.getElementById("telemetry");
-        t.classList.remove("alert");
-        t.textContent = msg;
+      function setStatus(msg) {
+        const st = document.getElementById("statusReadout");
+        st.classList.remove("err");
+        st.textContent = msg;
       }
 
-      function revealWhy() {
+      function openFinalWhy() {
         document.getElementById("gateLayer").style.display = "none";
         document.getElementById("realSite").classList.add("unlocked");
       }
 
-      function loadPhase(phase) {
-        renderSteps(phase);
-        const brief = document.getElementById("briefText");
-        const board = document.getElementById("boardArea");
-        const whisper = document.getElementById("caseWhisper");
-        board.innerHTML = "";
-        whisper.textContent = WHISPERS[phase] || "";
-        setTelemetry(`stage ${phase + 1} / 6 · margin ${MAX_MISTAKES - mistakes}`);
+      function loadAct(act) {
+        updateHud(act);
+        const story = document.getElementById("storyBox");
+        const ws = document.getElementById("stageWorkspace");
+        const whisper = document.getElementById("stageWhisper");
+        ws.innerHTML = "";
+        whisper.textContent = WHISPERS[act] || "";
+        setStatus(`act ${act + 1} / 4 · margin ${MAX_ERRORS - errors}`);
 
-        /* ---------- STAGE 01: 廣播陷阱與作案規律 ---------- */
-        if (phase === 0) {
-          brief.textContent = [
-            "STAGE 01 // THE BROADCAST TRAP",
-            "Kira reacts to live broadcasts AFTER 17:00 inside KANTO",
-            "via heart attack. Tag every case matching ALL three facts."
+        /* ---------- ACT I: 假廣播陷阱與作案時間窗 ---------- */
+        if (act === 0) {
+          story.textContent = [
+            "ACT I // LIND L. TAILOR BROADCAST TRAP",
+            "L airs a live decoy broadcast exclusively in KANTO after 17:00.",
+            "Heart attacks spike immediately during the live window.",
+            "Select EVERY incident that aligns with Kira's actual strike profile."
           ].join("\n");
 
-          const cases = [
-            { id: "C1", info: "17:45 · Kanto · Heart attack", match: true },
-            { id: "C2", info: "09:10 · Kanto · Heart attack", match: false },
-            { id: "C3", info: "20:05 · Kansai · Traffic crash", match: false },
-            { id: "C4", info: "18:30 · Kanto · Heart attack", match: true }
+          const items = [
+            { id: "B1", text: "17:42 · Kanto · Sudden heart attack", valid: true },
+            { id: "B2", text: "08:50 · Kanto · Sudden heart attack", valid: false },
+            { id: "B3", text: "19:15 · Kansai · Sudden heart attack", valid: false },
+            { id: "B4", text: "18:05 · Kanto · Sudden heart attack", valid: true }
           ];
-          const tagged = new Set();
+          const picked = new Set();
 
-          const wrap = document.createElement("div");
-          wrap.className = "card-grid-2";
+          const grid = document.createElement("div");
+          grid.className = "signal-grid";
 
-          cases.forEach(c => {
+          items.forEach(item => {
             const card = document.createElement("div");
-            card.className = "choice-card";
-            card.innerHTML = `<div class="choice-tag">${c.id}</div><div class="choice-body">${c.info}</div>`;
+            card.className = "signal-card";
+            card.innerHTML = `<div class="sig-title">${item.id}</div><div class="sig-desc">${item.text}</div>`;
             card.onclick = () => {
-              if (tagged.has(c.id)) {
-                tagged.delete(c.id);
-                card.classList.remove("picked");
+              if (picked.has(item.id)) {
+                picked.delete(item.id);
+                card.classList.remove("selected");
               } else {
-                tagged.add(c.id);
-                card.classList.add("picked");
+                picked.add(item.id);
+                card.classList.add("selected");
               }
             };
-            wrap.appendChild(card);
+            grid.appendChild(card);
           });
 
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cmd-btn";
-          btn.textContent = "confirm pattern";
-          btn.onclick = () => {
-            const expected = cases.filter(x => x.match).map(x => x.id);
-            const ok = tagged.size === expected.length && expected.every(id => tagged.has(id));
+          const footer = document.createElement("div");
+          footer.className = "footer-actions";
+
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "btn-ghost";
+          clearBtn.textContent = "clear";
+          clearBtn.onclick = () => {
+            picked.clear();
+            grid.querySelectorAll(".signal-card").forEach(c => c.classList.remove("selected"));
+          };
+
+          const nextBtn = document.createElement("button");
+          nextBtn.type = "button";
+          nextBtn.className = "btn-primary";
+          nextBtn.textContent = "lock profile";
+          nextBtn.onclick = () => {
+            const want = items.filter(x => x.valid).map(x => x.id);
+            const ok = picked.size === want.length && want.every(id => picked.has(id));
             if (ok) {
-              setTimeout(() => loadPhase(1), 220);
+              setTimeout(() => loadAct(1), 220);
             } else {
-              if (!recordMistake("pattern mismatch")) {
-                tagged.clear();
-                wrap.querySelectorAll(".choice-card").forEach(n => n.classList.remove("picked"));
+              if (!failMove("profile error")) {
+                picked.clear();
+                grid.querySelectorAll(".signal-card").forEach(c => c.classList.remove("selected"));
               }
             }
           };
 
-          board.appendChild(wrap);
-          board.appendChild(btn);
+          footer.appendChild(clearBtn);
+          footer.appendChild(nextBtn);
+          ws.appendChild(grid);
+          ws.appendChild(footer);
         }
 
-        /* ---------- STAGE 02: 打字審訊嫌疑人 ---------- */
-        else if (phase === 1) {
-          brief.textContent = [
-            "STAGE 02 // INTERROGATION DESK",
-            "Type questions in English to interrogate S1, S2, and S3.",
-            "Find WHO has a broken alibi regarding KANTO after 17:00,",
-            "select that suspect, and accuse."
+        /* ---------- ACT II: 監視器盲區與行動推演 (4x4) ---------- */
+        /* 4x4 監視網格（列 R1..R4, 欄 C1..C4）：
+           線索：
+           - 盲區只出現在「偶數列（R2, R4）」與「奇數欄（C1, C3）」的交會格
+           - 且該格代號字母必須是母音（A, E, I, O, U）
+           網格字母：
+           R1: A, B, C, D
+           R2: E, F, I, G  -> (R2,C1)='E'(母音->選), (R2,C3)='I'(母音->選)
+           R3: H, J, K, L
+           R4: O, M, U, N  -> (R4,C1)='O'(母音->選), (R4,C3)='U'(母音->選)
+           共 4 格：索引 4 ('E'), 6 ('I'), 12 ('O'), 14 ('U')
+        */
+        else if (act === 1) {
+          story.textContent = [
+            "ACT II // SURVEILLANCE BLIND SPOTS",
+            "Grid is 4x4: Rows R1..R4 (top-down), Cols C1..C4 (left-right).",
+            "Flag every cell on an EVEN row (R2, R4) and ODD column (C1, C3)",
+            "whose letter is a VOWEL (A, E, I, O, U)."
+          ].join("\n");
+
+          const letters = [
+            "A", "B", "C", "D",
+            "E", "F", "I", "G",
+            "H", "J", "K", "L",
+            "O", "M", "U", "N"
+          ];
+          const vowels = new Set(["A", "E", "I", "O", "U"]);
+          const target = new Set();
+          for (let i = 0; i < 16; i++) {
+            const r = Math.floor(i / 4) + 1;
+            const c = (i % 4) + 1;
+            if (r % 2 === 0 && c % 2 === 1 && vowels.has(letters[i])) {
+              target.add(i);
+            }
+          }
+
+          const flagged = new Set();
+          const layout = document.createElement("div");
+          layout.className = "cam-layout";
+
+          const grid = document.createElement("div");
+          grid.className = "cam-grid";
+
+          letters.forEach((ch, idx) => {
+            const tile = document.createElement("button");
+            tile.type = "button";
+            tile.className = "cam-tile";
+            tile.textContent = ch;
+            tile.onclick = () => {
+              if (flagged.has(idx)) {
+                flagged.delete(idx);
+                tile.classList.remove("flagged");
+              } else {
+                flagged.add(idx);
+                tile.classList.add("flagged");
+              }
+            };
+            grid.appendChild(tile);
+          });
+
+          const noteBox = document.createElement("div");
+          noteBox.className = "log-feed";
+          noteBox.textContent = [
+            "L'S FIELD NOTES:",
+            "• Even rows = R2, R4",
+            "• Odd columns = C1, C3",
+            "• Vowels = A, E, I, O, U",
+            "• Blind spots = intersection of all three"
+          ].join("\n");
+
+          layout.appendChild(grid);
+          layout.appendChild(noteBox);
+
+          const footer = document.createElement("div");
+          footer.className = "footer-actions";
+
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "btn-ghost";
+          clearBtn.textContent = "reset grid";
+          clearBtn.onclick = () => {
+            flagged.clear();
+            grid.querySelectorAll(".cam-tile").forEach(t => t.classList.remove("flagged"));
+          };
+
+          const lockBtn = document.createElement("button");
+          lockBtn.type = "button";
+          lockBtn.className = "btn-primary";
+          lockBtn.textContent = "confirm blind spots";
+          lockBtn.onclick = () => {
+            const ok = flagged.size === target.size && [...flagged].every(x => target.has(x));
+            if (ok) {
+              setTimeout(() => loadAct(2), 220);
+            } else {
+              if (!failMove("blind spot miss")) {
+                flagged.clear();
+                grid.querySelectorAll(".cam-tile").forEach(t => t.classList.remove("flagged"));
+              }
+            }
+          };
+
+          footer.appendChild(clearBtn);
+          footer.appendChild(lockBtn);
+          ws.appendChild(layout);
+          ws.appendChild(footer);
+        }
+
+        /* ---------- ACT III: 打字審訊嫌疑人（抓出 S2 的破綻） ---------- */
+        else if (act === 2) {
+          story.textContent = [
+            "ACT III // DIRECT INTERROGATION",
+            "Type English questions to interrogate S1, S2, and S3.",
+            "Expose WHO has an impossible alibi for Kanto after 17:00,",
+            "select that suspect, and press accuse."
           ].join("\n");
 
           const suspects = {
             S1: {
-              role: "S1 · Student",
-              defaultMsg: "S1: Ask about my schedule, where I was, or my alibi.",
-              reply(q) {
-                if (/time|when|hour|17|evening|afternoon|schedule/i.test(q)) {
-                  return "S1: I stayed at the library from 16:00 until 19:30.";
+              name: "S1 · High Schooler",
+              intro: "S1: Ask where I was, what time I left, or who saw me.",
+              ask(q) {
+                if (/time|when|hour|17|18|evening|schedule/i.test(q)) {
+                  return "S1: I stayed at the Kanto library from 16:00 until 19:30.";
                 }
-                if (/where|place|kanto|room|library/i.test(q)) {
-                  return "S1: I was in the Kanto district library reading near the window.";
+                if (/where|place|kanto|library/i.test(q)) {
+                  return "S1: At the library table near the window in Kanto.";
                 }
-                if (/alibi|witness|alone|who/i.test(q)) {
-                  return "S1: The librarian signed my study pass at 18:15.";
+                if (/alibi|witness|who|card|badge/i.test(q)) {
+                  return "S1: The front desk stamped my study slip at 18:15.";
                 }
-                return "S1: Ask where I was, when I left, or about my alibi.";
+                return "S1: Ask about my time, place, or witness.";
               }
             },
             S2: {
-              role: "S2 · Analyst",
-              defaultMsg: "S2: Ask anything you want. My record is clean.",
-              reply(q) {
-                if (/time|when|hour|17|evening|18|19/i.test(q)) {
-                  return "S2: I was in the Kanto archive room from 17:00 to 21:00 without stepping out.";
+              name: "S2 · Task Force Analyst",
+              intro: "S2: My access logs are clear. Ask whatever you like.",
+              ask(q) {
+                if (/time|when|hour|17|18|19|evening/i.test(q)) {
+                  return "S2: I was inside the Kanto archive from 17:00 to 21:00.";
                 }
-                if (/where|place|kanto|archive|door|card|camera/i.test(q)) {
-                  return "S2: Inside Kanto HQ—though the badge reader there was offline after 17:30.";
+                if (/where|place|kanto|archive|door|badge|card|camera/i.test(q)) {
+                  return "S2: In the Kanto archive—though badge scans were offline after 17:30.";
                 }
-                if (/alibi|witness|alone|who|note|heart/i.test(q)) {
-                  return "S2: Nobody saw me, yet I know the exact minute the heart attacks started.";
+                if (/alibi|witness|who|heart|note|kill/i.test(q)) {
+                  return "S2: Nobody was with me, yet I knew the exact minute each heart attack hit.";
                 }
-                return "S2: Ask about my time, location, or alibi if you doubt me.";
+                return "S2: Ask about my alibi, badge access, or timeline.";
               }
             },
             S3: {
-              role: "S3 · Reporter",
-              defaultMsg: "S3: I was covering a broadcast far away.",
-              reply(q) {
-                if (/time|when|hour|17|evening/i.test(q)) {
-                  return "S3: My live segment ran from 17:30 to 19:00.";
+              name: "S3 · News Anchor",
+              intro: "S3: I was miles away on live television.",
+              ask(q) {
+                if (/time|when|hour|17|18|evening/i.test(q)) {
+                  return "S3: My broadcast ran live from 17:30 to 19:00.";
                 }
-                if (/where|place|kanto|kansai|city/i.test(q)) {
-                  return "S3: I was in Kansai, nowhere near Kanto.";
+                if (/where|place|kanto|kansai|studio/i.test(q)) {
+                  return "S3: In a Kansai studio, far from Kanto.";
                 }
-                if (/alibi|witness|alone|who/i.test(q)) {
-                  return "S3: The camera crew and producer were with me the entire broadcast.";
+                if (/alibi|witness|who|crew/i.test(q)) {
+                  return "S3: Dozens of studio staff watched me on air.";
                 }
-                return "S3: Ask about my location, time, or crew.";
+                return "S3: Ask about my location, broadcast time, or studio crew.";
               }
             }
           };
 
-          let activeSuspect = "S1";
-          let selectedAccused = null;
-          const logs = {
-            S1: [suspects.S1.defaultMsg],
-            S2: [suspects.S2.defaultMsg],
-            S3: [suspects.S3.defaultMsg]
+          let curId = "S1";
+          let accused = null;
+          const history = {
+            S1: [suspects.S1.intro],
+            S2: [suspects.S2.intro],
+            S3: [suspects.S3.intro]
           };
 
-          const tabs = document.createElement("div");
-          tabs.className = "suspect-tabs";
+          const tabRow = document.createElement("div");
+          tabRow.className = "suspect-bar";
 
-          const panel = document.createElement("div");
-          panel.className = "interrogation-panel";
+          const chat = document.createElement("div");
+          chat.className = "chat-box";
 
-          const replyBox = document.createElement("div");
-          replyBox.className = "reply-box";
+          const qRow = document.createElement("div");
+          qRow.className = "input-line";
 
-          const askRow = document.createElement("div");
-          askRow.className = "ask-row";
+          const qInput = document.createElement("input");
+          qInput.type = "text";
+          qInput.className = "text-q";
+          qInput.placeholder = "type a question (e.g. who was with you after 17:00?)";
 
-          const askInput = document.createElement("input");
-          askInput.type = "text";
-          askInput.className = "ask-input";
-          askInput.placeholder = "ask a question (e.g. where were you at 18:00?)";
+          const qBtn = document.createElement("button");
+          qBtn.type = "button";
+          qBtn.className = "btn-ghost";
+          qBtn.textContent = "ask";
 
-          const askBtn = document.createElement("button");
-          askBtn.type = "button";
-          askBtn.className = "cmd-btn secondary";
-          askBtn.textContent = "ask";
-
-          function renderLog() {
-            replyBox.textContent = logs[activeSuspect].join("\n");
-            replyBox.scrollTop = replyBox.scrollHeight;
+          function renderChat() {
+            chat.textContent = history[curId].join("\n");
+            chat.scrollTop = chat.scrollHeight;
           }
 
-          function sendQuestion() {
-            const q = askInput.value.trim();
-            if (!q) return;
-            logs[activeSuspect].push(`L: ${q}`);
-            logs[activeSuspect].push(suspects[activeSuspect].reply(q));
-            askInput.value = "";
-            renderLog();
+          function submitQ() {
+            const txt = qInput.value.trim();
+            if (!txt) return;
+            history[curId].push(`L: ${txt}`);
+            history[curId].push(suspects[curId].ask(txt));
+            qInput.value = "";
+            renderChat();
           }
 
-          askBtn.onclick = sendQuestion;
-          askInput.onkeydown = (e) => {
-            if (e.key === "Enter") sendQuestion();
+          qBtn.onclick = submitQ;
+          qInput.onkeydown = (e) => {
+            if (e.key === "Enter") submitQ();
           };
 
-          askRow.appendChild(askInput);
-          askRow.appendChild(askBtn);
+          qRow.appendChild(qInput);
+          qRow.appendChild(qBtn);
 
-          const accuseBar = document.createElement("div");
-          accuseBar.style.display = "flex";
-          accuseBar.style.gap = "8px";
-          accuseBar.style.flexWrap = "wrap";
-          accuseBar.style.alignItems = "center";
-          accuseBar.style.justifyContent = "space-between";
-
-          const pickGroup = document.createElement("div");
-          pickGroup.style.display = "flex";
-          pickGroup.style.gap = "6px";
+          const suspectPickBar = document.createElement("div");
+          suspectPickBar.className = "suspect-bar";
 
           ["S1", "S2", "S3"].forEach((id, idx) => {
-            const tBtn = document.createElement("button");
-            tBtn.type = "button";
-            tBtn.className = "suspect-pill" + (idx === 0 ? " active" : "");
-            tBtn.textContent = suspects[id].role;
-            tBtn.onclick = () => {
-              activeSuspect = id;
-              tabs.querySelectorAll(".suspect-pill").forEach((el, i) => {
+            const t = document.createElement("button");
+            t.type = "button";
+            t.className = "tab-chip" + (idx === 0 ? " active" : "");
+            t.textContent = suspects[id].name;
+            t.onclick = () => {
+              curId = id;
+              tabRow.querySelectorAll(".tab-chip").forEach((el, i) => {
                 el.classList.toggle("active", i === idx);
               });
-              renderLog();
+              renderChat();
             };
-            tabs.appendChild(tBtn);
+            tabRow.appendChild(t);
 
-            const tagBtn = document.createElement("button");
-            tagBtn.type = "button";
-            tagBtn.className = "suspect-pill";
-            tagBtn.textContent = `suspect ${id}`;
-            tagBtn.onclick = () => {
-              selectedAccused = id;
-              pickGroup.querySelectorAll(".suspect-pill").forEach(b => b.classList.remove("active"));
-              tagBtn.classList.add("active");
+            const pickBtn = document.createElement("button");
+            pickBtn.type = "button";
+            pickBtn.className = "tab-chip";
+            pickBtn.textContent = `target ${id}`;
+            pickBtn.onclick = () => {
+              accused = id;
+              suspectPickBar.querySelectorAll(".tab-chip").forEach(b => b.classList.remove("active"));
+              pickBtn.classList.add("active");
             };
-            pickGroup.appendChild(tagBtn);
+            suspectPickBar.appendChild(pickBtn);
           });
 
-          const confirmAccuse = document.createElement("button");
-          confirmAccuse.type = "button";
-          confirmAccuse.className = "cmd-btn";
-          confirmAccuse.textContent = "accuse";
-          confirmAccuse.onclick = () => {
-            if (selectedAccused === "S2") {
-              setTimeout(() => loadPhase(2), 220);
+          const footer = document.createElement("div");
+          footer.className = "footer-actions";
+
+          const accuseBtn = document.createElement("button");
+          accuseBtn.type = "button";
+          accuseBtn.className = "btn-primary";
+          accuseBtn.textContent = "accuse";
+          accuseBtn.onclick = () => {
+            if (accused === "S2") {
+              setTimeout(() => loadAct(3), 220);
             } else {
-              if (!recordMistake("wrong suspect")) {
-                selectedAccused = null;
-                pickGroup.querySelectorAll(".suspect-pill").forEach(b => b.classList.remove("active"));
+              if (!failMove("wrong suspect")) {
+                accused = null;
+                suspectPickBar.querySelectorAll(".tab-chip").forEach(b => b.classList.remove("active"));
               }
             }
           };
 
-          accuseBar.appendChild(pickGroup);
-          accuseBar.appendChild(confirmAccuse);
+          footer.appendChild(suspectPickBar);
+          footer.appendChild(accuseBtn);
 
-          panel.appendChild(replyBox);
-          panel.appendChild(askRow);
-          panel.appendChild(accuseBar);
-
-          board.appendChild(tabs);
-          board.appendChild(panel);
-          renderLog();
+          ws.appendChild(tabRow);
+          ws.appendChild(chat);
+          ws.appendChild(qRow);
+          ws.appendChild(footer);
+          renderChat();
         }
 
-        /* ---------- STAGE 03: 5x5 監視網格排除 ---------- */
-        else if (phase === 2) {
-          brief.textContent = [
-            "STAGE 03 // SURVEILLANCE GRID",
-            "Rows are 1..5 (top-down), Columns are 1..5 (left-right).",
-            "Mark every sector with an EVEN row, an ODD column,",
-            "and a CONSONANT (not A, E, I, O, U)."
-          ].join("\n");
-
-          const gridLetters = [
-            "A", "B", "C", "D", "E",
-            "F", "A", "G", "E", "H",
-            "I", "J", "K", "L", "M",
-            "N", "O", "P", "Q", "R",
-            "S", "T", "U", "V", "W"
-          ];
-          const vowels = new Set(["A", "E", "I", "O", "U"]);
-          const validSet = new Set();
-          for (let i = 0; i < 25; i++) {
-            const r = Math.floor(i / 5) + 1;
-            const c = (i % 5) + 1;
-            if (r % 2 === 0 && c % 2 === 1 && !vowels.has(gridLetters[i])) {
-              validSet.add(i);
-            }
-          }
-
-          const picked = new Set();
-          const grid = document.createElement("div");
-          grid.className = "sector-grid";
-
-          gridLetters.forEach((ch, idx) => {
-            const cell = document.createElement("button");
-            cell.type = "button";
-            cell.className = "sector-cell";
-            cell.textContent = ch;
-            cell.onclick = () => {
-              if (picked.has(idx)) {
-                picked.delete(idx);
-                cell.classList.remove("marked");
-              } else {
-                picked.add(idx);
-                cell.classList.add("marked");
-              }
-            };
-            grid.appendChild(cell);
-          });
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cmd-btn";
-          btn.textContent = "lock sectors";
-          btn.onclick = () => {
-            const ok = picked.size === validSet.size && [...picked].every(x => validSet.has(x));
-            if (ok) {
-              setTimeout(() => loadPhase(3), 220);
-            } else {
-              if (!recordMistake("blind spot error")) {
-                picked.clear();
-                grid.querySelectorAll(".sector-cell").forEach(c => c.classList.remove("marked"));
-              }
-            }
-          };
-
-          board.appendChild(grid);
-          board.appendChild(btn);
-        }
-
-        /* ---------- STAGE 04: 假筆記規則與條文矛盾 ---------- */
-        /* 設計：四條「筆記規則」中恰有一條為真（其餘三條自相矛盾或違反前提）：
-           - R1: "R2 is true."
-           - R2: "R1 is false."
-           - R3: "R4 is true."
-           - R4: "R3 is true."
-           若 R3=false, R4=false，且 R1=true, R2=false => 恰有一條為真，唯一解為 R1。
-        */
-        else if (phase === 3) {
-          brief.textContent = [
-            "STAGE 04 // FAKE RULE PARADOX",
-            "Four rules are written in the notebook, but ONLY ONE is true.",
-            "Select the single consistent rule."
-          ].join("\n");
-
-          const rules = [
-            { id: "R1", body: "R2 is true." },
-            { id: "R2", body: "R1 is false." },
-            { id: "R3", body: "R4 is true." },
-            { id: "R4", body: "R3 is true." }
-          ];
-          const chosen = new Set();
-
-          const wrap = document.createElement("div");
-          wrap.className = "card-grid-2";
-
-          rules.forEach(r => {
-            const card = document.createElement("div");
-            card.className = "choice-card";
-            card.innerHTML = `<div class="choice-tag">${r.id}</div><div class="choice-body">${r.body}</div>`;
-            card.onclick = () => {
-              if (chosen.has(r.id)) {
-                chosen.delete(r.id);
-                card.classList.remove("picked");
-              } else {
-                chosen.add(r.id);
-                card.classList.add("picked");
-              }
-            };
-            wrap.appendChild(card);
-          });
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cmd-btn";
-          btn.textContent = "test rule";
-          btn.onclick = () => {
-            if (chosen.size === 1 && chosen.has("R1")) {
-              setTimeout(() => loadPhase(4), 220);
-            } else {
-              if (!recordMistake("rule paradox")) {
-                chosen.clear();
-                wrap.querySelectorAll(".choice-card").forEach(c => c.classList.remove("picked"));
-              }
-            }
-          };
-
-          board.appendChild(wrap);
-          board.appendChild(btn);
-        }
-
-        /* ---------- STAGE 05: 假代號與死神之眼陷阱 ---------- */
-        /* 設計：排除明顯的煙霧彈與假代號，找出符合「4 個字母、不含重複字母、且與調查代號相關」的唯一標籤：
-           候選：
-           - "LIND"（4字母，無重複，但只是廣播誘餌，非核心代號）
-           - "KIRA"（4字母，無重複，核心代號 -> 選這個）
-           - "FAKE"（4字母，無重複，但屬干擾詞）
-           - "NOTE"（4字母，無重複，物件名非代號）
-           等等，這樣光看描述會有點主觀，改成純邏輯條件：
-           「選出所有長度為 4 且首尾字母相同的代號」-> 沒有或有明確條件：
-           改成：「選出所有『剛好 4 個字母』且『不包含字母 E』的標籤」：
-           - "KIRA" -> 長度 4，無 E（選）
-           - "LIND" -> 長度 4，無 E（選）
-           - "NOTE" -> 含 E（不選）
-           - "SHINIGAMI" -> 長度 9（不選）
-           邏輯 100% 客觀無歧義！
-        */
-        else if (phase === 4) {
-          brief.textContent = [
-            "STAGE 05 // DECOY FILTER",
-            "Select EVERY tag below that has EXACTLY 4 letters",
-            "and does NOT contain the letter 'E'."
-          ].join("\n");
-
-          const tags = [
-            { label: "KIRA", valid: true },
-            { label: "NOTE", valid: false },
-            { label: "LIND", valid: true },
-            { label: "SHINIGAMI", valid: false }
-          ];
-          const picked = new Set();
-
-          const row = document.createElement("div");
-          row.className = "alias-row";
-
-          tags.forEach(t => {
-            const chip = document.createElement("button");
-            chip.type = "button";
-            chip.className = "alias-chip";
-            chip.textContent = t.label;
-            chip.onclick = () => {
-              if (picked.has(t.label)) {
-                picked.delete(t.label);
-                chip.classList.remove("active");
-              } else {
-                picked.add(t.label);
-                chip.classList.add("active");
-              }
-            };
-            row.appendChild(chip);
-          });
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cmd-btn";
-          btn.textContent = "filter tags";
-          btn.onclick = () => {
-            const expected = tags.filter(x => x.valid).map(x => x.label);
-            const ok = picked.size === expected.length && expected.every(lbl => picked.has(lbl));
-            if (ok) {
-              setTimeout(() => loadPhase(5), 220);
-            } else {
-              if (!recordMistake("decoy trap")) {
-                picked.clear();
-                row.querySelectorAll(".alias-chip").forEach(c => c.classList.remove("active"));
-              }
-            }
-          };
-
-          board.appendChild(row);
-          board.appendChild(btn);
-        }
-
-        /* ---------- STAGE 06: 最終對決轉盤（拼出 KIRA） ---------- */
-        else if (phase === 5) {
-          brief.textContent = [
-            "STAGE 06 // FINAL CONFRONTATION",
-            "Align the 4 rotors to the alias L has been hunting:",
+        /* ---------- ACT IV: 最終四輪指認鎖（拼出 KIRA） ---------- */
+        else if (act === 3) {
+          story.textContent = [
+            "ACT IV // FINAL CONFRONTATION",
+            "Set the 4 rotors to the alias L has cornered:",
             "1st: 11th letter of the alphabet",
             "2nd: 9th letter of the alphabet",
             "3rd: 18th letter of the alphabet",
@@ -1112,69 +1005,74 @@
           ].join("\n");
 
           const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-          const rotors = [2, 14, 7, 11];
+          const dials = [2, 14, 7, 11];
           const target = "KIRA";
 
           const row = document.createElement("div");
-          row.className = "rotor-row";
-          const windows = [];
+          row.className = "dial-set";
+          const faces = [];
 
-          function syncRotors() {
-            rotors.forEach((val, idx) => {
-              windows[idx].textContent = ABC[(val + 2600) % 26];
+          function refresh() {
+            dials.forEach((v, i) => {
+              faces[i].textContent = ABC[(v + 2600) % 26];
             });
           }
 
-          rotors.forEach((_, idx) => {
-            const unit = document.createElement("div");
-            unit.className = "rotor";
+          dials.forEach((_, idx) => {
+            const col = document.createElement("div");
+            col.className = "dial-col";
 
             const up = document.createElement("button");
             up.type = "button";
-            up.className = "rotor-step";
+            up.className = "dial-btn";
             up.textContent = "+";
 
-            const win = document.createElement("div");
-            win.className = "rotor-window";
-            windows.push(win);
+            const face = document.createElement("div");
+            face.className = "dial-val";
+            faces.push(face);
 
             const dn = document.createElement("button");
             dn.type = "button";
-            dn.className = "rotor-step";
+            dn.className = "dial-btn";
             dn.textContent = "-";
 
             up.onclick = () => {
-              rotors[idx] = (rotors[idx] + 1) % 26;
-              syncRotors();
+              dials[idx] = (dials[idx] + 1) % 26;
+              refresh();
             };
             dn.onclick = () => {
-              rotors[idx] = (rotors[idx] + 25) % 26;
-              syncRotors();
+              dials[idx] = (dials[idx] + 25) % 26;
+              refresh();
             };
 
-            unit.appendChild(up);
-            unit.appendChild(win);
-            unit.appendChild(dn);
-            row.appendChild(unit);
+            col.appendChild(up);
+            col.appendChild(face);
+            col.appendChild(dn);
+            row.appendChild(col);
           });
 
-          syncRotors();
+          refresh();
 
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "cmd-btn";
-          btn.textContent = "final accusation";
-          btn.onclick = () => {
-            const guess = rotors.map(i => ABC[i]).join("");
-            if (guess === target) {
-              revealWhy();
+          const footer = document.createElement("div");
+          footer.className = "footer-actions";
+          footer.style.justifyContent = "flex-end";
+
+          const finalBtn = document.createElement("button");
+          finalBtn.type = "button";
+          finalBtn.className = "btn-primary";
+          finalBtn.textContent = "final accusation";
+          finalBtn.onclick = () => {
+            const word = dials.map(i => ABC[i]).join("");
+            if (word === target) {
+              openFinalWhy();
             } else {
-              recordMistake("accusation rejected");
+              failMove("accusation rejected");
             }
           };
 
-          board.appendChild(row);
-          board.appendChild(btn);
+          footer.appendChild(finalBtn);
+          ws.appendChild(row);
+          ws.appendChild(footer);
         }
       }
     })();
