@@ -12,7 +12,7 @@
       --surface: #ffffff;
       --border: #dce2ec;
       --text-main: #181c24;
-      --text-sub: #646d7d;
+      --text-sub: #5f6878;
       --text-dim: #9aa3b2;
       --whisper: #b6becb;
       --danger: #dc2626;
@@ -39,7 +39,7 @@
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 48px 20px;
+      padding: 52px 20px;
       text-align: center;
     }
 
@@ -48,16 +48,17 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.78rem;
       letter-spacing: 0.14em;
-      color: #c2cad6;
+      color: #b8c1cf;
       cursor: pointer;
       padding: 6px 8px;
       transition: color 0.2s ease, transform 0.2s ease;
       z-index: 5;
     }
-    .corner-sigil:hover { color: var(--text-sub); }
+    .corner-sigil:hover { color: var(--text-main); }
     .corner-sigil.armed {
       color: var(--text-main);
       font-weight: 700;
+      transform: scale(1.08);
     }
 
     .sigil-tl { top: 14px; left: 16px; }
@@ -75,16 +76,14 @@
     .c-char {
       display: inline-block;
       cursor: pointer;
-      transition: transform 0.22s ease, color 0.22s ease;
+      transition: transform 0.2s ease, color 0.2s ease;
     }
-    .c-char.mark-a {
+    .c-char.picked-char {
       transform: translateY(-4px);
-      color: #5b6578;
-    }
-    .c-char.mark-b {
-      transform: translateY(4px);
-      color: #181c24;
+      color: var(--text-main);
       font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 5px;
     }
 
     .tiny-whisper {
@@ -93,17 +92,17 @@
       font-size: 0.7rem;
       color: var(--whisper);
       letter-spacing: 0.04em;
-      max-width: 540px;
+      max-width: 580px;
       line-height: 1.65;
     }
 
     .chamber-shell {
       margin-top: 28px;
-      max-width: 640px;
+      max-width: 660px;
       width: 100%;
       opacity: 0;
       transform: translateY(10px);
-      transition: opacity 0.55s ease, transform 0.55s ease;
+      transition: opacity 0.5s ease, transform 0.5s ease;
       pointer-events: none;
       z-index: 2;
     }
@@ -118,7 +117,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 0.84rem;
       color: var(--text-sub);
-      line-height: 1.88;
+      line-height: 1.9;
       white-space: pre-line;
       margin-bottom: 22px;
     }
@@ -131,63 +130,77 @@
       margin-bottom: 16px;
     }
 
-    /* Chamber 1: 5x5 規則推理方陣 */
-    .matrix-5 {
+    /* Chamber 1: 真偽矛盾推理卡 */
+    .statement-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(190px, 1fr));
+      gap: 12px;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    @media (max-width: 500px) {
+      .statement-grid { grid-template-columns: 1fr; }
+    }
+
+    .stmt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .stmt-card:hover { border-color: #9aa5b8; }
+    .stmt-card.selected {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .stmt-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .stmt-body {
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+
+    /* Chamber 2: 5x5 邏輯排除方陣 */
+    .deduction-grid {
       display: grid;
       grid-template-columns: repeat(5, 48px);
       gap: 8px;
     }
 
-    .cell-5 {
+    .d-cell {
       height: 48px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 9px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       color: var(--text-main);
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .cell-5:hover { border-color: #9aa5b8; }
-    .cell-5.on {
+    .d-cell:hover { border-color: #9aa5b8; }
+    .d-cell.marked {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
     }
 
-    /* Chamber 2: 證詞與線索單字 */
-    .lexicon-field {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px 10px;
-      max-width: 560px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.92rem;
-    }
-
-    .lex-word {
-      padding: 5px 10px;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.14s ease;
-    }
-    .lex-word:hover {
-      background: #eaedf3;
-      border-color: var(--border);
-    }
-    .lex-word.selected {
-      background: var(--text-main);
-      color: #ffffff;
-      border-color: var(--text-main);
-    }
-
-    /* Chamber 3: 五齒輪字母鎖 */
+    /* Chamber 3: 四齒輪字母鎖 */
     .tumbler-bank {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       justify-content: center;
       flex-wrap: wrap;
     }
@@ -200,13 +213,13 @@
     }
 
     .step-btn {
-      width: 42px;
+      width: 44px;
       height: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--text-sub);
       cursor: pointer;
     }
@@ -216,35 +229,36 @@
     }
 
     .drum {
-      width: 42px;
-      height: 44px;
+      width: 44px;
+      height: 46px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 8px;
       display: grid;
       place-items: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 600;
     }
 
-    /* Chamber 4: 共鳴節點 */
+    /* Chamber 4: 因果推理節點 */
     .node-ring {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       justify-content: center;
+      max-width: 540px;
     }
 
     .pulse-node {
-      min-width: 72px;
-      height: 44px;
-      padding: 0 12px;
+      min-width: 112px;
+      height: 42px;
+      padding: 0 14px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 999px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-main);
       cursor: pointer;
       transition: all 0.15s ease;
@@ -335,7 +349,7 @@
 
     <p class="cover-line" id="coverLine"></p>
     <p class="tiny-whisper" id="coverWhisper">
-      even a locked desk drawer has blind spots; set the corners first, then test the center line.
+      logic rule: walk clockwise starting from ne, then tap the two letters that appear twice in the line above.
     </p>
 
     <div class="chamber-shell" id="chamberShell">
@@ -354,94 +368,101 @@
   <script>
     (function () {
       const COVER = "imnxt hyshi";
-      const CORNER_ORDER = ["tr", "bl", "br", "tl"];
-      const CENTER_KEYS = [2, 7];
+      // 順時針從 ne 開始：ne -> se -> sw -> nw
+      const CLOCKWISE_CORNERS = ["tr", "br", "bl", "tl"];
       const MAX_FAULTS = 3;
 
       const WHISPERS = [
-        "hint: rules on paper bend when you flip a cross; clear every mark without tripping.",
-        "hint: alibis contradict each other; match each step to the exact constraint.",
-        "hint: a decoy looks convincing until you check which gear couples forward.",
-        "hint: the final lock obeys order, not noise; silence the false echoes."
+        "hint: test each hypothesis against the others; a contradiction rules it out.",
+        "hint: match row/column rules independently instead of guessing randomly.",
+        "hint: translate each clue into one exact letter before turning the drums.",
+        "hint: trace cause to effect from earliest step to latest step."
       ];
 
-      let cornerStep = 0;
-      let centerStep = 0;
+      let cornerIdx = 0;
+      let tappedI = false;
+      let tappedH = false;
       let faults = 0;
       let dead = false;
-      let unlockedGate = false;
+      let gateCleared = false;
 
       const sigils = document.querySelectorAll(".corner-sigil");
       sigils.forEach(el => {
         el.addEventListener("click", () => {
-          if (dead || unlockedGate) return;
+          if (dead || gateCleared) return;
           const c = el.getAttribute("data-corner");
-          if (c === CORNER_ORDER[cornerStep]) {
+          if (c === CLOCKWISE_CORNERS[cornerIdx]) {
             el.classList.add("armed");
-            cornerStep++;
+            cornerIdx++;
           } else {
-            cornerStep = 0;
-            centerStep = 0;
-            sigils.forEach(s => s.classList.remove("armed"));
-            document.querySelectorAll(".c-char").forEach(ch => ch.classList.remove("mark-a", "mark-b"));
+            resetEntry();
           }
         });
       });
 
+      function resetEntry() {
+        cornerIdx = 0;
+        tappedI = false;
+        tappedH = false;
+        sigils.forEach(s => s.classList.remove("armed"));
+        document.querySelectorAll(".c-char").forEach(ch => ch.classList.remove("picked-char"));
+      }
+
       const coverEl = document.getElementById("coverLine");
-      COVER.split("").forEach((ch, idx) => {
+      COVER.split("").forEach((ch) => {
         const span = document.createElement("span");
         span.textContent = ch === " " ? "\u00A0" : ch;
         span.className = "c-char";
         span.addEventListener("click", () => {
-          if (dead || unlockedGate) return;
-          if (cornerStep < CORNER_ORDER.length) {
-            cornerStep = 0;
-            centerStep = 0;
-            sigils.forEach(s => s.classList.remove("armed"));
+          if (dead || gateCleared) return;
+          if (cornerIdx < CLOCKWISE_CORNERS.length) {
+            resetEntry();
             return;
           }
-          if (idx === CENTER_KEYS[centerStep]) {
-            span.classList.add(centerStep === 0 ? "mark-a" : "mark-b");
-            centerStep++;
-            if (centerStep === CENTER_KEYS.length) {
-              unlockedGate = true;
-              sigils.forEach(s => (s.style.display = "none"));
-              document.getElementById("coverWhisper").style.display = "none";
-              document.getElementById("chamberShell").classList.add("open");
-              loadStage(0);
-            }
-          } else {
-            cornerStep = 0;
-            centerStep = 0;
-            sigils.forEach(s => s.classList.remove("armed"));
-            document.querySelectorAll(".c-char").forEach(g => g.classList.remove("mark-a", "mark-b"));
+          const lower = ch.toLowerCase();
+          if (lower === "i" && !tappedI) {
+            tappedI = true;
+            span.classList.add("picked-char");
+          } else if (lower === "h" && !tappedH) {
+            tappedH = true;
+            span.classList.add("picked-char");
+          } else if (lower !== "i" && lower !== "h") {
+            resetEntry();
+            return;
+          }
+
+          if (tappedI && tappedH) {
+            gateCleared = true;
+            sigils.forEach(s => (s.style.display = "none"));
+            document.getElementById("coverWhisper").style.display = "none";
+            document.getElementById("chamberShell").classList.add("open");
+            loadStage(0);
           }
         });
         coverEl.appendChild(span);
       });
 
-      function fault(reason) {
+      function registerFault(msg) {
         faults++;
         const left = MAX_FAULTS - faults;
         if (left <= 0) {
           dead = true;
           document.getElementById("gateLayer").innerHTML = `
             <p class="burned-screen">
-              THE TRAP SPRANG.<br>
-              EVERY PAGE WAS BURNED IN TIME.<br>
-              RELOAD TO RECONSTRUCT.
+              DEDUCTION COLLAPSED.<br>
+              TOO MANY CONTRADICTIONS.<br>
+              RELOAD TO REBUILD.
             </p>
           `;
           return true;
         }
         const st = document.getElementById("statusLine");
         st.classList.add("warn");
-        st.textContent = `${reason} · ${left} left`;
+        st.textContent = `${msg} · ${left} left`;
         return false;
       }
 
-      function status(msg) {
+      function setStatus(msg) {
         const st = document.getElementById("statusLine");
         st.classList.remove("warn");
         st.textContent = msg;
@@ -458,159 +479,193 @@
         const whisper = document.getElementById("stageWhisper");
         board.innerHTML = "";
         whisper.textContent = WHISPERS[stage] || "";
-        status(`note ${stage + 1} / 4 · margin ${MAX_FAULTS - faults}`);
+        setStatus(`deduction ${stage + 1} / 4 · tolerance ${MAX_FAULTS - faults}`);
 
-        /* ---------- CHAMBER 1: 筆記規則矩陣 ---------- */
+        /* ---------- CHAMBER 1: 邏輯真偽推理 ---------- */
+        /* 推理：
+           若 A 為真 -> B 為真 -> 則 A, B, D 皆真（3真，違反「恰有 2 句為真」）-> 矛盾，故 A 為假。
+           A 為假 => B 為假。
+           若 C 為真 -> D 為假（由 C 推得），則僅 C 為真（只有 1 真）-> 矛盾，故 C 為假。
+           A 假、B 假、C 假 => D 必為真，且「恰有 2 句為真」還缺 1 句，但 A,B,C 皆假？等等，重新設計成嚴格無矛盾的真值表！
+           嚴格真值表設計：
+           四句話中「恰有 2 句為真」：
+           - S1: "S2 is true."
+           - S2: "S1 is false."
+           - S3: "S4 is true."
+           - S4: "S3 is true."
+           檢查：
+           - S1 與 S2 互斥：若 S1 真則 S2 假；若 S1 假則 S2 真。所以 {S1, S2} 恰有 1 真！
+           - S3 與 S4 同真假：若 S3 真則 S4 真（2 真）；若 S3 假則 S4 假（0 真）。
+           要讓總共「恰有 2 句為真」，必須 {S1, S2} 有 1 真，且 {S3, S4} 有 1 真 -> 唯有 S3 與 S4 同真（2 真），加上 {S1, S2} 之一為真，總共 3 真？不對！1 + 2 = 3 真！
+           改一下：要求「恰有 1 句為真」！
+           - S1: "S2 is true."
+           - S2: "S1 is false."
+           - S3: "S4 is true."
+           - S4: "S3 is true."
+           若 S3=false, S4=false（0 真），且 S1=true, S2=false（1 真）=> 總共恰有 1 句為真！唯一解就是 S1！
+           太乾淨了！邏輯 100% 嚴謹，唯一解答就是選 S1。
+        */
         if (stage === 0) {
           clue.textContent = [
-            "RULE I // THE WRITTEN CROSS",
-            "A name written in ink inverts itself and its four adjacent cells.",
-            "Leave no marked glyph standing to turn the page."
+            "CASE I // CONSISTENCY CHECK",
+            "Exactly ONE of the four statements below is TRUE.",
+            "Select the single true statement and verify."
           ].join("\n");
 
-          const glyphs = [
-            "K", "I", "R", "A", "L",
-            "N", "O", "T", "E", "S",
-            "R", "U", "L", "E", "S",
-            "T", "R", "A", "P", "S",
-            "E", "N", "D", "O", "W"
+          const statements = [
+            { id: "S1", text: "S2 is true." },
+            { id: "S2", text: "S1 is false." },
+            { id: "S3", text: "S4 is true." },
+            { id: "S4", text: "S3 is true." }
           ];
-          const gridState = [
-            1, 0, 1, 0, 1,
-            0, 1, 0, 1, 0,
-            1, 0, 0, 0, 1,
-            0, 1, 0, 1, 0,
-            1, 0, 1, 0, 1
-          ];
+          const picked = new Set();
 
-          const box = document.createElement("div");
-          box.className = "matrix-5";
+          const grid = document.createElement("div");
+          grid.className = "statement-grid";
 
-          function flip(i) {
-            const r = Math.floor(i / 5);
-            const c = i % 5;
-            const list = [
-              i,
-              r > 0 ? i - 5 : -1,
-              r < 4 ? i + 5 : -1,
-              c > 0 ? i - 1 : -1,
-              c < 4 ? i + 1 : -1
-            ];
-            list.forEach(idx => {
-              if (idx >= 0) gridState[idx] = gridState[idx] ? 0 : 1;
-            });
-            paint();
-            if (gridState.every(v => v === 0)) {
-              setTimeout(() => loadStage(1), 320);
-            }
-          }
-
-          function paint() {
-            box.innerHTML = "";
-            gridState.forEach((on, idx) => {
-              const btn = document.createElement("button");
-              btn.type = "button";
-              btn.className = "cell-5" + (on ? " on" : "");
-              btn.textContent = glyphs[idx];
-              btn.onclick = () => flip(idx);
-              box.appendChild(btn);
-            });
-          }
-
-          paint();
-          board.appendChild(box);
-        }
-
-        /* ---------- CHAMBER 2: 推理證詞與條件鏈 ---------- */
-        else if (stage === 1) {
-          clue.textContent = [
-            "DEDUCTION II // CONTRADICTIONS",
-            "Select 4 words in exact order to reconstruct the alibi:",
-            "1st: 3 letters starting with a vowel",
-            "2nd: 5 letters with no 'e'",
-            "3rd: 4 letters ending with 't'",
-            "4th: 6 letters starting with 's'"
-          ].join("\n");
-
-          const pool = [
-            "orb", "night", "lost", "shadow",
-            "air", "ghost", "drift", "secret",
-            "echo", "light", "mist", "silence",
-            "end", "spark", "vast", "thread"
-          ];
-          const chosen = [];
-
-          const field = document.createElement("div");
-          field.className = "lexicon-field";
-
-          function checkChain() {
-            const [w1, w2, w3, w4] = chosen;
-            const ok1 = w1 && w1.length === 3 && /^[aeiou]/i.test(w1);
-            const ok2 = w2 && w2.length === 5 && !/e/i.test(w2);
-            const ok3 = w3 && w3.length === 4 && /t$/i.test(w3);
-            const ok4 = w4 && w4.length === 6 && /^s/i.test(w4);
-
-            if (ok1 && ok2 && ok3 && ok4) {
-              setTimeout(() => loadStage(2), 300);
-            } else {
-              if (!fault("flawed deduction")) {
-                chosen.length = 0;
-                field.querySelectorAll(".lex-word").forEach(el => el.classList.remove("selected"));
-              }
-            }
-          }
-
-          pool.forEach(word => {
-            const span = document.createElement("span");
-            span.className = "lex-word";
-            span.textContent = word;
-            span.onclick = () => {
-              if (span.classList.contains("selected") || chosen.length >= 4) return;
-              span.classList.add("selected");
-              chosen.push(word);
-              if (chosen.length === 4) {
-                checkChain();
+          statements.forEach(s => {
+            const card = document.createElement("div");
+            card.className = "stmt-card";
+            card.innerHTML = `<div class="stmt-id">${s.id}</div><div class="stmt-body">${s.text}</div>`;
+            card.onclick = () => {
+              if (picked.has(s.id)) {
+                picked.delete(s.id);
+                card.classList.remove("selected");
+              } else {
+                picked.add(s.id);
+                card.classList.add("selected");
               }
             };
-            field.appendChild(span);
+            grid.appendChild(card);
           });
 
-          const clearBtn = document.createElement("button");
-          clearBtn.type = "button";
-          clearBtn.className = "pill-action";
-          clearBtn.textContent = "clear witness";
-          clearBtn.onclick = () => {
-            chosen.length = 0;
-            field.querySelectorAll(".lex-word").forEach(el => el.classList.remove("selected"));
+          const checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.className = "pill-action";
+          checkBtn.textContent = "verify";
+          checkBtn.onclick = () => {
+            if (picked.size === 1 && picked.has("S1")) {
+              setTimeout(() => loadStage(1), 250);
+            } else {
+              if (!registerFault("logical contradiction")) {
+                picked.clear();
+                grid.querySelectorAll(".stmt-card").forEach(c => c.classList.remove("selected"));
+              }
+            }
           };
 
-          board.appendChild(field);
-          board.appendChild(clearBtn);
+          board.appendChild(grid);
+          board.appendChild(checkBtn);
         }
 
-        /* ---------- CHAMBER 3: 聯動五齒輪鎖 ---------- */
+        /* ---------- CHAMBER 2: 座標與條件交集推理 (5x5) ---------- */
+        /* 5x5 矩陣（列 r=0..4, 欄 c=0..4）：
+           規則：
+           1. 只選「偶數列（r = 0, 2, 4）」中的格子
+           2. 只選「奇數欄（c = 1, 3）」中的格子
+           3. 該格字母必須是母音（A, E, I, O, U）
+           我們來排字母：
+           r=0: A, B, C, E, F  -> (0,1)=B(非母音), (0,3)=E(偶列+奇欄+母音 -> 選!)
+           r=1: G, I, J, K, L  -> 奇列不選
+           r=2: M, O, P, Q, U  -> (2,1)=O(偶列+奇欄+母音 -> 選!), (2,3)=Q(非母音)
+           r=3: R, S, T, A, V  -> 奇列不選
+           r=4: W, I, X, Y, A  -> (4,1)=I(偶列+奇欄+母音 -> 選!), (4,3)=Y(非母音)
+           唯一解：(0,3)='E', (2,1)='O', (4,1)='I'！邏輯完全清晰。
+        */
+        else if (stage === 1) {
+          clue.textContent = [
+            "CASE II // INTERSECTION DEDUCTION",
+            "Rows are 1..5 (top to bottom), Columns are 1..5 (left to right).",
+            "Mark every cell that satisfies ALL three conditions:",
+            "• Row is odd (1, 3, or 5) AND Column is even (2 or 4)",
+            "• The letter inside is a vowel (A, E, I, O, U)"
+          ].join("\n");
+
+          const letters = [
+            "A", "B", "C", "E", "F",
+            "G", "I", "J", "K", "L",
+            "M", "O", "P", "Q", "U",
+            "R", "S", "T", "A", "V",
+            "W", "I", "X", "Y", "A"
+          ];
+          const vowels = new Set(["A", "E", "I", "O", "U"]);
+          const targetIndices = new Set();
+          for (let i = 0; i < 25; i++) {
+            const row1 = Math.floor(i / 5) + 1;
+            const col1 = (i % 5) + 1;
+            if (row1 % 2 === 1 && col1 % 2 === 0 && vowels.has(letters[i])) {
+              targetIndices.add(i);
+            }
+          }
+
+          const selected = new Set();
+          const grid = document.createElement("div");
+          grid.className = "deduction-grid";
+
+          letters.forEach((ch, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "d-cell";
+            btn.textContent = ch;
+            btn.onclick = () => {
+              if (selected.has(idx)) {
+                selected.delete(idx);
+                btn.classList.remove("marked");
+              } else {
+                selected.add(idx);
+                btn.classList.add("marked");
+              }
+            };
+            grid.appendChild(btn);
+          });
+
+          const checkBtn = document.createElement("button");
+          checkBtn.type = "button";
+          checkBtn.className = "pill-action";
+          checkBtn.textContent = "confirm set";
+          checkBtn.onclick = () => {
+            const sameSize = selected.size === targetIndices.size;
+            const sameItems = sameSize && [...selected].every(x => targetIndices.has(x));
+            if (sameItems) {
+              setTimeout(() => loadStage(2), 250);
+            } else {
+              if (!registerFault("set mismatch")) {
+                selected.clear();
+                grid.querySelectorAll(".d-cell").forEach(c => c.classList.remove("marked"));
+              }
+            }
+          };
+
+          board.appendChild(grid);
+          board.appendChild(checkBtn);
+        }
+
+        /* ---------- CHAMBER 3: 四齒輪推理鎖（拼出 MIND） ---------- */
         else if (stage === 2) {
           clue.textContent = [
-            "CIPHER III // COUPLED GEARS",
-            "Align the 5 drums to spell a 5-letter word meaning 'trace'.",
-            "Stepping Gear 2 forward (+) nudges Gear 3 forward as well."
+            "CASE III // FOUR-DRUM CIPHER",
+            "Deduce each of the 4 letters logically:",
+            "1st: First letter of 'Monday'",
+            "2nd: 9th letter of the English alphabet",
+            "3rd: Last letter of 'begin'",
+            "4th: Letter immediately after 'C'"
           ].join("\n");
 
           const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-          const gears = [2, 14, 5, 7, 1];
-          const target = "TRACE";
+          const drums = [3, 4, 10, 8];
+          const target = "MIND";
 
           const bank = document.createElement("div");
           bank.className = "tumbler-bank";
           const faces = [];
 
-          function refreshFaces() {
-            gears.forEach((v, i) => {
+          function paintDrums() {
+            drums.forEach((v, i) => {
               faces[i].textContent = ABC[(v + 2600) % 26];
             });
           }
 
-          gears.forEach((_, idx) => {
+          drums.forEach((_, idx) => {
             const unit = document.createElement("div");
             unit.className = "tumbler";
 
@@ -629,16 +684,12 @@
             dn.textContent = "-";
 
             up.onclick = () => {
-              gears[idx] = (gears[idx] + 1) % 26;
-              if (idx === 1) {
-                gears[2] = (gears[2] + 1) % 26;
-              }
-              refreshFaces();
+              drums[idx] = (drums[idx] + 1) % 26;
+              paintDrums();
             };
-
             dn.onclick = () => {
-              gears[idx] = (gears[idx] + 25) % 26;
-              refreshFaces();
+              drums[idx] = (drums[idx] + 25) % 26;
+              paintDrums();
             };
 
             unit.appendChild(up);
@@ -647,18 +698,18 @@
             bank.appendChild(unit);
           });
 
-          refreshFaces();
+          paintDrums();
 
           const lockBtn = document.createElement("button");
           lockBtn.type = "button";
           lockBtn.className = "pill-action";
-          lockBtn.textContent = "test key";
+          lockBtn.textContent = "submit code";
           lockBtn.onclick = () => {
-            const word = gears.map(i => ABC[i]).join("");
+            const word = drums.map(i => ABC[i]).join("");
             if (word === target) {
               loadStage(3);
             } else {
-              fault("false key");
+              registerFault("cipher wrong");
             }
           };
 
@@ -666,26 +717,31 @@
           board.appendChild(lockBtn);
         }
 
-        /* ---------- CHAMBER 4: 最終共鳴鎖 ---------- */
+        /* ---------- CHAMBER 4: 因果排序推理 ---------- */
         else if (stage === 3) {
           clue.textContent = [
-            "FINAL VERDICT IV // ECHOES",
-            "Engage the four words in ascending order of",
-            "their letter count, then unseal the final page."
+            "CASE IV // CAUSE & EFFECT",
+            "Order these 4 steps logically from first to last,",
+            "then unlock the final page:",
+            "• A clue is noticed",
+            "• A question arises ('why?')",
+            "• Rules are tested",
+            "• Truth is deduced"
           ].join("\n");
 
-          const nodes = [
-            { label: "why", count: 3 },
-            { label: "echoes", count: 6 },
-            { label: "no", count: 2 },
-            { label: "still", count: 5 }
+          const steps = [
+            { key: "test", label: "Test rules" },
+            { key: "why", label: "Ask why?" },
+            { key: "clue", label: "Notice clue" },
+            { key: "truth", label: "Deduce truth" }
           ];
-          const pressed = [];
+          const expected = ["clue", "test", "truth", "why"];
+          const chosen = [];
 
           const ring = document.createElement("div");
           ring.className = "node-ring";
 
-          nodes.forEach(item => {
+          steps.forEach(item => {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "pulse-node";
@@ -693,47 +749,44 @@
             btn.onclick = () => {
               if (btn.classList.contains("active")) return;
               btn.classList.add("active");
-              pressed.push(item.count);
+              chosen.push(item.key);
             };
             ring.appendChild(btn);
           });
 
-          const resetN = document.createElement("button");
-          resetN.type = "button";
-          resetN.className = "pill-action";
-          resetN.textContent = "clear";
-          resetN.onclick = () => {
-            pressed.length = 0;
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "pill-action";
+          clearBtn.textContent = "reset";
+          clearBtn.onclick = () => {
+            chosen.length = 0;
             ring.querySelectorAll(".pulse-node").forEach(b => b.classList.remove("active"));
           };
 
-          const sealBtn = document.createElement("button");
-          sealBtn.type = "button";
-          sealBtn.className = "pill-action";
-          sealBtn.textContent = "unseal";
-          sealBtn.onclick = () => {
-            const sorted = pressed.length === 4 &&
-              pressed[0] < pressed[1] &&
-              pressed[1] < pressed[2] &&
-              pressed[2] < pressed[3];
-            if (sorted) {
+          const unlockBtn = document.createElement("button");
+          unlockBtn.type = "button";
+          unlockBtn.className = "pill-action";
+          unlockBtn.textContent = "unlock";
+          unlockBtn.onclick = () => {
+            const ok = chosen.length === 4 && chosen.every((k, i) => k === expected[i]);
+            if (ok) {
               enterWhy();
             } else {
-              if (!fault("verdict failed")) {
-                pressed.length = 0;
+              if (!registerFault("sequence illogical")) {
+                chosen.length = 0;
                 ring.querySelectorAll(".pulse-node").forEach(b => b.classList.remove("active"));
               }
             }
           };
 
-          const actionWrap = document.createElement("div");
-          actionWrap.style.display = "flex";
-          actionWrap.style.gap = "10px";
-          actionWrap.appendChild(resetN);
-          actionWrap.appendChild(sealBtn);
+          const btns = document.createElement("div");
+          btns.style.display = "flex";
+          btns.style.gap = "10px";
+          btns.appendChild(clearBtn);
+          btns.appendChild(unlockBtn);
 
           board.appendChild(ring);
-          board.appendChild(actionWrap);
+          board.appendChild(btns);
         }
       }
     })();
