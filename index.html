@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -10,815 +10,602 @@
     :root {
       --bg: #f6f7f9;
       --surface: #ffffff;
-      --surface-2: #f1f3f6;
-      --surface-hover: #e9edf2;
-      --border: #dfe4ec;
+      --border: #dce2ec;
       --text-main: #181c24;
-      --text-sub: #5f6775;
-      --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --playlist-active: #181c24;
-      --done: #059669;
+      --text-sub: #646d7d;
+      --text-dim: #9aa3b2;
       --danger: #dc2626;
-      --radius: 14px;
+      --ok: #181c24;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       background-color: var(--bg);
       color: var(--text-main);
-      line-height: 1.65;
+      min-height: 100vh;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* ================= 外層機關 ================= */
+    /* ================= 機關層 ================= */
     #gateLayer {
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 24px;
+      padding: 28px 20px;
       text-align: center;
-      user-select: none;
     }
 
     .cover-line {
-      font-size: 1.5rem;
-      letter-spacing: 0.04em;
+      font-size: 1.55rem;
+      letter-spacing: 0.06em;
       font-weight: 500;
     }
 
-    #secretDot {
-      cursor: default;
+    .c-char {
       display: inline-block;
-      padding: 0 2px;
+      cursor: default;
+      transition: transform 0.25s ease, color 0.25s ease, opacity 0.25s ease;
     }
 
-    .riddle-box {
-      margin-top: 28px;
-      max-width: 480px;
+    .c-char.shifted {
+      transform: translateY(-3px);
+      color: #7c8596;
+    }
+
+    .chamber-shell {
+      margin-top: 34px;
+      max-width: 540px;
       width: 100%;
       opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
       pointer-events: none;
     }
 
-    .riddle-box.revealed {
+    .chamber-shell.open {
       opacity: 1;
       transform: translateY(0);
       pointer-events: auto;
     }
 
-    .riddle-text {
-      font-size: 0.92rem;
-      color: #464e5c;
-      margin-bottom: 14px;
+    .clue-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.85rem;
+      color: var(--text-sub);
+      line-height: 1.85;
       white-space: pre-line;
-      line-height: 1.8;
+      margin-bottom: 22px;
     }
 
-    .ghost-input {
+    /* 互動文字陣列 / 轉輪 / 開關 */
+    .mech-board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    /* 機關 1：可切換文字符號格 */
+    .glyph-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 52px);
+      gap: 10px;
+    }
+
+    .tile-btn {
+      height: 52px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.05rem;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tile-btn:hover {
+      border-color: #aeb8c9;
+    }
+
+    .tile-btn.engaged {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    /* 機關 2：文字轉輪 */
+    .dial-row {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .dial-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dial-arrow {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      width: 44px;
+      height: 26px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .dial-arrow:hover {
+      border-color: var(--text-main);
+      color: var(--text-main);
+    }
+
+    .dial-face {
+      width: 44px;
+      height: 46px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    /* 機關 3：可點選單字句子 */
+    .sentence-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.94rem;
+      line-height: 2.1;
+      max-width: 460px;
+      color: var(--text-main);
+    }
+
+    .word-token {
+      display: inline-block;
+      padding: 1px 5px;
+      margin: 0 1px;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .word-token:hover {
+      background: #e9edf4;
+    }
+
+    .word-token.picked {
+      background: var(--text-main);
+      color: #ffffff;
+    }
+
+    /* 極簡觸發文字按鈕 */
+    .action-word {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .action-word:hover {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .short-key {
       background: transparent;
       border: none;
-      border-bottom: 1px solid #cbd3df;
-      border-radius: 0;
+      border-bottom: 1px solid #c5cedb;
       text-align: center;
-      font-size: 1rem;
-      letter-spacing: 0.14em;
-      color: var(--text-main);
-      padding: 6px 12px;
-      width: min(240px, 85vw);
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1rem;
+      letter-spacing: 0.22em;
+      width: 150px;
+      padding: 6px;
+      color: var(--text-main);
     }
 
-    .ghost-input:focus {
+    .short-key:focus {
       outline: none;
       border-bottom-color: var(--text-main);
     }
 
-    .status-hint {
-      margin-top: 10px;
-      font-size: 0.78rem;
-      color: #8c95a4;
-      min-height: 1.2em;
+    .status-line {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      color: var(--text-dim);
+      min-height: 1.3em;
+      letter-spacing: 0.05em;
     }
 
-    .status-hint.err { color: var(--danger); }
-
-    .locked-screen {
+    .status-line.warn {
       color: var(--danger);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.95rem;
-      letter-spacing: 0.08em;
-      line-height: 1.8;
     }
 
-    /* ================= 真正的網站 ================= */
+    .sealed-msg {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+      color: var(--danger);
+      line-height: 1.9;
+      letter-spacing: 0.08em;
+    }
+
+    /* ================= 真正的網站（純白空白 + why?） ================= */
     #realSite {
       display: none;
-      padding: 20px 16px 90px;
-      animation: fadeIn 0.45s ease;
+      min-height: 100vh;
+      position: relative;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text-main);
+      animation: fadeIn 0.6s ease;
+    }
+
+    #realSite.unlocked {
+      display: grid;
+    }
+
+    #realSite p {
+      font-size: 1.5rem;
+      letter-spacing: 0.04em;
+    }
+
+    .relock {
+      position: fixed;
+      bottom: 16px;
+      right: 18px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      color: #b0b8c5;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+
+    .relock:hover {
+      color: var(--text-main);
     }
 
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
     }
-
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-      padding-bottom: 14px;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .brand h1 { font-size: 1.35rem; font-weight: 700; }
-    .brand p { font-size: 0.85rem; color: var(--text-sub); }
-
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    button {
-      cursor: pointer;
-      font-family: inherit;
-      border: none;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      transition: all 0.15s ease;
-    }
-
-    .btn-ghost {
-      background: var(--surface);
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-    }
-    .btn-ghost:hover { background: var(--surface-hover); color: var(--text-main); }
-
-    .playlist-bar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      margin-bottom: 18px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-
-    .playlist-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 10px;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .playlist-label {
-      font-size: 0.82rem;
-      color: var(--text-sub);
-      font-weight: 600;
-    }
-
-    .new-playlist-box {
-      display: flex;
-      gap: 8px;
-      flex: 1;
-      max-width: 340px;
-    }
-
-    .new-playlist-box input {
-      padding: 7px 10px;
-      font-size: 0.85rem;
-    }
-
-    .btn-small {
-      background: var(--surface-2);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      white-space: nowrap;
-    }
-    .btn-small:hover { background: var(--surface-hover); border-color: var(--accent); }
-
-    .playlist-tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-      scrollbar-width: none;
-      align-items: center;
-    }
-    .playlist-tabs::-webkit-scrollbar { display: none; }
-
-    .pl-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface-2);
-      color: var(--text-sub);
-      border: 1px solid var(--border);
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      white-space: nowrap;
-    }
-
-    .pl-tab.active {
-      background: var(--playlist-active);
-      color: #ffffff;
-      border-color: var(--playlist-active);
-      font-weight: 700;
-    }
-
-    .pl-count { font-size: 0.72rem; opacity: 0.75; }
-
-    .pl-del {
-      font-size: 0.75rem;
-      opacity: 0.65;
-      padding: 0 2px;
-      background: transparent;
-      color: inherit;
-    }
-    .pl-del:hover { opacity: 1; color: var(--danger); }
-
-    .editor-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 20px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-
-    .editor-title-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .editor-title-row h2 { font-size: 0.98rem; font-weight: 600; }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: 2fr 1.2fr 1.2fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    @media (max-width: 720px) {
-      .form-row { grid-template-columns: 1fr; }
-    }
-
-    #realSite input, #realSite select, #realSite textarea {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      width: 100%;
-    }
-
-    #realSite textarea {
-      min-height: 120px;
-      resize: vertical;
-      margin-bottom: 12px;
-      line-height: 1.65;
-    }
-
-    #realSite input:focus, #realSite select:focus, #realSite textarea:focus {
-      outline: none;
-      background: var(--surface);
-      border-color: var(--accent);
-    }
-
-    .form-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      padding: 10px 18px;
-      font-weight: 600;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-
-    .search-box { margin-bottom: 16px; }
-    #realSite .search-box input { background: var(--surface); }
-
-    .post-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .post-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-      transition: border-color 0.15s ease;
-    }
-    .post-card:hover { border-color: #c6cfdd; }
-
-    .post-meta {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 8px;
-    }
-
-    .pill {
-      font-size: 0.75rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-weight: 600;
-    }
-    .pill.playlist { background: #e8f0fe; color: #1d4ed8; }
-    .pill.spot { background: var(--surface-2); color: var(--text-sub); }
-    .post-date { font-size: 0.78rem; color: var(--text-sub); margin-left: auto; }
-
-    .post-heading {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-bottom: 8px;
-      word-break: break-word;
-    }
-
-    .post-body {
-      font-size: 0.94rem;
-      color: #2f3643;
-      white-space: pre-line;
-      word-break: break-word;
-      margin-bottom: 14px;
-    }
-
-    .post-actions {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .action-group { display: flex; gap: 12px; align-items: center; }
-
-    .link-btn {
-      background: transparent;
-      color: var(--text-sub);
-      font-size: 0.82rem;
-      padding: 4px 6px;
-    }
-    .link-btn:hover { color: var(--text-main); }
-    .link-btn.done { color: var(--done); font-weight: 600; }
-    .link-btn.del:hover { color: var(--danger); }
-
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--text-sub);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
   </style>
 </head>
 <body>
 
+  <!-- 機關偽裝層 -->
   <div id="gateLayer">
-    <p class="cover-line">imnxt hyshi<span id="secretDot" onclick="tapDot()">.</span></p>
+    <p class="cover-line" id="coverLine"></p>
 
-    <div class="riddle-box" id="riddleBox">
-      <p class="riddle-text" id="riddleText"></p>
-      <input type="text" id="cipherInput" class="ghost-input" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter') checkAnswer()" />
-      <p class="status-hint" id="statusHint">press enter to verify</p>
+    <div class="chamber-shell" id="chamberShell">
+      <p class="clue-text" id="clueText"></p>
+      <div class="mech-board" id="mechBoard"></div>
+      <p class="status-line" id="statusLine"></p>
     </div>
   </div>
 
+  <!-- 真正的網站 -->
   <div id="realSite">
-    <div class="container">
-      <header>
-        <div class="brand">
-          <h1>imnxt hyshi</h1>
-          <p id="statsText">loading...</p>
-        </div>
-        <div class="header-actions">
-          <button class="btn-ghost" onclick="location.reload()">Lock</button>
-          <button class="btn-ghost" onclick="exportBackup()">Export backup</button>
-          <button class="btn-ghost" onclick="document.getElementById('importInput').click()">Import backup</button>
-          <input type="file" id="importInput" accept=".json" style="display:none" onchange="importBackup(event)" />
-        </div>
-      </header>
-
-      <section class="playlist-bar">
-        <div class="playlist-top">
-          <span class="playlist-label">category</span>
-          <div class="new-playlist-box">
-            <input type="text" id="newPlaylistName" placeholder="category title" onkeydown="if(event.key==='Enter'){event.preventDefault();addPlaylist();}" />
-            <button type="button" class="btn-small" onclick="addPlaylist()">+ add</button>
-          </div>
-        </div>
-        <div class="playlist-tabs" id="playlistTabs"></div>
-      </section>
-
-      <section class="editor-card">
-        <div class="editor-title-row">
-          <h2 id="formHeading">post sth</h2>
-          <button type="button" class="link-btn" id="cancelEditBtn" style="display:none" onclick="cancelEdit()">cancel edit</button>
-        </div>
-        <form id="postForm" onsubmit="handleSubmitPost(event)">
-          <div class="form-row">
-            <input type="text" id="postTitle" placeholder="post title" required />
-            <select id="postPlaylist"></select>
-            <input type="text" id="postSpot" placeholder="location / tag" />
-          </div>
-          <textarea id="postContent" placeholder="write sth..." required></textarea>
-          <div class="form-footer">
-            <span style="font-size:0.8rem;color:var(--text-sub)">Data is automatically saved in your local browser and can be exported as a JSON backup at any time.</span>
-            <button type="submit" class="btn-primary" id="submitBtn">post</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="search-box">
-        <input type="text" id="searchInput" placeholder="search for titles, locations, or text..." oninput="render()" />
-      </section>
-
-      <main class="post-list" id="postList"></main>
-    </div>
+    <p>why?</p>
+    <button class="relock" onclick="location.reload()">lock</button>
   </div>
 
   <script>
-    const PUZZLE_CONFIG = {
-      dotTapsRequired: 3,
-      maxAttempts: 5,
-      stages: [
-        {
-          riddle: "STAGE 01 //\n[T]ravel far,\n[R]eturn light,\n[I]n the morning,\n[P]ast the sea.\n— first letters, four letters.",
-          answer: "trip"
-        },
-        {
-          riddle: "STAGE 02 //\nSpell the word for a small note you write to remember a place.",
-          answer: "note"
-        }
-      ]
-    };
+    (function () {
+      const COVER = "imnxt hyshi";
+      // 外層隱藏觸發序：依序點擊特定位置的字元
+      const ENTRY_SEQ = [1, 4, 8, 10];
+      const MAX_FAULTS = 4;
 
-    let dotClicks = 0;
-    let currentStage = 0;
-    let wrongAttempts = 0;
-    let isLocked = false;
+      let entryStep = 0;
+      let faults = 0;
+      let burned = false;
+      let opened = false;
 
-    function tapDot() {
-      if (isLocked || currentStage > 0) return;
-      dotClicks++;
-      if (dotClicks >= PUZZLE_CONFIG.dotTapsRequired) {
-        const box = document.getElementById('riddleBox');
-        box.classList.add('revealed');
-        loadStage(0);
-        document.getElementById('cipherInput').focus();
-      }
-    }
-
-    function loadStage(index) {
-      currentStage = index;
-      document.getElementById('riddleText').textContent = PUZZLE_CONFIG.stages[index].riddle;
-      document.getElementById('cipherInput').value = '';
-      const hint = document.getElementById('statusHint');
-      hint.classList.remove('err');
-      hint.textContent = `stage ${index + 1} / ${PUZZLE_CONFIG.stages.length} · attempts left: ${PUZZLE_CONFIG.maxAttempts - wrongAttempts}`;
-    }
-
-    function checkAnswer() {
-      if (isLocked) return;
-      const input = document.getElementById('cipherInput');
-      const val = input.value.trim().toLowerCase();
-      const target = PUZZLE_CONFIG.stages[currentStage].answer.toLowerCase();
-
-      if (val === target) {
-        if (currentStage + 1 < PUZZLE_CONFIG.stages.length) {
-          loadStage(currentStage + 1);
-        } else {
-          document.getElementById('gateLayer').style.display = 'none';
-          document.getElementById('realSite').style.display = 'block';
-          render();
-        }
-      } else {
-        wrongAttempts++;
-        input.value = '';
-        const left = PUZZLE_CONFIG.maxAttempts - wrongAttempts;
-        if (left <= 0) {
-          isLocked = true;
-          document.getElementById('gateLayer').innerHTML = `
-            <p class="locked-screen">ACCESS LOCKED.<br>REFRESH TO TRY AGAIN.</p>
-          `;
-        } else {
-          const hint = document.getElementById('statusHint');
-          hint.classList.add('err');
-          hint.textContent = `not quite. ${left} attempt(s) left.`;
-        }
-      }
-    }
-
-    /* ================= 真正的網站邏輯 ================= */
-    const POSTS_KEY = 'hyshi_travel_posts_v1';
-    const PLAYLISTS_KEY = 'hyshi_travel_playlists_v1';
-    const ALL_TAB = '全部文章';
-
-    const DEFAULT_PLAYLISTS = [];
-    const DEFAULT_POSTS = [];
-
-    let activePlaylist = ALL_TAB;
-    let editingId = null;
-
-    function loadPlaylists() {
-      try {
-        const raw = localStorage.getItem(PLAYLISTS_KEY);
-        if (!raw) {
-          localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(DEFAULT_PLAYLISTS));
-          return [...DEFAULT_PLAYLISTS];
-        }
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [...DEFAULT_PLAYLISTS];
-      } catch {
-        return [...DEFAULT_PLAYLISTS];
-      }
-    }
-
-    function savePlaylists(list) {
-      localStorage.setItem(PLAYLISTS_KEY, JSON.stringify(list));
-    }
-
-    function loadPosts() {
-      try {
-        const raw = localStorage.getItem(POSTS_KEY);
-        if (!raw) {
-          localStorage.setItem(POSTS_KEY, JSON.stringify(DEFAULT_POSTS));
-          return [...DEFAULT_POSTS];
-        }
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function savePosts(posts) {
-      localStorage.setItem(POSTS_KEY, JSON.stringify(posts));
-    }
-
-    function escapeHTML(str) {
-      return String(str || '').replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-      }[tag]));
-    }
-
-    function addPlaylist() {
-      const input = document.getElementById('newPlaylistName');
-      const name = input.value.trim();
-      if (!name) return;
-      if (name === ALL_TAB) {
-        alert(`This name is the system's default overview page name. Let's change the list name!`);
-        return;
-      }
-      const playlists = loadPlaylists();
-      if (playlists.includes(name)) {
-        activePlaylist = name;
-        input.value = '';
-        render();
-        return;
-      }
-      playlists.push(name);
-      savePlaylists(playlists);
-      activePlaylist = name;
-      input.value = '';
-      render();
-      document.getElementById('postPlaylist').value = name;
-    }
-
-    function deletePlaylist(name, e) {
-      e.stopPropagation();
-      if (!confirm(`you sure you want to delete「${name}」?（The articles under this list will be retained in "All Articles"）`)) return;
-      const playlists = loadPlaylists().filter(p => p !== name);
-      savePlaylists(playlists);
-      if (activePlaylist === name) activePlaylist = ALL_TAB;
-      render();
-    }
-
-    function handleSubmitPost(e) {
-      e.preventDefault();
-      const title = document.getElementById('postTitle').value.trim();
-      const playlist = document.getElementById('postPlaylist').value;
-      const spot = document.getElementById('postSpot').value.trim();
-      const content = document.getElementById('postContent').value.trim();
-      if (!title || !content) return;
-
-      const posts = loadPosts();
-      const today = new Date().toISOString().slice(0, 10);
-
-      if (editingId !== null) {
-        const updated = posts.map(p =>
-          p.id === editingId ? { ...p, title, playlist, spot, content } : p
-        );
-        savePosts(updated);
-        editingId = null;
-      } else {
-        posts.unshift({
-          id: Date.now(),
-          title,
-          playlist,
-          spot,
-          content,
-          visited: false,
-          createdAt: today
+      const coverEl = document.getElementById("coverLine");
+      COVER.split("").forEach((ch, idx) => {
+        const span = document.createElement("span");
+        span.textContent = ch === " " ? "\u00A0" : ch;
+        span.className = "c-char";
+        span.addEventListener("click", () => {
+          if (burned || opened) return;
+          if (idx === ENTRY_SEQ[entryStep]) {
+            span.classList.add("shifted");
+            entryStep++;
+            if (entryStep === ENTRY_SEQ.length) {
+              opened = true;
+              document.getElementById("chamberShell").classList.add("open");
+              loadChamber(0);
+            }
+          } else {
+            entryStep = 0;
+            document.querySelectorAll(".c-char").forEach(el => el.classList.remove("shifted"));
+          }
         });
-        savePosts(posts);
-      }
-
-      document.getElementById('postForm').reset();
-      document.getElementById('postPlaylist').value = playlist;
-      document.getElementById('formHeading').textContent = 'post sth';
-      document.getElementById('submitBtn').textContent = 'post';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-      render();
-    }
-
-    function startEdit(id) {
-      const post = loadPosts().find(p => p.id === id);
-      if (!post) return;
-      editingId = id;
-      document.getElementById('postTitle').value = post.title;
-      document.getElementById('postPlaylist').value = post.playlist;
-      document.getElementById('postSpot').value = post.spot || '';
-      document.getElementById('postContent').value = post.content;
-      document.getElementById('formHeading').textContent = 'edit post';
-      document.getElementById('submitBtn').textContent = 'save changes';
-      document.getElementById('cancelEditBtn').style.display = 'inline-block';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function cancelEdit() {
-      editingId = null;
-      document.getElementById('postForm').reset();
-      document.getElementById('formHeading').textContent = 'post sth';
-      document.getElementById('submitBtn').textContent = 'post';
-      document.getElementById('cancelEditBtn').style.display = 'none';
-    }
-
-    function toggleVisited(id) {
-      const posts = loadPosts().map(p =>
-        p.id === id ? { ...p, visited: !p.visited } : p
-      );
-      savePosts(posts);
-      render();
-    }
-
-    function deletePost(id) {
-      if (!confirm('you sure you want to delete this post?')) return;
-      savePosts(loadPosts().filter(p => p.id !== id));
-      render();
-    }
-
-    function renderPlaylistsAndSelect(posts) {
-      const playlists = loadPlaylists();
-      const select = document.getElementById('postPlaylist');
-      const prevSelectVal = select.value;
-
-      select.innerHTML = playlists.map(p =>
-        `<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`
-      ).join('');
-
-      if (playlists.includes(prevSelectVal)) {
-        select.value = prevSelectVal;
-      } else if (activePlaylist !== ALL_TAB && playlists.includes(activePlaylist)) {
-        select.value = activePlaylist;
-      }
-
-      const tabsEl = document.getElementById('playlistTabs');
-      const allTabHtml = `
-        <button type="button" class="pl-tab ${activePlaylist === ALL_TAB ? 'active' : ''}" onclick="activePlaylist='${ALL_TAB}';render()">
-          <span>${ALL_TAB}</span>
-          <span class="pl-count">${posts.length}</span>
-        </button>
-      `;
-
-      const customTabsHtml = playlists.map(p => {
-        const count = posts.filter(item => item.playlist === p).length;
-        const isActive = activePlaylist === p;
-        return `
-          <div class="pl-tab ${isActive ? 'active' : ''}" onclick="activePlaylist=${JSON.stringify(p)};render()">
-            <span>${escapeHTML(p)}</span>
-            <span class="pl-count">${count}</span>
-            <button type="button" class="pl-del" title="delete category" onclick="deletePlaylist(${JSON.stringify(p)}, event)">✕</button>
-          </div>
-        `;
-      }).join('');
-
-      tabsEl.innerHTML = allTabHtml + customTabsHtml;
-    }
-
-    function render() {
-      const posts = loadPosts();
-      renderPlaylistsAndSelect(posts);
-
-      const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
-      const filtered = posts.filter(p => {
-        const matchList = activePlaylist === ALL_TAB || p.playlist === activePlaylist;
-        const matchKey = !keyword ||
-          p.title.toLowerCase().includes(keyword) ||
-          p.content.toLowerCase().includes(keyword) ||
-          (p.spot && p.spot.toLowerCase().includes(keyword)) ||
-          (p.playlist && p.playlist.toLowerCase().includes(keyword));
-        return matchList && matchKey;
+        coverEl.appendChild(span);
       });
 
-      document.getElementById('statsText').textContent =
-        `total of ${posts.length} posts・currently ${filtered.length} displayed`;
-
-      const listEl = document.getElementById('postList');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">There are no articles on this list yet, write sth!</div>`;
-        return;
+      function registerFault(msg) {
+        faults++;
+        const left = MAX_FAULTS - faults;
+        if (left <= 0) {
+          burned = true;
+          document.getElementById("gateLayer").innerHTML = `
+            <p class="sealed-msg">
+              MECHANISM TRIPPED.<br>
+              FALSE SEQUENCE RECORDED.<br>
+              RELOAD TO RESET.
+            </p>
+          `;
+          return true;
+        }
+        const st = document.getElementById("statusLine");
+        st.classList.add("warn");
+        st.textContent = `${msg} (${left} left)`;
+        return false;
       }
 
-      listEl.innerHTML = filtered.map(p => `
-        <article class="post-card">
-          <div class="post-meta">
-            <span class="pill playlist">${escapeHTML(p.playlist || 'Uncategorized')}</span>
-            ${p.spot ? `<span class="pill spot">📍 ${escapeHTML(p.spot)}</span>` : ''}
-            <span class="post-date">${escapeHTML(p.createdAt || '')}</span>
-          </div>
-          <h3 class="post-heading">${escapeHTML(p.title)}</h3>
-          <div class="post-body">${escapeHTML(p.content)}</div>
-          <div class="post-actions">
-            <div class="action-group">
-              <button type="button" class="link-btn ${p.visited ? 'done' : ''}" onclick="toggleVisited(${p.id})">
-                ${p.visited ? '✓ Visited／Completed' : '○ Marked as visited'}
-              </button>
-              <button type="button" class="link-btn" onclick="startEdit(${p.id})">edit</button>
-            </div>
-            <button type="button" class="link-btn del" onclick="deletePost(${p.id})">delete</button>
-          </div>
-        </article>
-      `).join('');
-    }
+      function setStatus(msg) {
+        const st = document.getElementById("statusLine");
+        st.classList.remove("warn");
+        st.textContent = msg;
+      }
 
-    function exportBackup() {
-      const payload = {
-        playlists: loadPlaylists(),
-        posts: loadPosts()
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `hyshi-travel-posts-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
+      function unlockAll() {
+        document.getElementById("gateLayer").style.display = "none";
+        document.getElementById("realSite").classList.add("unlocked");
+      }
 
-    function importBackup(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(evt) {
-        try {
-          const data = JSON.parse(evt.target.result);
-          if (Array.isArray(data.playlists)) savePlaylists(data.playlists);
-          if (Array.isArray(data.posts)) savePosts(data.posts);
-          alert('Backup import complete!');
-          render();
-        } catch {
-          alert('The JSON file format is not recognized.');
+      function loadChamber(stage) {
+        const clue = document.getElementById("clueText");
+        const board = document.getElementById("mechBoard");
+        board.innerHTML = "";
+        setStatus(`layer ${stage + 1} / 4  ·  tolerance ${MAX_FAULTS - faults}`);
+
+        /* ---------- LAYER 1: 互動文字方陣（十字聯動燈謎） ---------- */
+        if (stage === 0) {
+          clue.textContent = [
+            "I // ALIGN THE SILENCE",
+            "Every touch flips a glyph and its four orthogonal neighbors.",
+            "Extinguish all sixteen marks."
+          ].join("\n");
+
+          const labels = [
+            "N", "O", "T", "E",
+            "H", "I", "D", "E",
+            "L", "O", "C", "K",
+            "V", "O", "I", "D"
+          ];
+          // 初始亮起狀態（有解盤面）
+          const state = [
+            1, 1, 0, 0,
+            1, 0, 0, 0,
+            0, 0, 0, 1,
+            0, 0, 1, 1
+          ];
+
+          const grid = document.createElement("div");
+          grid.className = "glyph-grid";
+
+          function toggleCell(i) {
+            const r = Math.floor(i / 4);
+            const c = i % 4;
+            const targets = [
+              i,
+              r > 0 ? i - 4 : -1,
+              r < 3 ? i + 4 : -1,
+              c > 0 ? i - 1 : -1,
+              c < 3 ? i + 1 : -1
+            ];
+            targets.forEach(t => {
+              if (t >= 0) state[t] = state[t] ? 0 : 1;
+            });
+            renderGrid();
+            if (state.every(v => v === 0)) {
+              setTimeout(() => loadChamber(1), 350);
+            }
+          }
+
+          function renderGrid() {
+            grid.innerHTML = "";
+            state.forEach((on, idx) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "tile-btn" + (on ? " engaged" : "");
+              btn.textContent = labels[idx];
+              btn.onclick = () => toggleCell(idx);
+              grid.appendChild(btn);
+            });
+          }
+
+          renderGrid();
+          board.appendChild(grid);
         }
-      };
-      reader.readAsText(file);
-    }
+
+        /* ---------- LAYER 2: 語句抽取互動（點選特定單字） ---------- */
+        else if (stage === 1) {
+          clue.textContent = [
+            "II // EXTRACT THE RULE",
+            "Select the four words whose lengths form the sequence 2 - 4 - 3 - 5.",
+            "Order of selection matters."
+          ].join("\n");
+
+          const words = [
+            "We", "never", "hide", "truth",
+            "inside", "any", "empty", "page",
+            "unless", "eyes", "watch", "closely"
+          ];
+          const picked = [];
+
+          const box = document.createElement("div");
+          box.className = "sentence-box";
+
+          words.forEach((w, idx) => {
+            const tok = document.createElement("span");
+            tok.className = "word-token";
+            tok.textContent = w;
+            tok.onclick = () => {
+              if (tok.classList.contains("picked")) return;
+              tok.classList.add("picked");
+              picked.push(w.length);
+              if (picked.length === 4) {
+                if (picked.join("-") === "2-4-3-5") {
+                  setTimeout(() => loadChamber(2), 300);
+                } else {
+                  if (!registerFault("sequence rejected")) {
+                    picked.length = 0;
+                    box.querySelectorAll(".word-token").forEach(el => el.classList.remove("picked"));
+                  }
+                }
+              }
+            };
+            box.appendChild(tok);
+            box.appendChild(document.createTextNode(" "));
+          });
+
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "action-word";
+          resetBtn.textContent = "clear";
+          resetBtn.onclick = () => {
+            picked.length = 0;
+            box.querySelectorAll(".word-token").forEach(el => el.classList.remove("picked"));
+          };
+
+          board.appendChild(box);
+          board.appendChild(resetBtn);
+        }
+
+        /* ---------- LAYER 3: 機械字母轉輪（4 輪轉盤） ---------- */
+        else if (stage === 2) {
+          clue.textContent = [
+            "III // MECHANICAL TUMBLER",
+            "First, the letter between C and E.",
+            "Second, the mirror of Z in the alphabet.",
+            "Third, the initial of nothingness.",
+            "Fourth, one step before O."
+          ].join("\n");
+
+          const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+          const dials = [0, 12, 7, 18];
+          const target = "DAZN";
+
+          const row = document.createElement("div");
+          row.className = "dial-row";
+
+          dials.forEach((val, dIdx) => {
+            const unit = document.createElement("div");
+            unit.className = "dial-unit";
+
+            const up = document.createElement("button");
+            up.type = "button";
+            up.className = "dial-arrow";
+            up.textContent = "+";
+
+            const face = document.createElement("div");
+            face.className = "dial-face";
+            face.textContent = alphabet[val];
+
+            const down = document.createElement("button");
+            down.type = "button";
+            down.className = "dial-arrow";
+            down.textContent = "-";
+
+            up.onclick = () => {
+              dials[dIdx] = (dials[dIdx] + 1) % 26;
+              face.textContent = alphabet[dials[dIdx]];
+            };
+            down.onclick = () => {
+              dials[dIdx] = (dials[dIdx] + 25) % 26;
+              face.textContent = alphabet[dials[dIdx]];
+            };
+
+            unit.appendChild(up);
+            unit.appendChild(face);
+            unit.appendChild(down);
+            row.appendChild(unit);
+          });
+
+          const verifyBtn = document.createElement("button");
+          verifyBtn.type = "button";
+          verifyBtn.className = "action-word";
+          verifyBtn.textContent = "turn";
+          verifyBtn.onclick = () => {
+            const current = dials.map(i => alphabet[i]).join("");
+            if (current === target) {
+              loadChamber(3);
+            } else {
+              registerFault("tumbler jammed");
+            }
+          };
+
+          board.appendChild(row);
+          board.appendChild(verifyBtn);
+        }
+
+        /* ---------- LAYER 4: 終端極短輸入鎖（僅需輸入 3 個字元） ---------- */
+        else if (stage === 3) {
+          clue.textContent = [
+            "IV // FINAL SEAL",
+            "Count the total letters in the cover phrase,",
+            "then write that number in English."
+          ].join("\n");
+
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "short-key";
+          inp.maxLength = 6;
+          inp.autocomplete = "off";
+          inp.spellcheck = false;
+
+          const confirmBtn = document.createElement("button");
+          confirmBtn.type = "button";
+          confirmBtn.className = "action-word";
+          confirmBtn.textContent = "open";
+
+          function checkFinal() {
+            const v = inp.value.trim().toLowerCase();
+            if (!v) return;
+            if (v === atob("dGVu")) {
+              unlockAll();
+            } else {
+              inp.value = "";
+              registerFault("seal intact");
+            }
+          }
+
+          inp.onkeydown = (e) => {
+            if (e.key === "Enter") checkFinal();
+          };
+          confirmBtn.onclick = checkFinal;
+
+          board.appendChild(inp);
+          board.appendChild(confirmBtn);
+          setTimeout(() => inp.focus(), 80);
+        }
+      }
+    })();
   </script>
 </body>
 </html>
