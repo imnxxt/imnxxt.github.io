@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>L</title>
+  <title>L vs Kira AI — 第一人稱心理鬥智</title>
   <style>
     :root {
       --bg: #f3f5f8;
@@ -65,45 +65,47 @@
       transform: translateY(-1px);
     }
 
-    /* ================= 遊戲主舞台 ================= */
+    /* ================= 第一人稱遊戲舞台 ================= */
     #gameScreen {
       display: none;
       min-height: 100vh;
       width: 100%;
-      padding: 26px 16px 48px;
+      padding: 18px 14px 44px;
       justify-content: center;
       align-items: flex-start;
     }
 
-    .case-panel {
-      max-width: 900px;
+    .fpv-shell {
+      max-width: 960px;
       width: 100%;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 26px;
+      padding: 18px;
       box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    .hud-top {
+    .hud-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      padding-bottom: 14px;
-      margin-bottom: 18px;
+      gap: 8px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
       font-size: 0.78rem;
     }
 
-    .stage-pills {
+    .phase-tags {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    .stage-pill {
+    .phase-tag {
       padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid var(--border);
@@ -111,147 +113,209 @@
       color: var(--text-dim);
       font-size: 0.73rem;
     }
-    .stage-pill.now {
+    .phase-tag.active {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
       font-weight: 700;
     }
-    .stage-pill.pass {
+    .phase-tag.done {
       background: #e6f4f1;
       color: var(--ok);
       border-color: #99d5c9;
       font-weight: 600;
     }
 
-    .status-txt {
+    .hud-status {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       color: var(--text-dim);
     }
-    .status-txt.warn {
+    .hud-status.warn {
       color: var(--danger);
       font-weight: 700;
     }
 
-    .brief-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
+    .viewport-wrap {
+      position: relative;
+      width: 100%;
+      height: 350px;
       border-radius: 12px;
-      padding: 16px 18px;
-      font-size: 0.89rem;
-      line-height: 1.92;
-      color: var(--text-sub);
-      white-space: pre-line;
-      margin-bottom: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #dfe5ee;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    .viewport-wrap:active { cursor: grabbing; }
+
+    #fpvCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
 
-    .work-area {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      margin-bottom: 14px;
+    .crosshair {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%);
+      border: 1.5px solid rgba(20, 24, 32, 0.55);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .crosshair::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 3px;
+      height: 3px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: var(--accent);
     }
 
-    .suspect-bar {
+    .target-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 12px;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .ctrl-strip {
       display: flex;
-      gap: 7px;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pad-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
       flex-wrap: wrap;
     }
 
-    .pill-btn {
+    .pad-btn {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+    .pad-btn:hover { border-color: #9aa5b8; }
+    .pad-btn.primary {
+      background: var(--text-main);
+      color: #ffffff;
+      border-color: var(--text-main);
+    }
+
+    .evidence-log {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      min-height: 120px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-size: 0.84rem;
+      line-height: 1.82;
+      color: var(--text-sub);
+      white-space: pre-line;
+    }
+
+    .suspect-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .sus-pill {
       background: var(--surface-alt);
       border: 1px solid var(--border);
       color: var(--text-sub);
-      padding: 6px 13px;
+      padding: 5px 12px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       cursor: pointer;
-      transition: all 0.14s ease;
     }
-    .pill-btn:hover { border-color: #9aa5b8; color: var(--text-main); }
-    .pill-btn.active {
+    .sus-pill.active {
       background: var(--text-main);
       color: #ffffff;
       border-color: var(--text-main);
       font-weight: 600;
     }
 
-    .chat-log {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 13px 15px;
-      min-height: 135px;
-      max-height: 230px;
-      overflow-y: auto;
-      font-size: 0.84rem;
-      line-height: 1.8;
-      color: var(--text-main);
-      white-space: pre-line;
-    }
-
-    .input-row {
+    .action-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .text-field {
+    .text-inp {
       flex: 1;
-      min-width: 240px;
+      min-width: 220px;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 10px 13px;
-      font-size: 0.86rem;
+      padding: 9px 12px;
+      font-size: 0.85rem;
       color: var(--text-main);
     }
-    .text-field:focus {
+    .text-inp:focus {
       outline: none;
       border-color: var(--accent);
       background: var(--surface);
     }
 
-    .btn-dark {
+    .btn-send {
       background: var(--text-main);
       border: 1px solid var(--text-main);
       color: #ffffff;
-      padding: 9px 20px;
+      padding: 9px 18px;
       border-radius: 999px;
-      font-size: 0.83rem;
-      letter-spacing: 0.06em;
+      font-size: 0.82rem;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .btn-dark:hover {
+    .btn-send:hover {
       background: var(--accent);
       border-color: var(--accent);
     }
 
-    .btn-light {
+    .btn-sub {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text-main);
-      padding: 9px 16px;
+      padding: 9px 15px;
       border-radius: 999px;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-    .btn-light:hover {
-      border-color: var(--text-main);
-      background: var(--surface-alt);
-    }
+    .btn-sub:hover { background: var(--surface-alt); }
 
     .subtle-hint {
-      margin-top: 10px;
       font-size: 0.72rem;
       color: var(--whisper);
       line-height: 1.65;
     }
 
-    .trap-end {
+    .trap-screen {
       min-height: 100vh;
       display: flex;
       justify-content: center;
@@ -260,7 +324,7 @@
       text-align: center;
     }
 
-    .trap-card {
+    .trap-box {
       background: var(--surface);
       border: 1px solid #fecaca;
       color: var(--danger);
@@ -311,18 +375,51 @@
 
   <!-- 開始畫面：只有一個 start -->
   <div id="startScreen">
-    <button class="start-btn" id="startBtn" type="button" onclick="window.__startGame && window.__startGame()">start</button>
+    <button class="start-btn" id="startBtn" type="button" onclick="window.__startFpv && window.__startFpv()">start</button>
   </div>
 
-  <!-- 遊戲主舞台 -->
+  <!-- 第一人稱推理舞台 -->
   <div id="gameScreen">
-    <div class="case-panel">
-      <div class="hud-top">
-        <div class="stage-pills" id="stagePills"></div>
-        <div class="status-txt" id="statusTxt"></div>
+    <div class="fpv-shell">
+      <div class="hud-bar">
+        <div class="phase-tags" id="phaseTags"></div>
+        <div class="hud-status" id="hudStatus"></div>
       </div>
-      <div class="brief-box" id="briefBox"></div>
-      <div class="work-area" id="workArea"></div>
+
+      <div class="viewport-wrap" id="viewportWrap">
+        <canvas id="fpvCanvas" width="900" height="350"></canvas>
+        <div class="crosshair"></div>
+        <div class="target-banner" id="targetBanner">移動視角或走近物件進行調查</div>
+      </div>
+
+      <div class="ctrl-strip">
+        <div class="pad-group">
+          <button class="pad-btn" type="button" data-move="fwd">W 前</button>
+          <button class="pad-btn" type="button" data-move="back">S 後</button>
+          <button class="pad-btn" type="button" data-move="left">A 左</button>
+          <button class="pad-btn" type="button" data-move="right">D 右</button>
+          <button class="pad-btn" type="button" data-turn="-1">Q 左轉</button>
+          <button class="pad-btn" type="button" data-turn="1">E 右轉</button>
+        </div>
+        <div class="pad-group">
+          <button class="pad-btn primary" type="button" id="inspectBtn">Space 調查面前物件</button>
+        </div>
+      </div>
+
+      <div class="evidence-log" id="evidenceLog"></div>
+
+      <div class="suspect-row" id="suspectRow" style="display:none;"></div>
+
+      <div class="action-row" id="askRow" style="display:none;">
+        <input class="text-inp" id="askInput" type="text" placeholder="向目前對象打字提問、施壓或對質" />
+        <button class="btn-sub" id="askBtn" type="button">提問</button>
+      </div>
+
+      <div class="action-row">
+        <input class="text-inp" id="deduceInput" type="text" placeholder="輸入你的推論或最終指認" />
+        <button class="btn-send" id="deduceBtn" type="button">送出推論</button>
+      </div>
+
       <p class="subtle-hint" id="subtleHint"></p>
     </div>
   </div>
@@ -338,529 +435,555 @@
       const MAX_MISTAKES = 3;
 
       const HINTS = [
-        "線索方向：廣播挑釁的時間點、地區與死因，決定哪些案件屬於 Kira 的回應。",
-        "線索方向：死角只在行列奇偶與字母母音同時成立的格子出現。",
-        "線索方向：追問行蹤、門禁、目擊者與案情細節，找出前後矛盾的對象。",
-        "線索方向：假規則常靠互相背書掩護真規則，從唯一自洽的條文反推。",
-        "線索方向：同時滿足字數、禁用字母與必備字母限制的代號才成立。",
-        "線索方向：字母序數拼出的代號，就是最終鎖定的目標。"
+        "線索方向：走近不同物件按 Space 或點擊調查；比對死因時間規則與門禁斷線時段是否同時成立。",
+        "線索方向：Kira AI 會隨你的提問策略反擊——注意誰用未經證實的規則掩護行蹤，並抓出矛盾。",
+        "線索方向：把字母序數（11、9、18、1）拼出最終代號。"
       ];
 
+      let phase = 0;
       let mistakes = 0;
       let locked = false;
-      let hasStarted = false;
+      let started = false;
+      let lastTime = performance.now();
 
-      function startGame() {
-        if (hasStarted) return;
-        hasStarted = true;
-        const startScreen = document.getElementById("startScreen");
-        const gameScreen = document.getElementById("gameScreen");
-        if (startScreen) startScreen.style.display = "none";
-        if (gameScreen) gameScreen.style.display = "flex";
-        loadStage(0);
+      const player = {
+        x: 5.0,
+        y: 7.5,
+        angle: -Math.PI / 2
+      };
+
+      const keys = new Set();
+      let dragging = false;
+      let lastPointerX = 0;
+      const inspected = new Set();
+
+      // Kira AI 心理狀態追蹤
+      const kiraMind = {
+        pressure: 0,         // 你對 S3 施壓或抓破綻的程度
+        askedTopics: new Set(),
+        accusedWrong: [],
+        defensiveMode: false
+      };
+
+      const objects = [
+        {
+          id: "note",
+          name: "死神筆記殘頁",
+          x: 2.3,
+          y: 2.6,
+          color: "#4b5563",
+          detail: [
+            "【死神筆記殘頁】",
+            "· 若未寫明死因，默認為「心臟麻痺」。",
+            "· 若寫明死因，須在「40 秒內」發生；若為心臟麻痺，則在「6 分鐘 40 秒內」發生。",
+            "· 案件 A1（18:05・門禁正常・寫明「墜樓」但 9 分鐘後才墜樓）",
+            "· 案件 A2（18:22・門禁正常・未寫明死因・心臟麻痺）",
+            "· 案件 A3（18:40・門禁斷線・心臟麻痺）",
+            "· 案件 A4（19:15・門禁正常・寫明「心臟麻痺」・2 分鐘後發作）"
+          ].join("\n")
+        },
+        {
+          id: "access",
+          name: "門禁刷卡終端",
+          x: 7.7,
+          y: 2.6,
+          color: "#1d4ed8",
+          detail: [
+            "【門禁刷卡終端】",
+            "· 18:00 至 19:30 封鎖區門禁正常運作；18:35 至 18:50 曾短暫斷線。",
+            "· 調查組判定：凡發生在「門禁斷線時段（18:35～18:50）」的案件，現場進出紀錄皆無法排除外部干擾。"
+          ].join("\n")
+        },
+        {
+          id: "board",
+          name: "案件時間軸白板",
+          x: 2.3,
+          y: 6.2,
+          color: "#0f766e",
+          detail: [
+            "【案件時間軸白板】",
+            "· A1：18:05 紀錄寫下「墜樓」，法醫確認 18:14 才墜樓（超過 40 秒規則）。",
+            "· A2：18:22 紀錄未填寫死因，18:22 突發心臟麻痺；當時門禁正常。",
+            "· A3：18:40 突發心臟麻痺；恰逢 18:35～18:50 門禁斷線。",
+            "· A4：19:15 紀錄寫下「心臟麻痺」，19:17 發作（在 6 分鐘 40 秒內）；當時門禁正常。"
+          ].join("\n")
+        },
+        {
+          id: "cam",
+          name: "監控中繼站",
+          x: 7.7,
+          y: 6.2,
+          color: "#7c3aed",
+          detail: [
+            "【監控中繼站】",
+            "· 只有「符合筆記死因時間規則」且「發生在門禁正常時段」的案件，才被列入 Kira 有效作案名單。",
+            "· 將符合條件的案件編號整理出來後，在下方輸入推論。"
+          ].join("\n")
+        }
+      ];
+
+      // Kira AI 心理博弈回應引擎（S3 為 Kira，其餘為干擾／證人，會隨你的施壓與提問歷史動態應對）
+      function respondSuspect(id, q) {
+        const text = q.trim();
+        if (id === "S1") {
+          kiraMind.askedTopics.add("S1:" + text);
+          if (/s3|假|規則|13天|矛盾/i.test(text)) {
+            return "S1：S3 一直在拿『沒人驗證過的規則』當擋箭牌，但規則本身沒有任何紀錄佐證。";
+          }
+          if (/幾點|時間|18|19|值班/i.test(text)) {
+            return "S1：我 18:00 到 19:30 都在監控室值班，值班日誌有刷卡紀錄。";
+          }
+          return "S1：我只負責記錄監控狀態，你可以去追問其他人。";
+        }
+
+        if (id === "S2") {
+          kiraMind.askedTopics.add("S2:" + text);
+          if (/s3|假|規則|13天|矛盾/i.test(text)) {
+            return "S2：那條規則是 S3 自己提出來的，他想用它讓大家不敢懷疑他的不在場證明。";
+          }
+          if (/幾點|時間|18|19|地下室|測試/i.test(text)) {
+            return "S2：18:15 到 19:00 我在地下室測設備，現場有技術員在場。";
+          }
+          return "S2：我的時間線很清楚，真正靠話術轉移焦點的是 S3。";
+        }
+
+        if (id === "S4") {
+          kiraMind.askedTopics.add("S4:" + text);
+          if (/s3|假|規則|13天|矛盾/i.test(text)) {
+            return "S4：如果只要寫出一條假規則就能免除嫌疑，那調查就沒有意義了。";
+          }
+          if (/幾點|時間|17|18|19|會議|錄音/i.test(text)) {
+            return "S4：我 17:50 到 19:20 都在會議室開會，有完整錄音。";
+          }
+          return "S4：你可以再仔細檢視 S3 的說詞邏輯。";
+        }
+
+        // id === "S3" -> Kira AI 本體
+        kiraMind.pressure++;
+        if (/假|規則|13天|矛盾|藉口|證據|漏洞|謊/i.test(text)) {
+          kiraMind.defensiveMode = true;
+          if (kiraMind.pressure >= 3) {
+            return "S3（Kira AI）：你居然順著這條線追過來了……L，就算你看出那條規則是偽造的，你能證明『寫出規則的人』就是執行者嗎？別太自滿。";
+          }
+          return "S3（Kira AI）：規則既然寫在那裡，你怎麼能武斷說它是假的？或許你才是被表象誘導的那個人。";
+        }
+        if (/幾點|時間|18|19|離開|不在場|證明/i.test(text)) {
+          return kiraMind.defensiveMode
+            ? "S3（Kira AI）：我 18:20 離開了又怎樣？你手邊有直接拍到我下手的畫面嗎？"
+            : "S3（Kira AI）：我 18:20 離開封鎖區，但只要符合規則，這並不構成嫌疑。你打算指控誰？";
+        }
+        if (/你|kira|兇手|指認|抓/i.test(text)) {
+          return "S3（Kira AI）：L，你每次逼近一步，都是在替我測試你的推理極限。想指控就出手，別只用問句試探。";
+        }
+        return kiraMind.pressure > 1
+          ? "S3（Kira AI）：你問得越來越針對了。不過在沒有確切指認前，一切都只是你的假設。"
+          : "S3（Kira AI）：很有意思的切入點。你想從我的時間、規則，還是別人的證詞開始？";
       }
 
-      window.__startGame = startGame;
+      let curSus = "S1";
+      const susLogs = {
+        S1: ["S1：你可以問我任何問題。"],
+        S2: ["S2：有什麼想問的就問吧。"],
+        S3: ["S3：我的不在場證明很完整，你想問什麼？"],
+        S4: ["S4：請開始提問。"]
+      };
+
+      function startFpv() {
+        if (started) return;
+        started = true;
+        document.getElementById("startScreen").style.display = "none";
+        document.getElementById("gameScreen").style.display = "flex";
+        setupStageUI();
+        lastTime = performance.now();
+        requestAnimationFrame(loop);
+      }
+
+      window.__startFpv = startFpv;
 
       const startBtn = document.getElementById("startBtn");
       if (startBtn) {
-        startBtn.addEventListener("click", startGame);
-        startBtn.addEventListener("pointerup", startGame);
+        startBtn.addEventListener("click", startFpv);
+        startBtn.addEventListener("pointerup", startFpv);
       }
 
-      function renderPills(current) {
-        const titles = [
-          "01 廣播與時間差",
-          "02 5×5 監視死角",
-          "03 審訊與交叉對質",
-          "04 七條規則反推",
-          "05 多重條件解碼",
-          "06 最終打字指控"
+      function renderTags() {
+        const names = [
+          "01 封鎖室第一人稱調查",
+          "02 Kira AI 心理鬥智",
+          "03 最終代號指認"
         ];
-        document.getElementById("stagePills").innerHTML = titles.map((t, i) => {
-          let cls = "stage-pill";
-          if (i < current) cls += " pass";
-          else if (i === current) cls += " now";
-          return `<span class="${cls}">${t}</span>`;
+        document.getElementById("phaseTags").innerHTML = names.map((n, i) => {
+          let cls = "phase-tag";
+          if (i < phase) cls += " done";
+          else if (i === phase) cls += " active";
+          return `<span class="${cls}">${n}</span>`;
         }).join("");
       }
 
-      function fail(reason) {
+      function setStatus(text, isWarn) {
+        const el = document.getElementById("hudStatus");
+        el.classList.toggle("warn", !!isWarn);
+        el.textContent = text;
+      }
+
+      function failStep(msg) {
         mistakes++;
         const left = MAX_MISTAKES - mistakes;
         if (left <= 0) {
           locked = true;
           document.getElementById("gameScreen").innerHTML = `
-            <div class="trap-end">
-              <div class="trap-card">
+            <div class="trap-screen">
+              <div class="trap-box">
                 Kira 的陷阱已經啟動，調查紀錄被徹底抹除。<br>
-                L 在推演中失去了最後的線索。<br>
+                L 在心理博弈中失去了關鍵線索。<br>
                 重新整理頁面即可再次挑戰。
               </div>
             </div>
           `;
           return true;
         }
-        const st = document.getElementById("statusTxt");
-        st.classList.add("warn");
-        st.textContent = `${reason} · 剩餘容錯 ${left} 次`;
+        setStatus(`${msg} · 剩餘容錯 ${left} 次`, true);
         return false;
-      }
-
-      function setStatus(msg) {
-        const st = document.getElementById("statusTxt");
-        st.classList.remove("warn");
-        st.textContent = msg;
       }
 
       function unlockWhy() {
         document.getElementById("gameScreen").style.display = "none";
-        const finalEl = document.getElementById("finalWhy");
-        finalEl.style.display = "flex";
-        finalEl.classList.add("unlocked");
+        const f = document.getElementById("finalWhy");
+        f.style.display = "flex";
+        f.classList.add("unlocked");
       }
 
-      function loadStage(stage) {
-        if (locked) return;
-        renderPills(stage);
-        const brief = document.getElementById("briefBox");
-        const area = document.getElementById("workArea");
-        const hint = document.getElementById("subtleHint");
-        area.innerHTML = "";
-        hint.textContent = HINTS[stage] || "";
-        setStatus(`第 ${stage + 1} / 6 關 · 剩餘容錯 ${MAX_MISTAKES - mistakes}`);
+      function setupStageUI() {
+        renderTags();
+        setStatus(`階段 ${phase + 1} / 3 · 剩餘容錯 ${MAX_MISTAKES - mistakes}`, false);
+        document.getElementById("subtleHint").textContent = HINTS[phase] || "";
 
-        /* ---------- 第 1 關：8 筆案件，L 自己推論並打字輸入 ---------- */
-        if (stage === 0) {
-          brief.textContent = [
-            "第一關 // 廣播挑釁與作案時間窗分析",
-            "你在「關東地區」於「17:00 之後（不含 17:00 整）」播出直播挑釁，",
-            "觀察 Kira 是否以「心臟麻痺」作出回應。卷宗中混雜了八筆突發死亡紀錄：",
-            "",
-            "· E1：17:38 · 關東 · 心臟麻痺",
-            "· E2：09:20 · 關東 · 心臟麻痺",
-            "· E3：18:12 · 關西 · 心臟麻痺",
-            "· E4：19:04 · 關東 · 交通事故",
-            "· E5：20:27 · 關東 · 心臟麻痺",
-            "· E6：17:00 · 關東 · 心臟麻痺",
-            "· E7：22:15 · 關東 · 心臟麻痺",
-            "· E8：18:40 · 關西 · 交通事故",
-            "",
-            "輸入你的推論結果。"
+        const logEl = document.getElementById("evidenceLog");
+        const susRow = document.getElementById("suspectRow");
+        const askRow = document.getElementById("askRow");
+        const dedInp = document.getElementById("deduceInput");
+
+        if (phase === 0) {
+          susRow.style.display = "none";
+          askRow.style.display = "none";
+          dedInp.placeholder = "輸入符合規則與門禁條件的案件編號";
+          logEl.textContent = [
+            "你站在封鎖案發現場的第一人稱視角中。",
+            "使用 WASD / 方向鍵移動、拖曳畫面或 Q/E 轉向，走近物件後按 Space 或點「調查面前物件」檢視線索。",
+            "將四項物證拼湊後，在下方輸入你的推論結果。"
           ].join("\n");
-
-          const row = document.createElement("div");
-          row.className = "input-row";
-
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.className = "text-field";
-          inp.placeholder = "輸入案件編號";
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn-dark";
-          btn.textContent = "送出";
-
-          function checkStage1() {
-            const tokens = inp.value
-              .toUpperCase()
-              .split(/[^A-Z0-9]+/)
-              .filter(Boolean);
-            const uniq = [...new Set(tokens)].sort();
-            const want = ["E1", "E5", "E7"];
-            if (uniq.length === want.length && want.every((w, i) => uniq[i] === w)) {
-              setTimeout(() => loadStage(1), 220);
-            } else if (!fail("推論與紀錄不符")) {
-              inp.value = "";
-            }
-          }
-
-          btn.onclick = checkStage1;
-          inp.onkeydown = (e) => {
-            if (e.key === "Enter") checkStage1();
-          };
-
-          row.appendChild(inp);
-          row.appendChild(btn);
-          area.appendChild(row);
-        }
-
-        /* ---------- 第 2 關：5×5 監視器死角純打字推演 ---------- */
-        else if (stage === 1) {
-          brief.textContent = [
-            "第二關 // 5×5 監視器死角與行動路徑",
-            "監控網格共 5×5（由上到下第 1～5 列，由左到右第 1～5 欄）：",
-            "",
-            "第 1 列：A E B I C",
-            "第 2 列：O U D A F",
-            "第 3 列：G O H E J",
-            "第 4 列：K I L U M",
-            "第 5 列：N A P Y Q",
-            "",
-            "監視盲區只出現在同時符合以下三項條件的格子：",
-            "1. 位於「奇數列」（第 1、第 3、第 5 列）",
-            "2. 位於「偶數欄」（第 2、第 4 欄）",
-            "3. 該格字母是「母音」（A、E、I、O、U）",
-            "",
-            "依由上到下、由左到右的順序輸入盲區字母。"
-          ].join("\n");
-
-          const row = document.createElement("div");
-          row.className = "input-row";
-
-          const inp = document.createElement("input");
-          inp.type = "text";
-          inp.className = "text-field";
-          inp.placeholder = "輸入盲區字母";
-
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "btn-dark";
-          btn.textContent = "送出";
-
-          function checkStage2() {
-            const letters = inp.value
-              .toUpperCase()
-              .replace(/[^A-Z]/g, "")
-              .split("");
-            const expected = ["E", "I", "O", "E", "A"];
-            if (
-              letters.length === expected.length &&
-              letters.every((ch, idx) => ch === expected[idx])
-            ) {
-              setTimeout(() => loadStage(2), 220);
-            } else if (!fail("盲區判斷有誤")) {
-              inp.value = "";
-            }
-          }
-
-          btn.onclick = checkStage2;
-          inp.onkeydown = (e) => {
-            if (e.key === "Enter") checkStage2();
-          };
-
-          row.appendChild(inp);
-          row.appendChild(btn);
-          area.appendChild(row);
-        }
-
-        /* ---------- 第 3 關：四名嫌疑人審訊與指認 ---------- */
-        else if (stage === 2) {
-          brief.textContent = [
-            "第三關 // 嫌疑人審訊與交叉對質",
-            "名單上有 S1、S2、S3、S4 四名嫌疑人。",
-            "切換對象並自行打字提問，抓出證詞矛盾者後輸入其代號。"
-          ].join("\n");
-
-          const suspects = {
-            S1: {
-              label: "S1",
-              hello: "S1：你可以問我任何問題。",
-              reply(q) {
-                if (/幾點|時間|下午|晚上|傍晚|17|18|19|多久|離開/i.test(q)) {
-                  return "S1：我 16:00 到 19:30 都在關東區的圖書館自習。";
-                }
-                if (/哪裡|地點|位置|關東|圖書館/i.test(q)) {
-                  return "S1：在關東圖書館二樓靠窗的位置，沒去過別的地方。";
-                }
-                if (/證人|作證|誰|證明|看到|蓋章|單子/i.test(q)) {
-                  return "S1：18:15 櫃檯人員在我的自習單上簽名蓋章，隔壁桌同學也看得到我。";
-                }
-                if (/心臟|筆記|死者|案件|s2|s3|s4/i.test(q)) {
-                  return "S1：我只是看新聞才知道心臟麻痺的事，其他人的事我不太清楚。";
-                }
-                return "S1：這部分我沒有更多補充。";
-              }
-            },
-            S2: {
-              label: "S2",
-              hello: "S2：有什麼想問的就問吧。",
-              reply(q) {
-                if (/幾點|時間|下午|晚上|傍晚|17|18|19|20|21|多久/i.test(q)) {
-                  return "S2：我 17:00 到 21:00 都待在關東警視廳檔案室裡，沒有離開過。";
-                }
-                if (/哪裡|地點|位置|關東|檔案|門|刷卡|門禁|監視|斷線/i.test(q)) {
-                  return "S2：在關東檔案室——不過 17:30 之後該處門禁刷卡機剛好斷線，也沒有監視器拍到出入口。";
-                }
-                if (/證人|作證|誰|證明|心臟|筆記|知道|時間點|死因|分鐘|矛盾|對質/i.test(q)) {
-                  return "S2：當時檔案室只有我一個人；雖然沒接觸現場，但我很清楚每一波心臟麻痺發作的精確分鐘數。";
-                }
-                return "S2：我說的都在紀錄裡。";
-              }
-            },
-            S3: {
-              label: "S3",
-              hello: "S3：我正在配合調查。",
-              reply(q) {
-                if (/幾點|時間|下午|晚上|傍晚|17|18|19|直播/i.test(q)) {
-                  return "S3：我的現場新聞時段是 17:30 到 19:00。";
-                }
-                if (/哪裡|地點|位置|關東|關西|攝影棚/i.test(q)) {
-                  return "S3：我在關西電視台攝影棚，跟關東隔得很遠。";
-                }
-                if (/證人|作證|誰|證明|團隊|工作人員|導播|攝影/i.test(q)) {
-                  return "S3：直播時棚內有導播、攝影師和十幾位工作人員全程在場。";
-                }
-                return "S3：你可以問我直播時間或地點。";
-              }
-            },
-            S4: {
-              label: "S4",
-              hello: "S4：請開始提問。",
-              reply(q) {
-                if (/幾點|時間|下午|晚上|傍晚|17|18|19|20|打工|班表/i.test(q)) {
-                  return "S4：我的班表是 17:00 到 20:00。";
-                }
-                if (/哪裡|地點|位置|關東|咖啡/i.test(q)) {
-                  return "S4：在關東車站附近的一間咖啡廳櫃檯。";
-                }
-                if (/證人|作證|誰|證明|店長|收銀|客人/i.test(q)) {
-                  return "S4：店長跟收銀機交易紀錄都能證明我一直在櫃檯結帳。";
-                }
-                return "S4：你可以問我的班表或店鋪位置。";
-              }
-            }
-          };
-
-          let curId = "S1";
-          const logs = {
-            S1: [suspects.S1.hello],
-            S2: [suspects.S2.hello],
-            S3: [suspects.S3.hello],
-            S4: [suspects.S4.hello]
-          };
-
-          const tabBar = document.createElement("div");
-          tabBar.className = "suspect-bar";
-
-          const logBox = document.createElement("div");
-          logBox.className = "chat-log";
-
-          const askBar = document.createElement("div");
-          askBar.className = "input-row";
-
-          const qInput = document.createElement("input");
-          qInput.type = "text";
-          qInput.className = "text-field";
-          qInput.placeholder = "向目前對象提問";
-
-          const askBtn = document.createElement("button");
-          askBtn.type = "button";
-          askBtn.className = "btn-light";
-          askBtn.textContent = "提問";
-
-          function paintLog() {
-            logBox.textContent = logs[curId].join("\n");
-            logBox.scrollTop = logBox.scrollHeight;
-          }
-
-          function sendAsk() {
-            const q = qInput.value.trim();
-            if (!q) return;
-            logs[curId].push(`L：${q}`);
-            logs[curId].push(suspects[curId].reply(q));
-            qInput.value = "";
-            paintLog();
-          }
-
-          askBtn.onclick = sendAsk;
-          qInput.onkeydown = (e) => {
-            if (e.key === "Enter") sendAsk();
-          };
-
-          askBar.appendChild(qInput);
-          askBar.appendChild(askBtn);
-
-          ["S1", "S2", "S3", "S4"].forEach((id, idx) => {
-            const tab = document.createElement("button");
-            tab.type = "button";
-            tab.className = "pill-btn" + (idx === 0 ? " active" : "");
-            tab.textContent = suspects[id].label;
-            tab.onclick = () => {
-              curId = id;
-              tabBar.querySelectorAll(".pill-btn").forEach((b, i) => {
-                b.classList.toggle("active", i === idx);
-              });
-              paintLog();
-            };
-            tabBar.appendChild(tab);
-          });
-
-          const accuseRow = document.createElement("div");
-          accuseRow.className = "input-row";
-
-          const accInput = document.createElement("input");
-          accInput.type = "text";
-          accInput.className = "text-field";
-          accInput.placeholder = "輸入嫌疑人代號";
-
-          const accBtn = document.createElement("button");
-          accBtn.type = "button";
-          accBtn.className = "btn-dark";
-          accBtn.textContent = "指控";
-
-          function submitAccuse() {
-            const val = accInput.value.trim().toUpperCase();
-            if (val === "S2") {
-              setTimeout(() => loadStage(3), 220);
-            } else if (!fail("指控對象有誤")) {
-              accInput.value = "";
-            }
-          }
-
-          accBtn.onclick = submitAccuse;
-          accInput.onkeydown = (e) => {
-            if (e.key === "Enter") submitAccuse();
-          };
-
-          accuseRow.appendChild(accInput);
-          accuseRow.appendChild(accBtn);
-
-          area.appendChild(tabBar);
-          area.appendChild(logBox);
-          area.appendChild(askBar);
-          area.appendChild(accuseRow);
-          paintLog();
-        }
-
-        /* ---------- 第 4 關：七條規則反推 ---------- */
-        else if (stage === 3) {
-          brief.textContent = [
-            "第四關 // 七條筆記規則的真偽反推",
-            "七條互相牽制的條文中，已知「恰有一條是真的」，其餘六條都是假的：",
-            "",
-            "· R1：R2 是真的。",
-            "· R2：R1 是假的，且 R3 是假的。",
-            "· R3：R4 是真的。",
-            "· R4：R3 是真的。",
-            "· R5：R1 是真的。",
-            "· R6：R2 是真的。",
-            "· R7：R3 或 R4 至少有一條是真的。",
-            "",
-            "輸入唯一沒有自相矛盾的條文代號。"
-          ].join("\n");
-
-          const row = document.createElement("div");
-          row.className = "input-row";
-
-          const rInput = document.createElement("input");
-          rInput.type = "text";
-          rInput.className = "text-field";
-          rInput.placeholder = "輸入條文代號";
-
-          const rBtn = document.createElement("button");
-          rBtn.type = "button";
-          rBtn.className = "btn-dark";
-          rBtn.textContent = "驗證";
-
-          function checkRule() {
-            const ans = rInput.value.trim().toUpperCase();
-            if (ans === "R2") {
-              setTimeout(() => loadStage(4), 220);
-            } else if (!fail("規則推演有誤")) {
-              rInput.value = "";
-            }
-          }
-
-          rBtn.onclick = checkRule;
-          rInput.onkeydown = (e) => {
-            if (e.key === "Enter") checkRule();
-          };
-
-          row.appendChild(rInput);
-          row.appendChild(rBtn);
-          area.appendChild(row);
-        }
-
-        /* ---------- 第 5 關：多重條件解碼 ---------- */
-        else if (stage === 4) {
-          brief.textContent = [
-            "第五關 // 多重條件篩選與解碼",
-            "卷宗代號清單：KIRA、NOTE、LIND、LLAW、SHINIGAMI、RYUK。",
-            "限制條件：",
-            "1. 英文字母總數剛好是 4 個",
-            "2. 不可包含字母 E、O、U（不分大小寫）",
-            "3. 必須包含字母 I（不分大小寫）",
-            "",
-            "輸入符合全部條件的代號。"
-          ].join("\n");
-
-          const row = document.createElement("div");
-          row.className = "input-row";
-
-          const wInput = document.createElement("input");
-          wInput.type = "text";
-          wInput.className = "text-field";
-          wInput.placeholder = "輸入代號";
-
-          const wBtn = document.createElement("button");
-          wBtn.type = "button";
-          wBtn.className = "btn-dark";
-          wBtn.textContent = "確認";
-
-          function checkWord() {
-            const val = wInput.value.trim().toUpperCase();
-            if (val === "KIRA" || val === "LIND") {
-              setTimeout(() => loadStage(5), 220);
-            } else if (!fail("不符合全部條件")) {
-              wInput.value = "";
-            }
-          }
-
-          wBtn.onclick = checkWord;
-          wInput.onkeydown = (e) => {
-            if (e.key === "Enter") checkWord();
-          };
-
-          row.appendChild(wInput);
-          row.appendChild(wBtn);
-          area.appendChild(row);
-        }
-
-        /* ---------- 第 6 關：最終指控 ---------- */
-        else if (stage === 5) {
-          brief.textContent = [
-            "第六關 // 最終指控",
+        } else if (phase === 1) {
+          susRow.style.display = "flex";
+          askRow.style.display = "flex";
+          dedInp.placeholder = "輸入你鎖定的嫌疑人代號";
+          buildSuspectBar();
+          paintSusLog();
+        } else if (phase === 2) {
+          susRow.style.display = "none";
+          askRow.style.display = "none";
+          dedInp.placeholder = "輸入最終鎖定的代號";
+          logEl.textContent = [
+            "【最終推演卷宗】",
             "· 第 1 個字母：英文字母表第 11 個字母",
             "· 第 2 個字母：英文字母表第 9 個字母",
             "· 第 3 個字母：英文字母表第 18 個字母",
             "· 第 4 個字母：英文字母表第 1 個字母",
             "",
-            "輸入最終代號。"
+            "輸入最終目標代號並送出。"
           ].join("\n");
+        }
+      }
 
-          const row = document.createElement("div");
-          row.className = "input-row";
+      function buildSuspectBar() {
+        const susRow = document.getElementById("suspectRow");
+        susRow.innerHTML = "";
+        ["S1", "S2", "S3", "S4"].forEach((id) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "sus-pill" + (id === curSus ? " active" : "");
+          b.textContent = id;
+          b.onclick = () => {
+            curSus = id;
+            susRow.querySelectorAll(".sus-pill").forEach((el) => {
+              el.classList.toggle("active", el.textContent === id);
+            });
+            paintSusLog();
+          };
+          susRow.appendChild(b);
+        });
+      }
 
-          const fInput = document.createElement("input");
-          fInput.type = "text";
-          fInput.className = "text-field";
-          fInput.placeholder = "輸入最終代號";
+      function paintSusLog() {
+        const logEl = document.getElementById("evidenceLog");
+        logEl.textContent = susLogs[curSus].join("\n");
+        logEl.scrollTop = logEl.scrollHeight;
+      }
 
-          const fBtn = document.createElement("button");
-          fBtn.type = "button";
-          fBtn.className = "btn-dark";
-          fBtn.textContent = "指控";
+      function findNearestObject() {
+        let best = null;
+        let bestDist = 2.6;
+        for (const obj of objects) {
+          const dx = obj.x - player.x;
+          const dy = obj.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = obj;
+          }
+        }
+        return best;
+      }
 
-          function checkFinal() {
-            const val = fInput.value.trim().toUpperCase();
-            if (val === "KIRA") {
-              unlockWhy();
-            } else {
-              fail("指控未命中目標");
+      function inspectNearest() {
+        if (phase !== 0) return;
+        const obj = findNearestObject();
+        const logEl = document.getElementById("evidenceLog");
+        if (!obj) {
+          logEl.textContent = "附近沒有可調查的物證，請走近發光的物件再試一次。";
+          return;
+        }
+        inspected.add(obj.id);
+        logEl.textContent = obj.detail;
+      }
+
+      function submitDeduction() {
+        if (locked) return;
+        const inp = document.getElementById("deduceInput");
+        const raw = inp.value.trim().toUpperCase();
+        if (!raw) return;
+
+        if (phase === 0) {
+          const tokens = raw.split(/[^A-Z0-9]+/).filter(Boolean);
+          const uniq = [...new Set(tokens)].sort();
+          if (uniq.length === 2 && uniq[0] === "A2" && uniq[1] === "A4") {
+            inp.value = "";
+            phase = 1;
+            setupStageUI();
+          } else if (!failStep("案件推論與線索不符")) {
+            inp.value = "";
+          }
+        } else if (phase === 1) {
+          if (raw === "S3") {
+            inp.value = "";
+            phase = 2;
+            setupStageUI();
+          } else {
+            kiraMind.accusedWrong.push(raw);
+            if (!failStep(`Kira AI 反制：${raw} 並非真兇`)) {
+              inp.value = "";
             }
           }
-
-          fBtn.onclick = checkFinal;
-          fInput.onkeydown = (e) => {
-            if (e.key === "Enter") checkFinal();
-          };
-
-          row.appendChild(fInput);
-          row.appendChild(fBtn);
-          area.appendChild(row);
+        } else if (phase === 2) {
+          if (raw === "KIRA") {
+            unlockWhy();
+          } else {
+            failStep("最終代號未命中目標");
+          }
         }
+      }
+
+      document.getElementById("deduceBtn").addEventListener("click", submitDeduction);
+      document.getElementById("deduceInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitDeduction();
+      });
+
+      document.getElementById("askBtn").addEventListener("click", () => {
+        if (phase !== 1) return;
+        const qInp = document.getElementById("askInput");
+        const q = qInp.value.trim();
+        if (!q) return;
+        susLogs[curSus].push(`L：${q}`);
+        susLogs[curSus].push(respondSuspect(curSus, q));
+        qInp.value = "";
+        paintSusLog();
+      });
+
+      document.getElementById("askInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") document.getElementById("askBtn").click();
+      });
+
+      document.getElementById("inspectBtn").addEventListener("click", inspectNearest);
+
+      document.querySelectorAll("[data-move]").forEach((btn) => {
+        const dir = btn.getAttribute("data-move");
+        btn.addEventListener("pointerdown", () => keys.add("move:" + dir));
+        btn.addEventListener("pointerup", () => keys.delete("move:" + dir));
+        btn.addEventListener("pointerleave", () => keys.delete("move:" + dir));
+      });
+
+      document.querySelectorAll("[data-turn]").forEach((btn) => {
+        const t = Number(btn.getAttribute("data-turn"));
+        btn.addEventListener("pointerdown", () => {
+          player.angle += t * 0.28;
+        });
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (!started || locked) return;
+        if (["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "q", "e"].includes(k)) {
+          keys.add(k);
+        }
+        if (e.code === "Space") {
+          e.preventDefault();
+          inspectNearest();
+        }
+      });
+
+      window.addEventListener("keyup", (e) => {
+        keys.delete(e.key.toLowerCase());
+      });
+
+      const wrap = document.getElementById("viewportWrap");
+      wrap.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        lastPointerX = e.clientX;
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastPointerX;
+        lastPointerX = e.clientX;
+        player.angle += dx * 0.008;
+      });
+      window.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
+        dragging = false;
+        if (phase === 0 && Math.abs(e.clientX - lastPointerX) < 3) {
+          inspectNearest();
+        }
+      });
+
+      function updateMovement(dt) {
+        const speed = 3.2 * dt;
+        const turnSpeed = 2.0 * dt;
+        if (keys.has("q")) player.angle -= turnSpeed;
+        if (keys.has("e")) player.angle += turnSpeed;
+
+        let forward = 0;
+        let strafe = 0;
+        if (keys.has("w") || keys.has("arrowup") || keys.has("move:fwd")) forward += 1;
+        if (keys.has("s") || keys.has("arrowdown") || keys.has("move:back")) forward -= 1;
+        if (keys.has("d") || keys.has("arrowright") || keys.has("move:right")) strafe += 1;
+        if (keys.has("a") || keys.has("arrowleft") || keys.has("move:left")) strafe -= 1;
+
+        const cos = Math.cos(player.angle);
+        const sin = Math.sin(player.angle);
+        const nx = player.x + (cos * forward - sin * strafe) * speed;
+        const ny = player.y + (sin * forward + cos * strafe) * speed;
+
+        if (nx > 1.0 && nx < 9.0) player.x = nx;
+        if (ny > 1.0 && ny < 9.0) player.y = ny;
+      }
+
+      function renderScene() {
+        const canvas = document.getElementById("fpvCanvas");
+        const ctx = canvas.getContext("2d");
+        const w = canvas.width;
+        const h = canvas.height;
+        const horizon = h * 0.52;
+
+        ctx.fillStyle = "#e7ecf3";
+        ctx.fillRect(0, 0, w, horizon);
+        ctx.fillStyle = "#cfd7e3";
+        ctx.fillRect(0, horizon, w, h - horizon);
+
+        ctx.strokeStyle = "rgba(70, 80, 96, 0.16)";
+        ctx.lineWidth = 1;
+        for (let i = -8; i <= 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w / 2 + i * 24, horizon);
+          ctx.lineTo(w / 2 + i * 110, h);
+          ctx.stroke();
+        }
+
+        const fov = Math.PI / 2.6;
+        const projected = [];
+
+        for (const obj of objects) {
+          const dx = obj.x - player.x;
+          const dy = obj.y - player.y;
+          const dist = Math.hypot(dx, dy);
+          let relAngle = Math.atan2(dy, dx) - player.angle;
+          while (relAngle > Math.PI) relAngle -= Math.PI * 2;
+          while (relAngle < -Math.PI) relAngle += Math.PI * 2;
+
+          if (Math.abs(relAngle) < fov * 0.75 && dist > 0.2) {
+            const sx = w / 2 + Math.tan(relAngle) * (w / 2 / Math.tan(fov / 2));
+            const size = Math.min(130, Math.max(22, 190 / dist));
+            projected.push({ obj, dist, sx, size });
+          }
+        }
+
+        projected.sort((a, b) => b.dist - a.dist);
+
+        for (const item of projected) {
+          const { obj, sx, size } = item;
+          const top = horizon - size * 0.45;
+          ctx.fillStyle = inspected.has(obj.id) ? "#0f766e" : obj.color;
+          ctx.fillRect(sx - size * 0.4, top, size * 0.8, size * 0.9);
+
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.strokeRect(sx - size * 0.4, top, size * 0.8, size * 0.9);
+
+          ctx.fillStyle = "#141820";
+          ctx.font = "12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(obj.name, sx, top - 8);
+        }
+
+        const mapSize = 76;
+        const pad = 12;
+        const mx = w - mapSize - pad;
+        const my = pad;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.86)";
+        ctx.fillRect(mx, my, mapSize, mapSize);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.strokeRect(mx, my, mapSize, mapSize);
+
+        for (const obj of objects) {
+          ctx.fillStyle = inspected.has(obj.id) ? "#0f766e" : obj.color;
+          ctx.beginPath();
+          ctx.arc(mx + (obj.x / 10) * mapSize, my + (obj.y / 10) * mapSize, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const px = mx + (player.x / 10) * mapSize;
+        const py = my + (player.y / 10) * mapSize;
+        ctx.fillStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#dc2626";
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(player.angle) * 11, py + Math.sin(player.angle) * 11);
+        ctx.stroke();
+
+        const near = findNearestObject();
+        const banner = document.getElementById("targetBanner");
+        if (phase === 0) {
+          banner.textContent = near
+            ? `可調查：${near.name}（按 Space 或點擊調查）`
+            : `已調查 ${inspected.size} / ${objects.length} 項物證 · 走近物件調查`;
+        } else if (phase === 1) {
+          banner.textContent = kiraMind.defensiveMode
+            ? "Kira AI 已進入防禦反制狀態"
+            : "第一人稱心理審訊進行中";
+        } else {
+          banner.textContent = "最終指認階段";
+        }
+      }
+
+      function loop(now) {
+        if (!started || locked) return;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        updateMovement(dt);
+        renderScene();
+        requestAnimationFrame(loop);
       }
     })();
   </script>
