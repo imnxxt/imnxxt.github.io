@@ -9,677 +9,226 @@
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #100c1a;
-      --ink: #07050a;
-      --panel: rgba(22, 16, 36, 0.94);
-      --panel-alt: rgba(34, 24, 54, 0.96);
+      --bg: #ece3d1;
+      --ink: #0a070f;
+      --panel: rgba(24, 17, 38, 0.94);
       --gold: #ffd43b;
-      --gold-bright: #fff1a8;
+      --gold-bright: #fff4b8;
       --gold-deep: #d97706;
-      --magenta: #ff1e7a;
-      --cyan: #00f0ff;
+      --magenta: #ff1777;
+      --cyan: #00e5ff;
       --violet: #a855f7;
       --green: #2ee59d;
-      --red: #ff3b5c;
-      --paper: #fffdf2;
+      --red: #ff3355;
+      --paper: #fffdf5;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
     html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: var(--bg);
-      color: var(--paper);
+      width: 100%; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--paper);
       font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
     }
 
     #gameCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100vh;
-      display: block;
-      cursor: crosshair;
-      touch-action: none;
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      display: block; cursor: crosshair; touch-action: none;
     }
 
-    /* JOJO 經典異色濾鏡層 */
     #colorShiftLayer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 6;
-      opacity: 0;
-      transition: opacity 0.16s ease;
-      mix-blend-mode: exclusion;
+      position: fixed; inset: 0; pointer-events: none; z-index: 6;
+      opacity: 0; transition: opacity 0.16s ease; mix-blend-mode: exclusion;
       background:
-        repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 212, 59, 0.16) 0deg 6deg, transparent 6deg 12deg),
-        radial-gradient(circle at 50% 50%, #ff1e7a, #2ee59d 52%, #ffd43b 85%, #7c3aed);
+        repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 212, 59, 0.22) 0deg 5deg, transparent 5deg 10deg),
+        radial-gradient(circle at 50% 50%, #ff1777, #2ee59d 48%, #ffd43b 78%, #6d28d9);
     }
-    #colorShiftLayer.active {
-      opacity: 0.62;
-    }
+    #colorShiftLayer.active { opacity: 0.58; }
 
-    /* 漫畫外框＋四周暗角與網點裝飾 */
     .manga-frame {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
+      position: fixed; inset: 0; pointer-events: none; z-index: 12;
       border: 8px solid var(--ink);
-      box-shadow:
-        inset 0 0 0 3px var(--gold),
-        inset 0 0 0 6px var(--ink),
-        inset 0 0 90px rgba(7, 5, 10, 0.72);
-      z-index: 12;
+      box-shadow: inset 0 0 0 2.5px var(--gold), inset 0 0 0 5.5px var(--ink), inset 0 0 65px rgba(20, 12, 30, 0.22);
     }
-    .manga-frame::before,
-    .manga-frame::after {
-      content: "ゴゴゴ";
-      position: absolute;
-      font-family: "Noto Serif TC", serif;
-      font-weight: 900;
-      font-size: 1.35rem;
-      letter-spacing: 0.15em;
-      color: rgba(255, 30, 122, 0.24);
-      text-shadow: 2px 2px 0 rgba(7, 5, 10, 0.7);
-      pointer-events: none;
+    .manga-frame::before, .manga-frame::after {
+      position: absolute; font-family: "Noto Serif TC", serif; font-weight: 900;
+      font-size: 1.5rem; letter-spacing: 0.16em; pointer-events: none;
+      text-shadow: 2px 2px 0 rgba(255, 253, 245, 0.75);
     }
-    .manga-frame::before {
-      bottom: 92px;
-      right: 18px;
-      transform: rotate(-12deg);
-    }
-    .manga-frame::after {
-      content: "ドドド";
-      top: 175px;
-      left: 16px;
-      color: rgba(168, 85, 247, 0.22);
-      transform: rotate(10deg);
-    }
+    .manga-frame::before { content: "ゴゴゴゴ"; bottom: 94px; right: 20px; color: rgba(168, 22, 92, 0.32); transform: rotate(-11deg); }
+    .manga-frame::after { content: "ドドドド"; top: 178px; left: 16px; color: rgba(88, 28, 135, 0.28); transform: rotate(9deg); }
 
     .hud-top {
-      position: fixed;
-      top: 14px;
-      left: 16px;
-      right: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      pointer-events: none;
-      z-index: 18;
+      position: fixed; top: 14px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 10px; pointer-events: none; z-index: 18;
     }
+    .hud-col { display: flex; flex-direction: column; gap: 8px; }
 
-    .hud-col {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    /* JOJO 漫畫分鏡面板 */
     .comic-box {
-      pointer-events: auto;
-      position: relative;
+      pointer-events: auto; position: relative;
       background:
-        radial-gradient(rgba(255, 212, 59, 0.08) 1px, transparent 1px),
-        linear-gradient(135deg, rgba(31, 22, 52, 0.96), rgba(15, 11, 26, 0.95));
-      background-size: 8px 8px, 100% 100%;
+        radial-gradient(rgba(255, 212, 59, 0.1) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(34, 22, 58, 0.96), rgba(15, 10, 28, 0.96));
+      background-size: 7px 7px, 100% 100%;
       border: 3px solid var(--ink);
-      box-shadow:
-        5px 5px 0 var(--ink),
-        inset 0 0 0 1.5px rgba(255, 212, 59, 0.45),
-        0 0 18px rgba(0, 0, 0, 0.55);
-      padding: 9px 14px;
-      transform: skewX(-5deg);
+      box-shadow: 5px 5px 0 var(--ink), inset 0 0 0 1.5px rgba(255, 212, 59, 0.5);
+      padding: 8px 14px; transform: skewX(-5deg);
     }
     .comic-box::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, var(--gold), var(--magenta), var(--cyan));
-      opacity: 0.9;
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold-bright), var(--gold), var(--magenta), var(--cyan));
     }
-
-    .comic-box > * {
-      transform: skewX(5deg);
-    }
-
+    .comic-box > * { transform: skewX(5deg); }
     .comic-box.danger-pulse {
-      animation: boxShake 0.16s infinite;
-      border-color: var(--red);
-      box-shadow: 5px 5px 0 var(--red), 0 0 22px rgba(255, 59, 92, 0.65);
+      animation: boxShake 0.15s infinite; border-color: var(--red);
+      box-shadow: 5px 5px 0 var(--red), 0 0 22px rgba(255, 51, 85, 0.7);
     }
-
     @keyframes boxShake {
       0%, 100% { transform: skewX(-5deg) translate(0, 0); }
-      25% { transform: skewX(-5deg) translate(-2.5px, 1px); }
-      75% { transform: skewX(-5deg) translate(2.5px, -1px); }
+      25% { transform: skewX(-5deg) translate(-2.5px, 1.5px); }
+      75% { transform: skewX(-5deg) translate(2.5px, -1.5px); }
     }
 
     .stat-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 900;
-      font-size: 0.86rem;
-      letter-spacing: 0.05em;
-      flex-wrap: wrap;
-      text-shadow: 2px 2px 0 var(--ink);
+      display: flex; align-items: center; gap: 11px; flex-wrap: wrap;
+      font-weight: 900; font-size: 0.85rem; letter-spacing: 0.05em; text-shadow: 2px 2px 0 var(--ink);
     }
 
     .bar-track {
-      width: 224px;
-      height: 12px;
-      background: #141020;
-      border: 2.5px solid var(--ink);
-      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(0, 0, 0, 0.8);
-      margin-top: 5px;
-      overflow: hidden;
-      position: relative;
+      width: 232px; height: 12px; background: #120d1f; border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65); margin-top: 5px; overflow: hidden; position: relative;
     }
     .bar-track::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        -45deg,
-        rgba(255, 255, 255, 0.12) 0px,
-        rgba(255, 255, 255, 0.12) 4px,
-        transparent 4px,
-        transparent 10px
-      );
-      pointer-events: none;
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(6, 4, 10, 0.45) 22px 24px),
+                  linear-gradient(180deg, rgba(255,255,255,0.22), transparent 50%);
     }
+    .bar-fill-hp { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2244, #ff9900 45%, #ffd43b 75%, #2ee59d); transition: width 0.1s linear; }
+    .bar-fill-sp { height: 100%; width: 100%; background: linear-gradient(90deg, #00e5ff, #8b5cf6 62%, #ff1777); transition: width 0.1s linear; }
+    .bar-fill-overload { height: 100%; width: 0%; background: linear-gradient(90deg, #ffd43b, #ff1777 60%, #ffffff); transition: width 0.1s linear; }
 
-    .bar-fill-hp {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #ff2a55, #ff9900 45%, #ffd43b 75%, #2ee59d);
-      transition: width 0.1s linear;
-    }
-
-    .bar-fill-sp {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #00f0ff, #7c3aed 65%, #ff1e7a);
-      transition: width 0.1s linear;
-    }
-
-    .bar-fill-overload {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ffd43b, #ff1e7a 60%, #ffffff);
-      transition: width 0.1s linear;
-    }
-
-    .stand-slots {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      flex-wrap: wrap;
-    }
-
+    .stand-slots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .stand-chip {
-      padding: 4px 11px;
-      font-size: 0.8rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      border: 2.5px solid var(--ink);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.35));
-      box-shadow: 3px 3px 0 var(--ink);
-      text-shadow: 1.5px 1.5px 0 var(--ink);
+      padding: 4px 10px; font-size: 0.79rem; font-weight: 900;
+      border: 2.5px solid var(--ink); background: rgba(255, 255, 255, 0.1);
+      box-shadow: 2.5px 2.5px 0 var(--ink); text-shadow: 1.5px 1.5px 0 var(--ink);
     }
-
-    .stand-chip.active {
-      outline: 2px solid var(--gold);
-      box-shadow: 3px 3px 0 var(--ink), 0 0 12px rgba(255, 212, 59, 0.35);
-    }
+    .stand-chip.active { outline: 2px solid var(--gold); }
 
     .btn-jojo {
-      pointer-events: auto;
-      background: linear-gradient(180deg, #32284c, #1d1630);
-      color: var(--paper);
-      border: 2.5px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      padding: 5px 11px;
-      font-size: 0.77rem;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      text-shadow: 1px 1px 0 var(--ink);
-      transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.08s ease;
+      pointer-events: auto; background: linear-gradient(180deg, #3a2b5c, #1e1533); color: var(--paper);
+      border: 2.5px solid var(--ink); box-shadow: 2.5px 2.5px 0 var(--ink);
+      padding: 5px 10px; font-size: 0.76rem; font-weight: 900; cursor: pointer;
+      text-shadow: 1px 1px 0 var(--ink); transition: transform 0.08s ease;
     }
-    .btn-jojo:hover:not(:disabled) {
-      background: linear-gradient(180deg, #4b3872, #2b1f47);
-      border-color: var(--gold);
-      transform: translate(-1.5px, -1.5px);
-      box-shadow: 4.5px 4.5px 0 var(--ink);
-    }
-    .btn-jojo:active:not(:disabled) {
-      transform: translate(1px, 1px);
-      box-shadow: 1.5px 1.5px 0 var(--ink);
-    }
-    .btn-jojo:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-    .btn-jojo.purge {
-      background: linear-gradient(180deg, #6e1435, #3d0a1e);
-      color: #ffb3cc;
-      border-color: var(--magenta);
-    }
-    .btn-jojo.purge:hover {
-      background: linear-gradient(180deg, #961a47, #590f2b);
-    }
-    .btn-jojo.gold {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep));
-      color: var(--ink);
-      text-shadow: none;
-    }
-    .btn-jojo.gold:hover:not(:disabled) {
-      filter: brightness(1.08);
-    }
+    .btn-jojo:hover:not(:disabled) { border-color: var(--gold); transform: translate(-1.5px, -1.5px); }
+    .btn-jojo:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-jojo.purge { background: linear-gradient(180deg, #7c143c, #42081f); color: #ffc2d6; border-color: var(--magenta); }
+    .btn-jojo.gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep)); color: var(--ink); text-shadow: none; }
 
-    .combo-box {
-      text-align: right;
-      min-width: 172px;
-      background:
-        repeating-linear-gradient(-30deg, rgba(255, 30, 122, 0.08) 0 6px, transparent 6px 12px),
-        linear-gradient(135deg, rgba(35, 22, 56, 0.96), rgba(14, 10, 24, 0.96));
-    }
+    .combo-box { text-align: right; min-width: 180px; }
     .combo-num {
-      font-family: "Cinzel", "Noto Sans TC", serif;
-      font-size: 1.9rem;
-      font-weight: 900;
-      font-style: italic;
-      color: var(--gold);
-      text-shadow: 3px 3px 0 var(--ink), 5px 5px 0 var(--magenta);
-      line-height: 1.05;
-      letter-spacing: 0.04em;
+      font-family: "Cinzel", "Noto Sans TC", serif; font-size: 1.95rem; font-weight: 900; font-style: italic;
+      color: var(--gold); text-shadow: 3px 3px 0 var(--ink), 5px 5px 0 var(--magenta); line-height: 1.02;
     }
-    .combo-sfx {
-      font-family: "Noto Serif TC", serif;
-      font-size: 0.92rem;
-      font-weight: 900;
-      color: var(--magenta);
-      letter-spacing: 0.12em;
-      text-shadow: 2px 2px 0 var(--ink);
-      margin-top: 2px;
-    }
+    .combo-sfx { font-family: "Noto Serif TC", serif; font-size: 0.92rem; font-weight: 900; color: var(--magenta); letter-spacing: 0.12em; text-shadow: 2px 2px 0 var(--ink); }
 
-    /* 底部替身招式列 */
     .hud-bottom {
-      position: fixed;
-      left: 50%;
-      bottom: 14px;
-      transform: translateX(-50%) skewX(-4deg);
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      background:
-        radial-gradient(rgba(255, 212, 59, 0.08) 1px, transparent 1px),
-        linear-gradient(180deg, rgba(28, 20, 48, 0.96), rgba(12, 9, 22, 0.96));
-      background-size: 8px 8px, 100% 100%;
-      border: 3px solid var(--ink);
-      box-shadow:
-        6px 6px 0 var(--ink),
-        inset 0 0 0 1.5px rgba(255, 212, 59, 0.45);
-      padding: 8px 12px;
-      z-index: 18;
-      max-width: calc(100vw - 24px);
-      overflow-x: auto;
+      position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) skewX(-5deg);
+      display: flex; gap: 7px; align-items: center;
+      background: linear-gradient(180deg, rgba(32, 22, 56, 0.97), rgba(12, 8, 22, 0.97));
+      border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink), inset 0 0 0 1.5px rgba(255, 212, 59, 0.5);
+      padding: 7px 12px; z-index: 18; max-width: calc(100vw - 24px); overflow-x: auto;
     }
-
     .skill-btn {
-      min-width: 112px;
-      position: relative;
-      background: linear-gradient(160deg, #271e3f, #151024);
-      border: 2.5px solid var(--ink);
-      box-shadow: 3px 3px 0 var(--ink);
-      padding: 6px 10px;
-      text-align: left;
-      cursor: pointer;
-      color: var(--paper);
-      transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.1s ease;
+      min-width: 112px; position: relative; background: linear-gradient(160deg, #2d214a, #150f26);
+      border: 2.5px solid var(--ink); box-shadow: 2.5px 2.5px 0 var(--ink);
+      padding: 6px 9px; text-align: left; cursor: pointer; color: var(--paper); transition: transform 0.1s ease;
     }
-    .skill-btn::after {
-      content: "";
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--gold), transparent);
-      opacity: 0.65;
-    }
-    .skill-btn > * {
-      transform: skewX(4deg);
-    }
-    .skill-btn:hover {
-      border-color: var(--gold);
-      transform: translateY(-3px);
-      box-shadow: 4px 6px 0 var(--ink), 0 0 12px rgba(255, 212, 59, 0.35);
-    }
-    .skill-key {
-      font-size: 0.68rem;
-      font-weight: 900;
-      color: var(--gold);
-      letter-spacing: 0.05em;
-      text-shadow: 1px 1px 0 var(--ink);
-    }
-    .skill-title {
-      font-size: 0.8rem;
-      font-weight: 900;
-      margin-top: 2px;
-      white-space: nowrap;
-      text-shadow: 1.5px 1.5px 0 var(--ink);
-    }
-    .skill-status {
-      font-size: 0.69rem;
-      color: #93e8ff;
-      font-weight: 700;
-      margin-top: 2px;
-    }
+    .skill-btn::before { content: ""; position: absolute; top: 0; left: 0; width: 4px; bottom: 0; background: linear-gradient(180deg, var(--gold), var(--magenta)); }
+    .skill-btn > * { transform: skewX(5deg); padding-left: 4px; }
+    .skill-btn:hover { border-color: var(--gold); transform: translateY(-2.5px); }
+    .skill-key { font-size: 0.67rem; font-weight: 900; color: var(--gold); }
+    .skill-title { font-size: 0.79rem; font-weight: 900; margin-top: 2px; white-space: nowrap; }
+    .skill-status { font-size: 0.68rem; color: #8beeff; font-weight: 700; margin-top: 1px; }
 
-    /* 漫畫台詞提示條 */
     .banner-toast {
-      position: fixed;
-      top: 108px;
-      left: 50%;
-      transform: translateX(-50%) skewX(-8deg);
-      background: linear-gradient(90deg, #120c20, #2a1136, #120c20);
-      border: 3px solid var(--gold);
-      box-shadow: 5px 5px 0 var(--magenta), 8px 8px 0 var(--ink);
-      color: var(--gold-bright);
-      padding: 7px 22px;
-      font-size: 0.9rem;
-      font-weight: 900;
-      letter-spacing: 0.07em;
-      text-shadow: 2px 2px 0 var(--ink);
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.16s ease, transform 0.18s ease;
-      z-index: 26;
-      white-space: nowrap;
+      position: fixed; top: 108px; left: 50%; transform: translateX(-50%) skewX(-8deg);
+      background: linear-gradient(90deg, #10091e, #311042, #10091e);
+      border: 3px solid var(--gold); box-shadow: 5px 5px 0 var(--magenta), 8px 8px 0 var(--ink);
+      color: var(--gold-bright); padding: 7px 22px; font-size: 0.9rem; font-weight: 900;
+      letter-spacing: 0.06em; text-shadow: 2px 2px 0 var(--ink);
+      pointer-events: none; opacity: 0; transition: opacity 0.16s ease; z-index: 26; white-space: nowrap;
     }
-    .banner-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) skewX(-8deg) scale(1.03);
-    }
+    .banner-toast.show { opacity: 1; }
 
-    /* 經典 To Be Continued 箭頭橫幅 */
     .tbc-banner {
-      position: fixed;
-      bottom: 98px;
-      left: 26px;
-      background: linear-gradient(180deg, #6e5225, #422e12);
-      border: 3px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink);
-      color: #fce7a2;
-      padding: 9px 26px 9px 32px;
+      position: fixed; bottom: 98px; left: 26px;
+      background: linear-gradient(180deg, #7a5c2a, #422c10); border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink); color: #fce7a2; padding: 9px 26px 9px 32px;
       clip-path: polygon(18px 0%, 100% 0%, 96% 100%, 18px 100%, 0% 50%);
-      font-family: "Cinzel", Georgia, serif;
-      font-style: italic;
-      font-weight: 900;
-      font-size: 1.2rem;
-      letter-spacing: 0.07em;
-      text-shadow: 2px 2px 0 var(--ink);
-      z-index: 25;
-      pointer-events: none;
-      opacity: 0;
-      transform: translateX(-42px);
-      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      font-family: "Cinzel", Georgia, serif; font-style: italic; font-weight: 900; font-size: 1.2rem;
+      z-index: 25; pointer-events: none; opacity: 0; transform: translateX(-40px); transition: all 0.3s ease;
     }
-    .tbc-banner.show {
-      opacity: 1;
-      transform: translateX(0);
-    }
+    .tbc-banner.show { opacity: 1; transform: translateX(0); }
 
-    /* 彈窗：白蛇光碟庫＆塔羅牌 */
     .modal-mask {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.18), rgba(7, 5, 10, 0.9) 75%);
-      backdrop-filter: blur(5px);
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 40;
+      display: none; position: fixed; inset: 0; background: rgba(10, 7, 16, 0.82);
+      backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 16px; z-index: 40;
     }
-    .modal-mask.open {
-      display: flex;
-    }
-
+    .modal-mask.open { display: flex; }
     .manga-modal {
-      width: 100%;
-      max-width: 820px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background:
-        radial-gradient(rgba(255, 212, 59, 0.07) 1.2px, transparent 1.2px),
-        linear-gradient(160deg, #1f1635, #120d21 75%);
-      background-size: 10px 10px, 100% 100%;
-      border: 4px solid var(--ink);
-      box-shadow:
-        10px 10px 0 var(--gold),
-        14px 14px 0 var(--ink),
-        inset 0 0 0 2px rgba(255, 212, 59, 0.45);
-      padding: 22px;
+      width: 100%; max-width: 820px; max-height: 88vh; overflow-y: auto;
+      background: radial-gradient(rgba(255, 212, 59, 0.08) 1.2px, transparent 1.2px), linear-gradient(160deg, #24183e, #120c22 75%);
+      background-size: 9px 9px, 100% 100%;
+      border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--gold), 14px 14px 0 var(--ink); padding: 22px;
     }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 3px solid rgba(255, 212, 59, 0.4);
-    }
-
-    .modal-h1 {
-      font-family: "Noto Serif TC", serif;
-      font-size: 1.25rem;
-      font-weight: 900;
-      color: var(--gold);
-      letter-spacing: 0.08em;
-      text-shadow: 2.5px 2.5px 0 var(--ink);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
-      gap: 14px;
-    }
-
+    .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 11px; margin-bottom: 14px; border-bottom: 3px solid rgba(255, 212, 59, 0.45); }
+    .modal-h1 { font-family: "Noto Serif TC", serif; font-size: 1.22rem; font-weight: 900; color: var(--gold); text-shadow: 2px 2px 0 var(--ink); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(225px, 1fr)); gap: 13px; }
     .card-disc {
-      position: relative;
-      background: linear-gradient(155deg, #2a2046, #19132b);
-      border: 3px solid var(--ink);
-      box-shadow: 5px 5px 0 var(--ink), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 11px;
+      background: linear-gradient(155deg, #2e214d, #18112b); border: 3px solid var(--ink);
+      box-shadow: 4px 4px 0 var(--ink); padding: 12px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
-    .card-disc::before {
-      content: "DISC";
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      font-family: "Cinzel", serif;
-      font-size: 0.65rem;
-      font-weight: 900;
-      color: rgba(255, 212, 59, 0.35);
-      letter-spacing: 0.14em;
-    }
+    .card-disc h3 { font-size: 0.92rem; font-weight: 900; color: var(--cyan); }
+    .card-disc p { font-size: 0.78rem; color: #dbe4f0; line-height: 1.55; }
 
-    .card-disc h3 {
-      font-size: 0.94rem;
-      font-weight: 900;
-      color: var(--cyan);
-      text-shadow: 1.5px 1.5px 0 var(--ink);
-    }
-
-    .card-disc p {
-      font-size: 0.79rem;
-      color: #dbe4f0;
-      line-height: 1.58;
-    }
-
-    /* 華麗塔羅牌卡面 */
     .tarot-card {
-      position: relative;
-      background:
-        radial-gradient(circle at 50% 28%, rgba(255, 212, 59, 0.16), transparent 60%),
-        linear-gradient(165deg, #332454, #171029 70%, #241438);
-      border: 3px solid var(--gold);
-      box-shadow:
-        6px 6px 0 var(--ink),
-        inset 0 0 0 3px var(--ink),
-        inset 0 0 0 5px rgba(255, 212, 59, 0.5);
-      padding: 22px 16px;
-      text-align: center;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      background: linear-gradient(165deg, #39265e, #160f28 70%, #2a1440);
+      border: 3px solid var(--gold); box-shadow: 6px 6px 0 var(--ink), inset 0 0 0 3px var(--ink), inset 0 0 0 5px rgba(255,212,59,0.5);
+      padding: 20px 15px; text-align: center; cursor: pointer; transition: transform 0.15s ease;
     }
-    .tarot-card::before {
-      content: "★ ✦ ★";
-      display: block;
-      font-size: 0.85rem;
-      letter-spacing: 0.35em;
-      color: var(--gold);
-      margin-bottom: 10px;
-      text-shadow: 1.5px 1.5px 0 var(--ink);
-    }
-    .tarot-card::after {
-      content: "ARCANA";
-      display: block;
-      margin-top: 12px;
-      font-family: "Cinzel", serif;
-      font-size: 0.68rem;
-      letter-spacing: 0.28em;
-      color: rgba(255, 212, 59, 0.6);
-    }
-    .tarot-card:hover {
-      transform: translateY(-6px) scale(1.03);
-      border-color: var(--magenta);
-      box-shadow:
-        8px 10px 0 var(--ink),
-        0 0 24px rgba(255, 30, 122, 0.45),
-        inset 0 0 0 3px var(--ink),
-        inset 0 0 0 5px var(--magenta);
-    }
+    .tarot-card::before { content: "★ ✦ ★"; display: block; font-size: 0.88rem; letter-spacing: 0.35em; color: var(--gold); margin-bottom: 9px; }
+    .tarot-card:hover { transform: translateY(-5px) scale(1.03); border-color: var(--magenta); }
 
-    /* 開場與結算全螢幕分鏡 */
     .overlay-full {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0; z-index: 50;
       background:
-        repeating-conic-gradient(from 0deg at 50% 42%, rgba(255, 212, 59, 0.045) 0deg 4deg, transparent 4deg 10deg),
-        radial-gradient(circle at 50% 36%, rgba(255, 30, 122, 0.28), rgba(16, 10, 28, 0.96) 68%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding: 24px;
-      z-index: 50;
+        repeating-conic-gradient(from 0deg at 50% 42%, rgba(255, 212, 59, 0.06) 0deg 4deg, transparent 4deg 10deg),
+        radial-gradient(circle at 50% 36%, rgba(255, 23, 119, 0.28), rgba(16, 10, 28, 0.95) 68%);
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px;
     }
-    .overlay-full::before {
-      content: "ゴゴゴゴゴゴ";
-      position: absolute;
-      top: 10%;
-      left: 8%;
-      font-family: "Noto Serif TC", serif;
-      font-size: clamp(1.8rem, 4vw, 3.2rem);
-      font-weight: 900;
-      color: rgba(255, 30, 122, 0.22);
-      transform: rotate(-16deg);
-      text-shadow: 4px 4px 0 var(--ink);
-      pointer-events: none;
-    }
-    .overlay-full::after {
-      content: "ドドドドドド";
-      position: absolute;
-      bottom: 12%;
-      right: 8%;
-      font-family: "Noto Serif TC", serif;
-      font-size: clamp(1.8rem, 4vw, 3.2rem);
-      font-weight: 900;
-      color: rgba(0, 240, 255, 0.18);
-      transform: rotate(12deg);
-      text-shadow: 4px 4px 0 var(--ink);
-      pointer-events: none;
-    }
-    .overlay-full.hidden {
-      display: none;
-    }
-
+    .overlay-full.hidden { display: none; }
     .title-main {
-      font-family: "Noto Serif TC", "Cinzel", serif;
-      font-size: clamp(2.3rem, 6.5vw, 4.2rem);
-      font-weight: 900;
-      font-style: italic;
-      letter-spacing: 0.1em;
-      color: var(--gold);
-      text-shadow:
-        3px 3px 0 var(--ink),
-        6px 6px 0 var(--magenta),
-        10px 10px 0 var(--ink);
-      margin-bottom: 16px;
-      transform: skewX(-6deg);
+      font-family: "Noto Serif TC", "Cinzel", serif; font-size: clamp(2.2rem, 6.2vw, 4rem);
+      font-weight: 900; font-style: italic; letter-spacing: 0.1em; color: var(--gold);
+      text-shadow: 3px 3px 0 var(--ink), 6px 6px 0 var(--magenta), 9px 9px 0 var(--ink);
+      margin-bottom: 14px; transform: skewX(-6deg);
     }
-
     .title-desc {
-      max-width: 680px;
-      font-size: 0.94rem;
-      line-height: 1.85;
-      color: #f1f5f9;
-      background: rgba(16, 12, 28, 0.78);
-      border: 2.5px solid var(--ink);
+      max-width: 690px; font-size: 0.92rem; line-height: 1.82; color: #f1f5f9;
+      background: rgba(16, 12, 28, 0.8); border: 2.5px solid var(--ink);
       box-shadow: 5px 5px 0 var(--ink), inset 0 0 0 1px rgba(255, 212, 59, 0.35);
-      padding: 16px 22px;
-      margin-bottom: 26px;
+      padding: 15px 22px; margin-bottom: 24px;
     }
-    .title-desc strong {
-      color: var(--gold);
-    }
-
+    .title-desc strong { color: var(--gold); }
     .cta-big {
       background: linear-gradient(135deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep));
-      color: var(--ink);
-      border: 3.5px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--magenta), 10px 10px 0 var(--ink);
-      padding: 14px 42px;
-      font-size: 1.12rem;
-      font-weight: 900;
-      letter-spacing: 0.16em;
-      transform: skewX(-8deg);
-      cursor: pointer;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      color: var(--ink); border: 3.5px solid var(--ink); box-shadow: 6px 6px 0 var(--magenta), 9px 9px 0 var(--ink);
+      padding: 13px 40px; font-size: 1.1rem; font-weight: 900; letter-spacing: 0.15em;
+      transform: skewX(-8deg); cursor: pointer;
     }
-    .cta-big:hover {
-      transform: skewX(-8deg) translate(-2.5px, -2.5px);
-      box-shadow: 8px 8px 0 var(--cyan), 12px 12px 0 var(--ink);
-    }
-    .cta-big:active {
-      transform: skewX(-8deg) translate(2px, 2px);
-      box-shadow: 3px 3px 0 var(--magenta), 5px 5px 0 var(--ink);
-    }
+    .cta-big:hover { transform: skewX(-8deg) translate(-2px, -2px); }
   </style>
 </head>
 <body>
@@ -690,7 +239,6 @@
   <div class="banner-toast" id="bannerToast"></div>
   <div class="tbc-banner" id="tbcBanner">◀ To Be Continued...</div>
 
-  <!-- 頂部 HUD -->
   <div class="hud-top">
     <div class="hud-col">
       <div class="comic-box" id="vitalBox">
@@ -699,16 +247,11 @@
           <span id="moneyHud" style="color:var(--gold);">￥0</span>
           <span id="killHud">擊破 0</span>
           <span id="tarotHud" style="color:#f0abfc; font-size:0.76rem;"></span>
+          <span id="locaHud" style="color:#ff85b3; font-size:0.75rem;"></span>
         </div>
-        <div class="bar-track" title="生命值 HP">
-          <div class="bar-fill-hp" id="hpFill"></div>
-        </div>
-        <div class="bar-track" style="height:7px; margin-top:4px;" title="替身精神能量 SP">
-          <div class="bar-fill-sp" id="spFill"></div>
-        </div>
-        <div class="bar-track" id="overloadTrack" style="height:6px; margin-top:4px; display:none;" title="雙替身精神負荷">
-          <div class="bar-fill-overload" id="overloadFill"></div>
-        </div>
+        <div class="bar-track" title="生命值 HP"><div class="bar-fill-hp" id="hpFill"></div></div>
+        <div class="bar-track" style="height:7px; margin-top:4px;" title="替身精神能量 SP"><div class="bar-fill-sp" id="spFill"></div></div>
+        <div class="bar-track" id="overloadTrack" style="height:6px; margin-top:4px; display:none;" title="雙替身精神負荷"><div class="bar-fill-overload" id="overloadFill"></div></div>
         <div style="font-size:0.72rem; color:#cbd5e1; margin-top:4px;" id="vitalText">HP 120/120 ・ SP 100/100</div>
       </div>
 
@@ -722,7 +265,7 @@
           <button class="btn-jojo gold" id="btnShop" title="雙軌升級面板 [U]">升級 [U]</button>
         </div>
         <div style="font-size:0.73rem; color:#cbd5e1; margin-top:5px;" id="standDescHud">
-          撿起地上「替身光碟/箭矢」裝備；受擊前 0.2s 按 X 觸發【完美解除】擋刀減速！
+          撿起地上「替身光碟/箭矢」裝備；受擊前按 X 觸發【完美解除】擋刀減速！
         </div>
       </div>
     </div>
@@ -741,7 +284,6 @@
     </div>
   </div>
 
-  <!-- 底部技能快捷列 -->
   <div class="hud-bottom">
     <div class="skill-btn" id="actRush">
       <div class="skill-key">[左鍵 / 空白]</div>
@@ -775,7 +317,6 @@
     </div>
   </div>
 
-  <!-- 雙軌升級面板 -->
   <div class="modal-mask" id="shopModal">
     <div class="manga-modal">
       <div class="modal-header">
@@ -792,7 +333,6 @@
     </div>
   </div>
 
-  <!-- 開局塔羅牌三選一 -->
   <div class="modal-mask" id="tarotModal">
     <div class="manga-modal">
       <div class="modal-header">
@@ -802,17 +342,15 @@
     </div>
   </div>
 
-  <!-- 開始畫面 -->
   <div class="overlay-full" id="startOverlay">
     <div class="title-main">JOJO：黃金之波</div>
     <p class="title-desc">
-      開放式拼接競技場迎戰無盡敵潮！地面隨機掉落<strong>替身光碟</strong>、<strong>替身之箭</strong>、<strong>黃金麵包</strong>與<strong>財團補給箱</strong>。<br>
-      支援<strong>雙槽換替身 [Q]</strong>、<strong>雙替身共鳴融合 [C]</strong>、<strong>主動消除替身爆破／完美擋刀 [X]</strong>，以及<strong>鎮魂曲進化</strong>與<strong>岸邊露伴漫畫改寫</strong>！
+      九大經典替身集結杜王町淺色石板廣場！包含<strong>白金之星、世界、殺手皇后、綠色法皇、轟炸空間、黃金體驗、瘋狂鑽石、緋紅之王、銀色戰車</strong>。<br>
+      新增神祕果實<strong>【羅卡卡卡】等價交換</strong>（滿血＋永久增傷，代價為短暫石化與資金）、<strong>雙槽換替身 [Q]</strong>、<strong>雙替身共鳴 [C]</strong> 與<strong>完美擋刀消除 [X]</strong>！
     </p>
     <button class="cta-big" id="btnStart">START 覺醒黃金精神</button>
   </div>
 
-  <!-- 結束畫面 -->
   <div class="overlay-full hidden" id="endOverlay">
     <div class="title-main" id="endHeader">RETIRED</div>
     <p class="title-desc" id="endStats"></p>
@@ -832,7 +370,7 @@
         bannerToast.textContent = msg;
         bannerToast.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => bannerToast.classList.remove("show"), 1850);
+        toastTimer = setTimeout(() => bannerToast.classList.remove("show"), 2000);
       }
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -851,117 +389,77 @@
         if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
         g.gain.setValueAtTime(vol, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.connect(g);
-        g.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + dur);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur);
       }
 
       const STAND_DB = {
         star: {
-          id: "star",
-          name: "白金之星",
-          reqName: "白金之星・鎮魂曲",
-          cry: "オラオラオラオラ！",
-          color: "#b15eff",
-          palette: "#38d9a9",
-          desc: "近戰高速連打型：超高攻速、氣壓震波、消除時釋放連打殘影龍捲風。",
-          rush: "白金歐拉連打",
-          s1: "流星指刺貫穿",
-          s1Cd: 3.0,
-          s2: "白金氣壓震波",
-          s2Cd: 5.2,
-          ult: "白金覺醒・時間暫停",
-          ultCd: 13.0
+          id: "star", name: "白金之星", reqName: "白金之星・鎮魂曲", cry: "オラオラオラオラ！",
+          color: "#a855f7", palette: "#2ee59d",
+          desc: "近戰高速連打型：超高攻速與暴擊、流星指刺貫穿、奧義時間暫停。",
+          rush: "白金歐拉連打", s1: "流星指刺貫穿", s1Cd: 3.0, s2: "白金氣壓震波", s2Cd: 5.2, ult: "白金覺醒・時間暫停", ultCd: 13.0
         },
         world: {
-          id: "world",
-          name: "世界 (THE WORLD)",
-          reqName: "世界・超越天堂",
-          cry: "無駄無駄無駄！ザ・ワールド！",
-          color: "#ffd43b",
-          palette: "#ff2a85",
-          desc: "時間操控型：凍結全場敵人與彈幕並投擲大量飛刀，消除觸發延遲時間爆傷。",
-          rush: "木大高速重拳",
-          s1: "時間停滯飛刀雨",
-          s1Cd: 3.2,
-          s2: "空間瞬移重踢",
-          s2Cd: 5.0,
-          ult: "THE WORLD（全場時停 3.5s）",
-          ultCd: 13.5
+          id: "world", name: "世界 (THE WORLD)", reqName: "世界・超越天堂", cry: "無駄無駄無駄！ザ・ワールド！",
+          color: "#f59f00", palette: "#ff1777",
+          desc: "時間操控型：凍結全場敵人與彈幕並投擲大量飛刀，瞬移重踢爆發。",
+          rush: "木大高速重拳", s1: "時間停滯飛刀雨", s1Cd: 3.2, s2: "空間瞬移重踢", s2Cd: 5.0, ult: "THE WORLD（全場時停）", ultCd: 13.5
         },
         killer: {
-          id: "killer",
-          name: "殺手皇后",
-          reqName: "殺手皇后・敗者食塵",
-          cry: "キラークイーン！第一の爆弾！",
-          color: "#ff2a85",
-          palette: "#ffd43b",
-          desc: "爆破陷阱型：擊殺敵人連鎖爆炸，消除替身瞬間引爆全場未爆標記與地雷。",
-          rush: "空氣爆破連拳",
-          s1: "埋設空氣接觸彈",
-          s1Cd: 2.8,
-          s2: "枯萎穿心攻擊",
-          s2Cd: 5.5,
-          ult: "敗者食塵・全場連環爆破",
-          ultCd: 14.0
+          id: "killer", name: "殺手皇后", reqName: "殺手皇后・敗者食塵", cry: "キラークイーン！第一の爆弾！",
+          color: "#ff1777", palette: "#ffd43b",
+          desc: "爆破陷阱型：擊殺敵人連鎖爆炸，枯萎穿心追蹤彈與敗者食塵爆破。",
+          rush: "空氣爆破連拳", s1: "埋設空氣接觸彈", s1Cd: 2.8, s2: "枯萎穿心攻擊", s2Cd: 5.5, ult: "敗者食塵・連環爆破", ultCd: 14.0
         },
         hierophant: {
-          id: "hierophant",
-          name: "綠色法皇",
-          reqName: "法皇結界・全領域",
-          cry: "エメラルドスプラッシュ！",
-          color: "#38d9a9",
-          palette: "#00e5ff",
-          desc: "遠程彈幕牽引型：扇形綠寶石水花掃射與絲線聚怪，消除將標記敵人拉向中心壓扁。",
-          rush: "綠寶石水花連射",
-          s1: "半徑 20m 法皇結界網",
-          s1Cd: 3.6,
-          s2: "絲線牽引聚怪",
-          s2Cd: 5.0,
-          ult: "全方位綠寶石暴雨",
-          ultCd: 12.5
+          id: "hierophant", name: "綠色法皇", reqName: "法皇結界・全領域", cry: "エメラルドスプラッシュ！",
+          color: "#10b981", palette: "#00e5ff",
+          desc: "遠程彈幕牽引型：扇形綠寶石水花掃射與絲線聚怪，全領域暴雨清場。",
+          rush: "綠寶石水花連射", s1: "半徑 20m 法皇結界", s1Cd: 3.6, s2: "絲線牽引聚怪", s2Cd: 5.0, ult: "全方位綠寶石暴雨", ultCd: 12.5
         },
         hand: {
-          id: "hand",
-          name: "轟炸空間",
-          reqName: "轟炸空間・極限削去",
-          cry: "ガオン！空間を削り取る！",
-          color: "#00e5ff",
-          palette: "#b15eff",
-          desc: "空間削去型：揮手削去前方空間將遠處敵人與道具拉到面前，消除留下持續黑洞。",
-          rush: "右手空間削去掌",
-          s1: "空間折疊瞬拉斬",
-          s1Cd: 3.0,
-          s2: "重力空間壓縮",
-          s2Cd: 5.4,
-          ult: "次元崩塌黑洞",
-          ultCd: 13.0
+          id: "hand", name: "轟炸空間", reqName: "轟炸空間・極限削去", cry: "ガオン！空間を削り取る！",
+          color: "#0284c7", palette: "#a855f7",
+          desc: "空間削去型：揮手削去前方空間將敵人拉到面前，消除留下持續黑洞。",
+          rush: "右手空間削去掌", s1: "空間折疊瞬拉斬", s1Cd: 3.0, s2: "重力空間壓縮", s2Cd: 5.4, ult: "次元崩塌黑洞", ultCd: 13.0
+        },
+        gold: {
+          id: "gold", name: "黃金體驗", reqName: "黃金體驗・鎮魂曲 (GER)", cry: "無駄無駄無駄！生命よ！",
+          color: "#eab308", palette: "#ec4899",
+          desc: "生命賦予型：連打吸取生命、召喚樹藤纏繞暈眩、奧義歸零領域無敵反震。",
+          rush: "生命覺醒木大連打", s1: "生命樹藤爆發", s1Cd: 3.2, s2: "瓢蟲治癒光波", s2Cd: 5.8, ult: "鎮魂曲・歸零領域", ultCd: 13.5
+        },
+        crazy: {
+          id: "crazy", name: "瘋狂鑽石", reqName: "瘋狂鑽石・極限修復", cry: "ドララララララ！",
+          color: "#ec4899", palette: "#38bdf8",
+          desc: "破壞修復型：超高重擊擊退、追蹤玻璃碎片、修復岩壁震波並回復生命。",
+          rush: "哆啦重拳連打", s1: "追蹤修復碎片", s1Cd: 2.9, s2: "岩壁修復震擊", s2Cd: 5.0, ult: "黃金精神・全體修復爆破", ultCd: 13.0
+        },
+        crimson: {
+          id: "crimson", name: "緋紅之王", reqName: "緋紅之王・墓誌銘", cry: "キング・クリムゾン！時を吹き飛ばした！",
+          color: "#dc2626", palette: "#f8fafc",
+          desc: "時間刪除型：極高單發手刀暴擊，奧義刪除時間進入無敵高速紅格異空間！",
+          rush: "緋紅致命手刀", s1: "預知血盲斬", s1Cd: 3.1, s2: "瞬身背後處刑", s2Cd: 4.8, ult: "時間刪除（無敵極速 3.2s）", ultCd: 13.0
+        },
+        chariot: {
+          id: "chariot", name: "銀色戰車", reqName: "銀色戰車・鎮魂曲", cry: "ホラホラホラ！ブラボー！",
+          color: "#64748b", palette: "#38bdf8",
+          desc: "極速西洋劍型：全場最快連刺攻速、射出劍刃貫穿、卸甲極速殘影突襲。",
+          rush: "銀色極速連刺", s1: "西洋劍刃射擊", s1Cd: 2.6, s2: "卸甲高速殘影斬", s2Cd: 4.6, ult: "銀色風暴・萬劍穿心", ultCd: 12.0
         }
       };
       const STAND_IDS = Object.keys(STAND_DB);
 
       const TAROT_CARDS = [
-        {
-          id: "fool",
-          title: "0. 愚者 (THE FOOL)",
-          desc: "移動速度 +22%，閃避無敵時間延長 40%，無替身波紋傷害 +50%。"
-        },
-        {
-          id: "world_card",
-          title: "XXI. 世界 (THE WORLD)",
-          desc: "所有替身技能冷卻縮短 22%，且時間停止與減速效果持續時間 +1 秒。"
-        },
-        {
-          id: "death13",
-          title: "XIII. 死神 13 (DEATH 13)",
-          desc: "所有金幣與光碟掉落率翻倍，暴擊傷害 +45%，但不再自然回復生命。"
-        }
+        { id: "fool", title: "0. 愚者 (THE FOOL)", desc: "移動速度 +22%，閃避無敵時間延長 40%，無替身波紋傷害 +50%。" },
+        { id: "world_card", title: "XXI. 世界 (THE WORLD)", desc: "所有替身技能冷卻縮短 22%，且時間停止、時間刪除與減速效果 +1 秒。" },
+        { id: "death13", title: "XIII. 死神 13 (DEATH 13)", desc: "所有金幣與道具掉落率提升，暴擊傷害 +45%，但不再自然回復生命。" }
       ];
 
       const STAND_UPGRADES = [
-        { id: "rushLv", name: "連打段數與拳影擴散", desc: "提升普攻連打攻速與拳影震波傷害 +28%。", base: 45, step: 35 },
-        { id: "skillLv", name: "主動必殺技質變", desc: "縮短技能冷卻 12%，並擴大技能範圍與附加燃燒/暈眩。", base: 55, step: 45 },
+        { id: "rushLv", name: "連打段數與拳影擴散", desc: "提升普攻連打攻速與傷害 +28%。", base: 45, step: 35 },
+        { id: "skillLv", name: "主動必殺技質變", desc: "縮短技能冷卻 12%，並擴大技能傷害與範圍。", base: 55, step: 45 },
         { id: "purgeLv", name: "消除替身爆破強化", desc: "擴大消除替身時的爆裂半徑 +25%，返還更多資金與回血。", base: 40, step: 30 }
       ];
 
@@ -972,88 +470,47 @@
         { id: "overloadLv", name: "白蛇精神負荷上限", desc: "雙替身共鳴負荷累積速度降低 22%，過載爆發傷害 +35%。", base: 60, step: 45 }
       ];
 
-      let W = window.innerWidth;
-      let H = window.innerHeight;
+      let W = window.innerWidth, H = window.innerHeight;
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = Math.floor(W * dpr);
-        canvas.height = Math.floor(H * dpr);
+        W = window.innerWidth; H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       window.addEventListener("resize", resize);
       resize();
 
       const G = {
-        running: false,
-        paused: false,
-        wave: 1,
-        waveTimer: 48,
-        waveKills: 0,
-        totalKills: 0,
-        money: 40,
-        hp: 120,
-        maxHp: 120,
-        sp: 100,
-        maxSp: 100,
-        combo: 0,
-        comboTimer: 0,
-        tarot: null,
-        primaryStand: null,
-        subStand: null,
-        fused: false,
-        requiem: false,
-        overload: 0,
-        purgeChainCount: 0,
-        purgeChainTimer: 0,
+        running: false, paused: false, wave: 1, waveTimer: 48, waveKills: 0, totalKills: 0,
+        money: 45, hp: 120, maxHp: 120, sp: 100, maxSp: 100, combo: 0, comboTimer: 0,
+        tarot: null, primaryStand: null, subStand: null, fused: false, requiem: false, overload: 0,
+        locacacaStacks: 0, stoneSlow: 0, timeErase: 0,
+        purgeChainCount: 0, purgeChainTimer: 0,
         standUpgrades: { rushLv: 1, skillLv: 1, purgeLv: 1 },
         globalUpgrades: { maxHpLv: 1, speedLv: 1, greedLv: 1, overloadLv: 1 },
         cds: { s1: 0, s2: 0, ult: 0, dash: 0, pose: 0 },
-        rushCd: 0,
-        rushAnim: 0,
-        hitstop: 0,
-        timeStop: 0,
-        slowMo: 0,
-        invuln: 0,
-        poseTimer: 0,
-        shake: 0,
-        colorShiftTimer: 0,
-        rohanRules: [],
+        rushCd: 0, rushAnim: 0, hitstop: 0, timeStop: 0, slowMo: 0, invuln: 0, poseTimer: 0,
+        shake: 0, colorShiftTimer: 0, rohanRules: [],
         bounty: { text: "擊殺 25 名敵人", target: 25, progress: 0, reward: 60 },
         player: { x: 0, y: 0, radius: 18, angle: 0, baseSpeed: 245 },
         mouse: { x: W / 2, y: H / 2, down: false },
         keys: new Set(),
-        enemies: [],
-        pickups: [],
-        projectiles: [],
-        mines: [],
-        blackHoles: [],
-        props: [],
-        interactables: [],
-        sfxPopups: [],
-        particles: [],
-        spawnCd: 0,
-        dropCd: 4
+        enemies: [], pickups: [], projectiles: [], mines: [], blackHoles: [],
+        props: [], interactables: [], sfxPopups: [], particles: [],
+        spawnCd: 0, dropCd: 9.5
       };
 
       const MAP_HALF = 1650;
 
-      function triggerColorShift(sec = 1.2) {
+      function triggerColorShift(sec = 1.1) {
         G.colorShiftTimer = Math.max(G.colorShiftTimer, sec);
         colorShiftLayer.classList.add("active");
       }
 
       function spawnSfxText(x, y, text, color = "#ffd43b", scale = 1) {
         G.sfxPopups.push({
-          x: x + (Math.random() - 0.5) * 26,
-          y: y - 14 + (Math.random() - 0.5) * 16,
-          text,
-          color,
-          scale,
-          rot: (Math.random() - 0.5) * 0.35,
-          life: 0.75,
-          maxLife: 0.75
+          x: x + (Math.random() - 0.5) * 26, y: y - 14 + (Math.random() - 0.5) * 16,
+          text, color, scale, rot: (Math.random() - 0.5) * 0.32, life: 0.78, maxLife: 0.78
         });
       }
 
@@ -1061,32 +518,27 @@
         for (let i = 0; i < n; i++) {
           const a = Math.random() * Math.PI * 2;
           const v = (0.3 + Math.random() * 0.8) * spd;
-          G.particles.push({
-            x, y,
-            vx: Math.cos(a) * v,
-            vy: Math.sin(a) * v,
-            size: 3 + Math.random() * 4,
-            color,
-            life: 0.32 + Math.random() * 0.25,
-            maxLife: 0.57
-          });
+          G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: 3 + Math.random() * 4.5, color, life: 0.34 + Math.random() * 0.24, maxLife: 0.58 });
         }
       }
 
       function getStatMults() {
-        const su = G.standUpgrades;
-        const gu = G.globalUpgrades;
+        const su = G.standUpgrades, gu = G.globalUpgrades;
         const tarotCd = G.tarot === "world_card" ? 0.78 : 1;
         const tarotSpd = G.tarot === "fool" ? 1.22 : 1;
         const rohanMoney = G.rohanRules.includes("撿到的錢雙倍") ? 2 : 1;
+        const locaMult = 1 + G.locacacaStacks * 0.15;
+        const feverMult = G.combo >= 80 ? 1.2 : 1;
+        const stoneMult = G.stoneSlow > 0 ? 0.62 : 1;
+        const eraseSpd = G.timeErase > 0 ? 1.45 : 1;
         return {
-          rushDmg: (1 + (su.rushLv - 1) * 0.28) * (G.fused ? 1.35 : 1) * (G.requiem ? 1.55 : 1),
+          rushDmg: (1 + (su.rushLv - 1) * 0.28) * (G.fused ? 1.35 : 1) * (G.requiem ? 1.55 : 1) * locaMult * feverMult,
           rushSpd: 1 + (su.rushLv - 1) * 0.16,
-          skillDmg: (1 + (su.skillLv - 1) * 0.26) * (G.fused ? 1.3 : 1) * (G.requiem ? 1.5 : 1),
+          skillDmg: (1 + (su.skillLv - 1) * 0.26) * (G.fused ? 1.3 : 1) * (G.requiem ? 1.5 : 1) * locaMult * feverMult,
           cdScale: Math.pow(0.88, su.skillLv - 1) * tarotCd,
           purgeMult: 1 + (su.purgeLv - 1) * 0.25,
-          moveSpeed: G.player.baseSpeed * (1 + (gu.speedLv - 1) * 0.1) * tarotSpd * (G.primaryStand ? 1 : 1.26),
-          magnet: 75 * (1 + (gu.speedLv - 1) * 0.25),
+          moveSpeed: G.player.baseSpeed * (1 + (gu.speedLv - 1) * 0.1) * tarotSpd * (G.primaryStand ? 1 : 1.26) * stoneMult * eraseSpd,
+          magnet: 78 * (1 + (gu.speedLv - 1) * 0.25),
           moneyMult: (1 + (gu.greedLv - 1) * 0.2) * rohanMoney
         };
       }
@@ -1100,78 +552,44 @@
       function initMapProps() {
         G.props = [];
         const types = ["街燈", "長椅", "自動販賣機", "木箱"];
-        for (let i = 0; i < 36; i++) {
+        for (let i = 0; i < 34; i++) {
           const x = (Math.random() * 2 - 1) * (MAP_HALF - 140);
           const y = (Math.random() * 2 - 1) * (MAP_HALF - 140);
-          if (Math.hypot(x, y) < 180) continue;
-          G.props.push({
-            x, y,
-            kind: types[i % types.length],
-            hp: 35,
-            radius: 20
-          });
+          if (Math.hypot(x, y) < 200) continue;
+          G.props.push({ x, y, kind: types[i % types.length], hp: 35, radius: 20 });
         }
-
         G.interactables = [
-          {
-            id: "rohan",
-            name: "岸邊露伴的漫畫原稿桌",
-            x: 360,
-            y: -260,
-            radius: 34,
-            cost: 80
-          }
+          { id: "rohan", name: "岸邊露伴的漫畫原稿桌", x: 360, y: -260, radius: 34, cost: 80 }
         ];
       }
 
       function spawnPickup(x, y, kind = null, standId = null) {
         if (!kind) {
           const r = Math.random();
-          if (r < 0.24) kind = "disc";
-          else if (r < 0.33) kind = "arrow";
-          else if (r < 0.43) kind = "purge_orb";
-          else if (r < 0.56) kind = "bread";
-          else if (r < 0.63) kind = "stone_mask";
+          if (r < 0.22) kind = "disc";
+          else if (r < 0.30) kind = "arrow";
+          else if (r < 0.40) kind = "locacaca";
+          else if (r < 0.48) kind = "purge_orb";
+          else if (r < 0.60) kind = "bread";
+          else if (r < 0.66) kind = "stone_mask";
           else kind = "coin";
         }
         const sId = standId || STAND_IDS[Math.floor(Math.random() * STAND_IDS.length)];
-        G.pickups.push({
-          x, y,
-          kind,
-          standId: sId,
-          bob: Math.random() * Math.PI * 2,
-          life: 32
-        });
+        G.pickups.push({ x, y, kind, standId: sId, bob: Math.random() * Math.PI * 2, life: 36 });
       }
 
       function equipStand(newId, label = "替身覺醒") {
         if (G.primaryStand && G.primaryStand !== newId) {
-          if (!G.subStand) {
-            G.subStand = G.primaryStand;
-          } else {
-            spawnPickup(G.player.x - 36, G.player.y + 24, "disc", G.primaryStand);
-          }
+          if (!G.subStand) G.subStand = G.primaryStand;
+          else spawnPickup(G.player.x - 36, G.player.y + 24, "disc", G.primaryStand);
         }
-        G.primaryStand = newId;
-        G.fused = false;
-        G.requiem = false;
-        G.cds.s1 = 0;
-        G.cds.s2 = 0;
-        G.cds.ult = 0;
-        G.hitstop = 0.15;
-        G.shake = 9;
-        triggerColorShift(0.45);
-
+        G.primaryStand = newId; G.fused = false; G.requiem = false;
+        G.cds.s1 = 0; G.cds.s2 = 0; G.cds.ult = 0;
+        G.hitstop = 0.14; G.shake = 9; triggerColorShift(0.42);
         const st = STAND_DB[newId];
         for (const e of G.enemies) {
-          const dx = e.x - G.player.x;
-          const dy = e.y - G.player.y;
-          const d = Math.hypot(dx, dy) || 1;
-          if (d < 170) {
-            e.x += (dx / d) * 75;
-            e.y += (dy / d) * 75;
-            damageEnemy(e, 18, false);
-          }
+          const dx = e.x - G.player.x, dy = e.y - G.player.y, d = Math.hypot(dx, dy) || 1;
+          if (d < 170) { e.x += (dx / d) * 75; e.y += (dy / d) * 75; damageEnemy(e, 18, false); }
         }
         spawnParticles(G.player.x, G.player.y, st.color, 22, 210);
         spawnSfxText(G.player.x, G.player.y - 24, "ドドドド", st.color, 1.25);
@@ -1181,13 +599,8 @@
       }
 
       function swapStandSlots() {
-        if (!G.subStand) {
-          showBanner("副光碟槽為空！再撿一張替身光碟即可雙槽切換或融合");
-          return;
-        }
-        const temp = G.primaryStand;
-        G.primaryStand = G.subStand;
-        G.subStand = temp;
+        if (!G.subStand) { showBanner("副光碟槽為空！再撿一張替身光碟即可雙槽切換或融合"); return; }
+        const temp = G.primaryStand; G.primaryStand = G.subStand; G.subStand = temp;
         G.hitstop = 0.12;
         const st = STAND_DB[G.primaryStand];
         spawnParticles(G.player.x, G.player.y, st.color, 16, 170);
@@ -1198,124 +611,60 @@
       }
 
       function fuseDualStands() {
-        if (!G.primaryStand || !G.subStand) {
-          showBanner("需要同時持有「主替身」與「副光碟槽替身」才能發動共鳴融合！");
-          return;
-        }
-        if (G.fused) {
-          showBanner("已處於雙替身共鳴狀態！");
-          return;
-        }
+        if (!G.primaryStand || !G.subStand) { showBanner("需要同時持有「主替身」與「副光碟槽替身」才能發動共鳴融合！"); return; }
+        if (G.fused) { showBanner("已處於雙替身共鳴狀態！"); return; }
         const cost = 60;
-        if (G.money < cost) {
-          showBanner(`雙替身共鳴需要 ￥${cost}！`);
-          return;
-        }
-        G.money -= cost;
-        G.fused = true;
-        G.overload = 15;
-        triggerColorShift(1.1);
-        G.shake = 14;
-        const s1 = STAND_DB[G.primaryStand].name;
-        const s2 = STAND_DB[G.subStand].name;
-        spawnSfxText(G.player.x, G.player.y - 30, "ゴゴゴゴゴ", "#ff2a85", 1.4);
+        if (G.money < cost) { showBanner(`雙替身共鳴需要 ￥${cost}！`); return; }
+        G.money -= cost; G.fused = true; G.overload = 15;
+        triggerColorShift(1.0); G.shake = 14;
+        spawnSfxText(G.player.x, G.player.y - 30, "ゴゴゴゴゴ", "#ff1777", 1.4);
         sfx(320, "sawtooth", 0.28, 0.12, 960);
-        showBanner(`雙替身共鳴：【${s1}】×【${s2}】能力疊加啟動！`);
+        showBanner(`雙替身共鳴：【${STAND_DB[G.primaryStand].name}】×【${STAND_DB[G.subStand].name}】！`);
         updateHud();
       }
 
       function purgeStand() {
-        if (!G.primaryStand) {
-          showBanner("目前為無替身「波紋疾走狀態」，撿取光碟可再次覺醒！");
-          return;
-        }
+        if (!G.primaryStand) { showBanner("目前為無替身「波紋疾走狀態」，撿取光碟可再次覺醒！"); return; }
         const oldStand = STAND_DB[G.primaryStand];
         const m = getStatMults();
-
         let perfectParry = false;
         for (const e of G.enemies) {
-          if (Math.hypot(e.x - G.player.x, e.y - G.player.y) <= e.radius + G.player.radius + 26) {
-            perfectParry = true;
-            break;
-          }
+          if (Math.hypot(e.x - G.player.x, e.y - G.player.y) <= e.radius + G.player.radius + 26) { perfectParry = true; break; }
         }
-
-        if (G.purgeChainTimer > 0) {
-          G.purgeChainCount++;
-        } else {
-          G.purgeChainCount = 1;
-        }
+        G.purgeChainCount = G.purgeChainTimer > 0 ? G.purgeChainCount + 1 : 1;
         G.purgeChainTimer = 10.0;
-
         const wasOverloaded = G.fused && G.overload >= 85;
-        G.primaryStand = null;
-        G.fused = false;
-        G.requiem = false;
-        G.overload = 0;
-
-        G.cds.s1 = 0;
-        G.cds.s2 = 0;
-        G.cds.dash = 0;
+        G.primaryStand = null; G.fused = false; G.requiem = false; G.overload = 0;
+        G.cds.s1 = 0; G.cds.s2 = 0; G.cds.dash = 0;
         const refund = addMoney((24 + G.wave * 6) * m.purgeMult);
         const heal = Math.round(22 * m.purgeMult);
         G.hp = Math.min(G.maxHp, G.hp + heal);
         G.invuln = Math.max(G.invuln, perfectParry ? 1.4 : 0.75);
         G.shake = wasOverloaded ? 22 : 13;
-        triggerColorShift(wasOverloaded ? 1.4 : 0.55);
+        triggerColorShift(wasOverloaded ? 1.3 : 0.5);
 
         const blastR = (wasOverloaded ? 340 : 220) * m.purgeMult;
         const blastDmg = (wasOverloaded ? 130 : 58) * m.purgeMult * m.skillDmg;
-
-        spawnParticles(G.player.x, G.player.y, oldStand.color, 32, 280);
-        spawnSfxText(
-          G.player.x,
-          G.player.y - 26,
-          perfectParry ? "メメタァ！完美解除！" : "ガオン！替身爆裂！",
-          "#ffd43b",
-          1.35
-        );
+        spawnParticles(G.player.x, G.player.y, oldStand.color, 30, 280);
+        spawnSfxText(G.player.x, G.player.y - 26, perfectParry ? "メメタァ！完美解除！" : "ガオン！替身爆裂！", "#ffd43b", 1.35);
         sfx(210, "sawtooth", 0.25, 0.13, 62);
 
         let blownCount = 0;
         for (const e of G.enemies) {
-          const dx = e.x - G.player.x;
-          const dy = e.y - G.player.y;
-          const d = Math.hypot(dx, dy) || 1;
-          if (d <= blastR + e.radius) {
-            blownCount++;
-            e.x += (dx / d) * 140;
-            e.y += (dy / d) * 140;
-            damageEnemy(e, blastDmg, true);
-          }
+          const dx = e.x - G.player.x, dy = e.y - G.player.y, d = Math.hypot(dx, dy) || 1;
+          if (d <= blastR + e.radius) { blownCount++; e.x += (dx / d) * 140; e.y += (dy / d) * 140; damageEnemy(e, blastDmg, true); }
         }
-
-        if (oldStand.id === "killer") {
-          for (const mine of G.mines) detonateMine(mine);
-          G.mines = [];
-        }
-
-        if (oldStand.id === "hand") {
-          G.blackHoles.push({ x: G.player.x, y: G.player.y, r: 175, life: 3.0 });
-        }
-
+        if (oldStand.id === "killer") { for (const mine of G.mines) detonateMine(mine); G.mines = []; }
+        if (oldStand.id === "hand") G.blackHoles.push({ x: G.player.x, y: G.player.y, r: 175, life: 3.0 });
         if (perfectParry) G.slowMo = 2.0;
 
         if (G.purgeChainCount >= 3) {
           G.purgeChainCount = 0;
-          for (const it of G.pickups) {
-            it.x = G.player.x + (Math.random() - 0.5) * 40;
-            it.y = G.player.y + (Math.random() - 0.5) * 40;
-          }
-          for (const e of G.enemies) {
-            if (Math.hypot(e.x - G.player.x, e.y - G.player.y) < 420) {
-              damageEnemy(e, 95 * m.skillDmg, true);
-            }
-          }
+          for (const it of G.pickups) { it.x = G.player.x + (Math.random() - 0.5) * 40; it.y = G.player.y + (Math.random() - 0.5) * 40; }
+          for (const e of G.enemies) if (Math.hypot(e.x - G.player.x, e.y - G.player.y) < 420) damageEnemy(e, 95 * m.skillDmg, true);
           showBanner("隱藏機制【命運的重力】發動！全圖道具磁吸＋流星轟炸！");
         } else {
-          showBanner(
-            `${perfectParry ? "完美解除（時間減速2s）！" : "消除替身！"}炸飛 ${blownCount} 敵，獲得 ￥${refund} 與 +${heal} HP`
-          );
+          showBanner(`${perfectParry ? "完美解除（減速2s）！" : "消除替身！"}炸飛 ${blownCount} 敵，獲得 ￥${refund} 與 +${heal} HP`);
         }
         updateHud();
       }
@@ -1323,19 +672,13 @@
       function triggerJojoPose() {
         if (!G.running || G.paused || G.cds.pose > 0) return;
         ensureAudio();
-        G.cds.pose = 4.5;
-        G.poseTimer = 0.85;
+        G.cds.pose = 4.5; G.poseTimer = 0.85;
         G.sp = Math.min(G.maxSp, G.sp + 45);
         G.invuln = Math.max(G.invuln, 0.65);
-        triggerColorShift(0.65);
-        spawnSfxText(G.player.x, G.player.y - 34, "ゴゴゴゴゴ", "#ff2a85", 1.45);
+        triggerColorShift(0.6);
+        spawnSfxText(G.player.x, G.player.y - 34, "ゴゴゴゴゴ", "#ff1777", 1.45);
         sfx(330, "triangle", 0.25, 0.1, 660);
-
-        for (const e of G.enemies) {
-          if (Math.hypot(e.x - G.player.x, e.y - G.player.y) < 220) {
-            e.stun = 1.6;
-          }
-        }
+        for (const e of G.enemies) if (Math.hypot(e.x - G.player.x, e.y - G.player.y) < 220) e.stun = 1.6;
         showBanner("JOJO 站姿！精神威壓震暈周圍敵人並回復 +45 SP！");
         updateHud();
       }
@@ -1345,67 +688,51 @@
         ensureAudio();
         const m = getStatMults();
         const st = G.primaryStand ? STAND_DB[G.primaryStand] : null;
-        const interval = (st && st.id === "star" ? 0.13 : 0.18) / m.rushSpd;
-        G.rushCd = interval;
+        const baseInt = !st ? 0.18 : (st.id === "chariot" ? 0.10 : (st.id === "star" ? 0.13 : (st.id === "crimson" ? 0.23 : 0.17)));
+        G.rushCd = baseInt / m.rushSpd;
         G.rushAnim = 0.14;
 
         const p = G.player;
-        const reach = st ? (st.id === "hand" || st.id === "hierophant" ? 145 : 122) : 92;
-        const dirX = Math.cos(p.angle);
-        const dirY = Math.sin(p.angle);
-
-        spawnParticles(p.x + dirX * (reach * 0.65), p.y + dirY * (reach * 0.65), st ? st.color : "#ffd43b", 4, 120);
-        sfx(st ? 540 + Math.random() * 200 : 340, "square", 0.05, 0.04, 780);
+        const reach = !st ? 92 : (st.id === "chariot" || st.id === "hand" || st.id === "hierophant" ? 152 : 126);
+        const dirX = Math.cos(p.angle), dirY = Math.sin(p.angle);
+        spawnParticles(p.x + dirX * (reach * 0.65), p.y + dirY * (reach * 0.65), st ? st.color : "#ffd43b", 4, 125);
+        sfx(st ? 520 + Math.random() * 220 : 340, "square", 0.05, 0.04, 780);
 
         if (st && st.id === "hierophant") {
           for (let i = -1; i <= 1; i++) {
             const a = p.angle + i * 0.14;
-            G.projectiles.push({
-              x: p.x + Math.cos(a) * 20,
-              y: p.y + Math.sin(a) * 20,
-              vx: Math.cos(a) * 520,
-              vy: Math.sin(a) * 520,
-              r: 7,
-              dmg: 18 * m.rushDmg,
-              color: st.color,
-              life: 0.75,
-              pierce: 2,
-              kind: "emerald"
-            });
+            G.projectiles.push({ x: p.x + Math.cos(a) * 20, y: p.y + Math.sin(a) * 20, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 7, dmg: 18 * m.rushDmg, color: st.color, life: 0.75, pierce: 2, kind: "emerald" });
           }
         }
 
         if (G.fused) {
           G.overload = Math.min(100, G.overload + 3.2 / (1 + (G.globalUpgrades.overloadLv - 1) * 0.22));
           if (Math.random() < 0.35) {
-            G.projectiles.push({
-              x: p.x, y: p.y,
-              vx: dirX * 460, vy: dirY * 460,
-              r: 8, dmg: 22 * m.rushDmg,
-              color: "#ff2a85", life: 0.8, pierce: 1, boom: 75, kind: "bullet"
-            });
+            G.projectiles.push({ x: p.x, y: p.y, vx: dirX * 460, vy: dirY * 460, r: 8, dmg: 22 * m.rushDmg, color: "#ff1777", life: 0.8, pierce: 1, boom: 75, kind: "bullet" });
           }
         }
 
         let hit = false;
         for (const e of G.enemies) {
-          const dx = e.x - p.x;
-          const dy = e.y - p.y;
-          const d = Math.hypot(dx, dy);
+          const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
           if (d <= reach + e.radius) {
             let diff = Math.atan2(dy, dx) - p.angle;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            if (Math.abs(diff) <= 0.78 || d < 46) {
+            if (Math.abs(diff) <= 0.78 || d < 48) {
               hit = true;
-              const crit = G.rohanRules.includes("我的攻擊必定暴擊") || Math.random() < (st && st.id === "star" ? 0.36 : 0.16);
-              const raw = (st ? 24 : 18) * m.rushDmg * (crit ? 1.75 : 1);
-              e.x += dirX * 14;
-              e.y += dirY * 14;
+              const critRate = st && st.id === "crimson" ? 0.55 : (st && st.id === "star" ? 0.36 : 0.18);
+              const crit = G.rohanRules.includes("我的攻擊必定暴擊") || G.timeErase > 0 || Math.random() < critRate;
+              const baseDmg = !st ? 18 : (st.id === "crimson" ? 36 : (st.id === "crazy" ? 28 : 23));
+              const raw = baseDmg * m.rushDmg * (crit ? 1.75 : 1);
+              const kb = st && st.id === "crazy" ? 24 : 14;
+              e.x += dirX * kb; e.y += dirY * kb;
               damageEnemy(e, raw, crit);
             }
           }
         }
+
+        if (hit && st && st.id === "gold") G.hp = Math.min(G.maxHp, G.hp + 1.5);
 
         for (let i = G.props.length - 1; i >= 0; i--) {
           const pr = G.props[i];
@@ -1414,43 +741,34 @@
             if (pr.hp <= 0) {
               const gain = addMoney(15);
               spawnSfxText(pr.x, pr.y, `破壞 +￥${gain}`, "#ffd43b", 0.95);
-              if (Math.random() < 0.35) spawnPickup(pr.x, pr.y, "bread");
+              if (Math.random() < 0.22) spawnPickup(pr.x, pr.y, "bread");
               G.props.splice(i, 1);
             }
           }
         }
 
         if (hit) {
-          G.sp = Math.min(G.maxSp, G.sp + 2.5);
+          G.sp = Math.min(G.maxSp, G.sp + 2.6);
           G.shake = Math.max(G.shake, 2.5);
-          if (st && Math.random() < 0.25) {
-            spawnSfxText(p.x + dirX * 50, p.y + dirY * 50, st.id === "world" ? "無駄！" : "オラ！", st.color, 0.9);
+          if (st && Math.random() < 0.24) {
+            const cryMap = { world: "無駄！", gold: "無駄ァ！", crazy: "ドラァ！", crimson: "斬る！", chariot: "ホラァ！" };
+            spawnSfxText(p.x + dirX * 50, p.y + dirY * 50, cryMap[st.id] || "オラ！", st.color, 0.92);
           }
         }
       }
 
       function castSkill1() {
         if (!G.running || G.paused) return;
-        if (!G.primaryStand) {
-          showBanner("無替身狀態下請先撿取替身光碟，或按 X 完美解除！");
-          return;
-        }
+        if (!G.primaryStand) { showBanner("無替身狀態下請先撿取替身光碟，或按 X 完美解除！"); return; }
         if (G.cds.s1 > 0 || G.sp < 15) return;
         ensureAudio();
-        const st = STAND_DB[G.primaryStand];
-        const m = getStatMults();
-        G.sp -= 15;
-        G.cds.s1 = st.s1Cd * m.cdScale;
-        const p = G.player;
+        const st = STAND_DB[G.primaryStand], m = getStatMults(), p = G.player;
+        G.sp -= 15; G.cds.s1 = st.s1Cd * m.cdScale;
 
         if (st.id === "star") {
-          const len = 340;
-          const x2 = p.x + Math.cos(p.angle) * len;
-          const y2 = p.y + Math.sin(p.angle) * len;
+          const x2 = p.x + Math.cos(p.angle) * 340, y2 = p.y + Math.sin(p.angle) * 340;
           G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(p.angle) * 760, vy: Math.sin(p.angle) * 760, r: 12, dmg: 56 * m.skillDmg, color: st.color, life: 0.45, pierce: 99, kind: "beam" });
-          for (const e of G.enemies) {
-            if (segDist(e.x, e.y, p.x, p.y, x2, y2) <= e.radius + 24) damageEnemy(e, 54 * m.skillDmg, true);
-          }
+          for (const e of G.enemies) if (segDist(e.x, e.y, p.x, p.y, x2, y2) <= e.radius + 24) damageEnemy(e, 54 * m.skillDmg, true);
           spawnSfxText(p.x, p.y - 22, "スターフィンガー！", st.color, 1.15);
         } else if (st.id === "world") {
           for (let i = -3; i <= 3; i++) {
@@ -1460,27 +778,32 @@
           spawnSfxText(p.x, p.y - 22, "チェックメイトだ！", "#ffd43b", 1.15);
         } else if (st.id === "killer") {
           G.mines.push({ x: p.x + Math.cos(p.angle) * 45, y: p.y + Math.sin(p.angle) * 45, r: 120, dmg: 78 * m.skillDmg, life: 16 });
-          spawnSfxText(p.x, p.y - 22, "カチッ（第一の爆弾）", "#ff2a85", 1.1);
+          spawnSfxText(p.x, p.y - 22, "カチッ（第一の爆弾）", "#ff1777", 1.1);
         } else if (st.id === "hierophant") {
-          for (const e of G.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= 240) {
-              e.stun = 2.0;
-              damageEnemy(e, 44 * m.skillDmg, false);
-            }
-          }
-          spawnParticles(p.x, p.y, "#38d9a9", 24, 220);
-          spawnSfxText(p.x, p.y - 22, "半径20mエメラルド！", "#38d9a9", 1.15);
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 240) { e.stun = 2.0; damageEnemy(e, 44 * m.skillDmg, false); }
+          spawnParticles(p.x, p.y, "#2ee59d", 24, 220);
+          spawnSfxText(p.x, p.y - 22, "半径20mエメラルド！", "#2ee59d", 1.15);
         } else if (st.id === "hand") {
-          const tx = p.x + Math.cos(p.angle) * 190;
-          const ty = p.y + Math.sin(p.angle) * 190;
-          for (const e of G.enemies) {
-            if (Math.hypot(e.x - tx, e.y - ty) <= 155) {
-              e.x = p.x + Math.cos(p.angle) * 52;
-              e.y = p.y + Math.sin(p.angle) * 52;
-              damageEnemy(e, 64 * m.skillDmg, true);
-            }
-          }
+          const tx = p.x + Math.cos(p.angle) * 190, ty = p.y + Math.sin(p.angle) * 190;
+          for (const e of G.enemies) if (Math.hypot(e.x - tx, e.y - ty) <= 155) { e.x = p.x + Math.cos(p.angle) * 52; e.y = p.y + Math.sin(p.angle) * 52; damageEnemy(e, 64 * m.skillDmg, true); }
           spawnSfxText(p.x, p.y - 22, "ガオン！！", "#00e5ff", 1.3);
+        } else if (st.id === "gold") {
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 210) { e.stun = 2.2; damageEnemy(e, 52 * m.skillDmg, true); }
+          spawnParticles(p.x, p.y, "#eab308", 26, 210);
+          spawnSfxText(p.x, p.y - 22, "生命よ、芽吹け！", "#eab308", 1.2);
+        } else if (st.id === "crazy") {
+          for (let i = -1; i <= 1; i++) {
+            const a = p.angle + i * 0.25;
+            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 480, vy: Math.sin(a) * 480, r: 9, dmg: 46 * m.skillDmg, color: "#38bdf8", life: 1.5, pierce: 2, homing: true, kind: "shard" });
+          }
+          spawnSfxText(p.x, p.y - 22, "修復ホーミング！", "#ec4899", 1.15);
+        } else if (st.id === "crimson") {
+          for (const e of G.enemies) if (Math.hypot(e.x - (p.x + Math.cos(p.angle) * 100), e.y - (p.y + Math.sin(p.angle) * 100)) <= 135) { e.stun = 1.8; damageEnemy(e, 72 * m.skillDmg, true); }
+          spawnParticles(p.x + Math.cos(p.angle) * 90, p.y + Math.sin(p.angle) * 90, "#dc2626", 24, 220);
+          spawnSfxText(p.x, p.y - 22, "エピタフ！血盲斬！", "#dc2626", 1.2);
+        } else if (st.id === "chariot") {
+          G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(p.angle) * 820, vy: Math.sin(p.angle) * 820, r: 10, dmg: 76 * m.skillDmg, color: "#e2e8f0", life: 0.7, pierce: 99, kind: "rapier" });
+          spawnSfxText(p.x, p.y - 22, "剣針射出！", "#38bdf8", 1.2);
         }
         sfx(620, "sawtooth", 0.14, 0.09, 260);
         updateHud();
@@ -1490,41 +813,41 @@
         if (!G.running || G.paused || !G.primaryStand) return;
         if (G.cds.s2 > 0 || G.sp < 20) return;
         ensureAudio();
-        const st = STAND_DB[G.primaryStand];
-        const m = getStatMults();
-        G.sp -= 20;
-        G.cds.s2 = st.s2Cd * m.cdScale;
-        const p = G.player;
+        const st = STAND_DB[G.primaryStand], m = getStatMults(), p = G.player;
+        G.sp -= 20; G.cds.s2 = st.s2Cd * m.cdScale;
 
         if (st.id === "killer") {
           const target = getNearestEnemy(600);
           if (target) {
             const a = Math.atan2(target.y - p.y, target.x - p.x);
-            G.projectiles.push({
-              x: p.x, y: p.y, vx: Math.cos(a) * 410, vy: Math.sin(a) * 410,
-              r: 12, dmg: 90 * m.skillDmg, color: "#ff2a85", life: 2.2, pierce: 1, homing: true, boom: 140, kind: "tank"
-            });
+            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 410, vy: Math.sin(a) * 410, r: 12, dmg: 90 * m.skillDmg, color: "#ff1777", life: 2.2, pierce: 1, homing: true, boom: 140, kind: "tank" });
             showBanner("コッチヲ見ロ！（枯萎穿心攻擊出動）");
           }
         } else if (st.id === "hierophant") {
-          for (const e of G.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= 320) {
-              e.x = p.x + Math.cos(p.angle) * 85 + (Math.random() - 0.5) * 30;
-              e.y = p.y + Math.sin(p.angle) * 85 + (Math.random() - 0.5) * 30;
-              damageEnemy(e, 32 * m.skillDmg, false);
-            }
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 320) {
+            e.x = p.x + Math.cos(p.angle) * 85 + (Math.random() - 0.5) * 30;
+            e.y = p.y + Math.sin(p.angle) * 85 + (Math.random() - 0.5) * 30;
+            damageEnemy(e, 32 * m.skillDmg, false);
           }
           showBanner("法皇絲線將敵群集中壓制！");
+        } else if (st.id === "gold" || st.id === "crazy") {
+          const heal = st.id === "gold" ? 34 : 26;
+          G.hp = Math.min(G.maxHp, G.hp + heal);
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 190) damageEnemy(e, 58 * m.skillDmg, true);
+          spawnParticles(p.x, p.y, st.color, 26, 220);
+          showBanner(`${st.s2}！回復 +${heal} HP 並震飛周圍敵人！`);
+        } else if (st.id === "crimson") {
+          const tgt = getNearestEnemy(380);
+          if (tgt) { p.x = tgt.x - Math.cos(p.angle) * 36; p.y = tgt.y - Math.sin(p.angle) * 36; damageEnemy(tgt, 115 * m.skillDmg, true); }
+          else { p.x += Math.cos(p.angle) * 140; p.y += Math.sin(p.angle) * 140; }
+          G.invuln = Math.max(G.invuln, 0.7);
+          spawnParticles(p.x, p.y, "#dc2626", 24, 230);
+          showBanner("緋紅瞬身處刑！");
         } else {
-          p.x += Math.cos(p.angle) * 110;
-          p.y += Math.sin(p.angle) * 110;
-          G.invuln = Math.max(G.invuln, 0.55);
-          for (const e of G.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= 175) {
-              damageEnemy(e, 62 * m.skillDmg, true);
-            }
-          }
-          spawnParticles(p.x, p.y, st.color, 20, 200);
+          p.x += Math.cos(p.angle) * 115; p.y += Math.sin(p.angle) * 115;
+          G.invuln = Math.max(G.invuln, 0.6);
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 185) damageEnemy(e, 66 * m.skillDmg, true);
+          spawnParticles(p.x, p.y, st.color, 22, 210);
           showBanner(`${st.s2} 發動！`);
         }
         sfx(480, "triangle", 0.16, 0.09, 920);
@@ -1535,36 +858,52 @@
         if (!G.running || G.paused || !G.primaryStand) return;
         if (G.cds.ult > 0 || G.sp < 35) return;
         ensureAudio();
-        const st = STAND_DB[G.primaryStand];
-        const m = getStatMults();
-        G.sp -= 35;
-        G.cds.ult = st.ultCd * m.cdScale;
-        const p = G.player;
-
-        triggerColorShift(2.2);
-        G.shake = 18;
+        const st = STAND_DB[G.primaryStand], m = getStatMults(), p = G.player;
+        G.sp -= 35; G.cds.ult = st.ultCd * m.cdScale;
+        triggerColorShift(2.0); G.shake = 18;
         sfx(130, "sawtooth", 0.42, 0.14, 48);
+        const extra = G.tarot === "world_card" ? 1.0 : 0;
 
         if (st.id === "star" || st.id === "world") {
-          const extra = G.tarot === "world_card" ? 1.0 : 0;
           G.timeStop = (st.id === "world" ? 3.5 : 2.8) + extra + (G.requiem ? 1.5 : 0);
           spawnSfxText(p.x, p.y - 34, "ザ・ワールド！時よ止まれ！", "#ffd43b", 1.5);
-          showBanner(`時間停止發動（${G.timeStop.toFixed(1)} 秒）！趁現在瘋狂連打！`);
-        } else if (st.id === "killer") {
-          for (const e of G.enemies) {
-            if (Math.hypot(e.x - p.x, e.y - p.y) <= 360) {
-              damageEnemy(e, 125 * m.skillDmg, true);
-            }
+          showBanner(`時間停止發動（${G.timeStop.toFixed(1)} 秒）！`);
+        } else if (st.id === "crimson") {
+          G.timeErase = 3.2 + extra + (G.requiem ? 1.2 : 0);
+          G.invuln = Math.max(G.invuln, G.timeErase);
+          spawnSfxText(p.x, p.y - 34, "キング・クリムゾン！", "#dc2626", 1.5);
+          showBanner(`時間刪除（${G.timeErase.toFixed(1)} 秒）！完全無敵＋必暴擊極速！`);
+        } else if (st.id === "gold") {
+          G.invuln = Math.max(G.invuln, 3.0);
+          G.hp = Math.min(G.maxHp, G.hp + 45);
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 340) { e.stun = 2.8; damageEnemy(e, 110 * m.skillDmg, true); }
+          spawnParticles(p.x, p.y, "#ffd43b", 40, 310);
+          spawnSfxText(p.x, p.y - 34, "真実に到達することは決してない！", "#ffd43b", 1.4);
+          showBanner("黃金體驗鎮魂曲・歸零領域！回復並將敵群定身歸零！");
+        } else if (st.id === "crazy") {
+          G.hp = Math.min(G.maxHp, G.hp + 40);
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 340) damageEnemy(e, 128 * m.skillDmg, true);
+          spawnParticles(p.x, p.y, "#ec4899", 38, 300);
+          spawnSfxText(p.x, p.y - 34, "ドラララララァ！！", "#ec4899", 1.5);
+          showBanner("瘋狂鑽石・黃金精神全體修復爆破！");
+        } else if (st.id === "chariot") {
+          for (let i = 0; i < 18; i++) {
+            const a = (Math.PI * 2 * i) / 18;
+            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 680, vy: Math.sin(a) * 680, r: 9, dmg: 76 * m.skillDmg, color: "#e2e8f0", life: 0.75, pierce: 99, kind: "rapier" });
           }
-          spawnParticles(p.x, p.y, "#ff2a85", 40, 320);
-          spawnSfxText(p.x, p.y - 34, "バイツァ・ダスト！！", "#ff2a85", 1.5);
+          spawnSfxText(p.x, p.y - 34, "銀色風暴・萬劍穿心！", "#38bdf8", 1.45);
+          showBanner("銀色戰車・全方位西洋劍風暴！");
+        } else if (st.id === "killer") {
+          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 360) damageEnemy(e, 125 * m.skillDmg, true);
+          spawnParticles(p.x, p.y, "#ff1777", 40, 320);
+          spawnSfxText(p.x, p.y - 34, "バイツァ・ダスト！！", "#ff1777", 1.5);
           showBanner("敗者食塵！全範圍連鎖爆破！");
         } else if (st.id === "hierophant") {
           for (let i = 0; i < 16; i++) {
             const a = (Math.PI * 2 * i) / 16;
-            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 10, dmg: 72 * m.skillDmg, color: "#38d9a9", life: 0.9, pierce: 99, kind: "emerald" });
+            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 10, dmg: 72 * m.skillDmg, color: "#2ee59d", life: 0.9, pierce: 99, kind: "emerald" });
           }
-          spawnSfxText(p.x, p.y - 34, "全領域エメラルド！", "#38d9a9", 1.45);
+          spawnSfxText(p.x, p.y - 34, "全領域エメラルド！", "#2ee59d", 1.45);
           showBanner("法皇全領域綠寶石暴雨！");
         } else if (st.id === "hand") {
           G.blackHoles.push({ x: p.x + Math.cos(p.angle) * 120, y: p.y + Math.sin(p.angle) * 120, r: 240, life: 4.2 });
@@ -1577,8 +916,7 @@
       function castDash() {
         if (!G.running || G.paused || G.cds.dash > 0) return;
         ensureAudio();
-        const m = getStatMults();
-        G.cds.dash = 1.3 * m.cdScale;
+        G.cds.dash = 1.3 * getStatMults().cdScale;
         G.invuln = Math.max(G.invuln, G.tarot === "fool" ? 0.55 : 0.38);
         G.player.x += Math.cos(G.player.angle) * 135;
         G.player.y += Math.sin(G.player.angle) * 135;
@@ -1587,83 +925,73 @@
       }
 
       function detonateMine(mine) {
-        spawnParticles(mine.x, mine.y, "#ff2a85", 22, 240);
-        spawnSfxText(mine.x, mine.y, "ドゴォォン！", "#ff2a85", 1.25);
-        for (const e of G.enemies) {
-          if (Math.hypot(e.x - mine.x, e.y - mine.y) <= mine.r + e.radius) {
-            damageEnemy(e, mine.dmg, true);
-          }
-        }
+        spawnParticles(mine.x, mine.y, "#ff1777", 22, 240);
+        spawnSfxText(mine.x, mine.y, "ドゴォォン！", "#ff1777", 1.25);
+        for (const e of G.enemies) if (Math.hypot(e.x - mine.x, e.y - mine.y) <= mine.r + e.radius) damageEnemy(e, mine.dmg, true);
       }
 
       function handleInteract(autoOnly = false) {
-        const p = G.player;
-        const mag = autoOnly ? getStatMults().magnet : 95;
-
+        const p = G.player, mag = autoOnly ? getStatMults().magnet : 95;
         if (!autoOnly) {
           for (const inter of G.interactables) {
-            if (Math.hypot(inter.x - p.x, inter.y - p.y) <= inter.radius + 36) {
-              if (inter.id === "rohan") {
-                if (G.rohanRules.length >= 3) {
-                  showBanner("岸邊露伴：你身上已經寫滿 3 條天堂之門規則了！");
-                  return;
-                }
-                if (G.money < inter.cost) {
-                  showBanner(`岸邊露伴需要 ￥${inter.cost} 才願意動筆！`);
-                  return;
-                }
-                const pool = ["我不會被擊退", "我的攻擊必定暴擊", "撿到的錢雙倍"].filter(r => !G.rohanRules.includes(r));
-                if (pool.length > 0) {
-                  G.money -= inter.cost;
-                  const rule = pool[Math.floor(Math.random() * pool.length)];
-                  G.rohanRules.push(rule);
-                  triggerColorShift(0.9);
-                  spawnSfxText(p.x, p.y - 30, "ヘブンズ・ドアー！", "#ffd43b", 1.35);
-                  showBanner(`天堂之門寫入永久規則：「${rule}」！`);
-                  updateHud();
-                  return;
-                }
+            if (Math.hypot(inter.x - p.x, inter.y - p.y) <= inter.radius + 36 && inter.id === "rohan") {
+              if (G.rohanRules.length >= 3) { showBanner("岸邊露伴：你身上已經寫滿 3 條天堂之門規則了！"); return; }
+              if (G.money < inter.cost) { showBanner(`岸邊露伴需要 ￥${inter.cost} 才願意動筆！`); return; }
+              const pool = ["我不會被擊退", "我的攻擊必定暴擊", "撿到的錢雙倍"].filter(r => !G.rohanRules.includes(r));
+              if (pool.length > 0) {
+                G.money -= inter.cost;
+                const rule = pool[Math.floor(Math.random() * pool.length)];
+                G.rohanRules.push(rule); triggerColorShift(0.8);
+                spawnSfxText(p.x, p.y - 30, "ヘブンズ・ドアー！", "#ffd43b", 1.35);
+                showBanner(`天堂之門寫入永久規則：「${rule}」！`);
+                updateHud(); return;
               }
             }
           }
         }
 
         for (let i = G.pickups.length - 1; i >= 0; i--) {
-          const it = G.pickups[i];
-          const d = Math.hypot(it.x - p.x, it.y - p.y);
+          const it = G.pickups[i], d = Math.hypot(it.x - p.x, it.y - p.y);
           const isAutoItem = it.kind === "coin" || it.kind === "bread";
           if (autoOnly && !isAutoItem && d > 34) continue;
           if (d <= (isAutoItem ? mag : 58)) {
             if (it.kind === "coin") {
-              const g = addMoney(12 + G.wave * 3);
-              spawnSfxText(it.x, it.y, `+￥${g}`, "#ffd43b", 0.85);
+              const g = addMoney(14 + G.wave * 3);
+              spawnSfxText(it.x, it.y, `+￥${g}`, "#d97706", 0.88);
               sfx(960, "sine", 0.06, 0.05, 1320);
               G.pickups.splice(i, 1);
             } else if (it.kind === "bread") {
-              G.hp = Math.min(G.maxHp, G.hp + 30);
-              G.sp = Math.min(G.maxSp, G.sp + 25);
-              spawnSfxText(it.x, it.y, "黃金麵包 +30HP", "#38d9a9", 0.95);
+              G.hp = Math.min(G.maxHp, G.hp + 30); G.sp = Math.min(G.maxSp, G.sp + 25);
+              spawnSfxText(it.x, it.y, "黃金麵包 +30HP", "#10b981", 0.95);
               sfx(540, "sine", 0.1, 0.07, 820);
               G.pickups.splice(i, 1);
+            } else if (it.kind === "locacaca") {
+              // 羅卡卡卡等價交換！
+              G.hp = G.maxHp; G.sp = G.maxSp;
+              G.locacacaStacks++;
+              G.stoneSlow = 2.2;
+              const fee = Math.floor(G.money * 0.2);
+              G.money = Math.max(0, G.money - fee);
+              G.shake = 12; triggerColorShift(0.95);
+              spawnParticles(it.x, it.y, "#c026d3", 28, 220);
+              spawnSfxText(p.x, p.y - 30, "ロカカカ！等價交換！", "#ff1777", 1.35);
+              sfx(280, "triangle", 0.28, 0.12, 720);
+              showBanner(`羅卡卡卡【等價交換】：HP/SP全滿＋永久傷害+15%！代價：石化減速2.2s＆￥${fee}`);
+              G.pickups.splice(i, 1);
             } else if (it.kind === "stone_mask") {
-              G.hp = Math.min(G.maxHp, G.hp + 45);
-              G.sp = G.maxSp;
-              G.invuln = 2.0;
-              triggerColorShift(1.0);
-              spawnSfxText(it.x, it.y, "俺は人間をやめるぞ！", "#ff2a85", 1.2);
+              G.hp = Math.min(G.maxHp, G.hp + 45); G.sp = G.maxSp; G.invuln = 2.0;
+              triggerColorShift(0.9);
+              spawnSfxText(it.x, it.y, "俺は人間をやめるぞ！", "#ff1777", 1.2);
               showBanner("石鬼面共鳴！生命與精神能量大幅回復！");
               G.pickups.splice(i, 1);
             } else if (it.kind === "purge_orb") {
-              G.pickups.splice(i, 1);
-              purgeStand();
+              G.pickups.splice(i, 1); purgeStand();
             } else if (it.kind === "disc") {
-              G.pickups.splice(i, 1);
-              equipStand(it.standId, "拾取替身光碟");
+              G.pickups.splice(i, 1); equipStand(it.standId, "拾取替身光碟");
             } else if (it.kind === "arrow") {
               G.pickups.splice(i, 1);
               if (G.primaryStand && G.standUpgrades.rushLv >= 3 && !G.requiem) {
-                G.requiem = true;
-                triggerColorShift(2.0);
+                G.requiem = true; triggerColorShift(1.8);
                 showBanner(`傳說進化！【${STAND_DB[G.primaryStand].reqName}】覺醒！`);
               } else {
                 equipStand(STAND_IDS[Math.floor(Math.random() * STAND_IDS.length)], "替身之箭穿刺");
@@ -1675,79 +1003,53 @@
       }
 
       function spawnEnemy() {
-        const ang = Math.random() * Math.PI * 2;
-        const dist = Math.max(W, H) * 0.54 + 70;
+        const ang = Math.random() * Math.PI * 2, dist = Math.max(W, H) * 0.54 + 70;
         const x = Math.max(-MAP_HALF + 40, Math.min(MAP_HALF - 40, G.player.x + Math.cos(ang) * dist));
         const y = Math.max(-MAP_HALF + 40, Math.min(MAP_HALF - 40, G.player.y + Math.sin(ang) * dist));
-
         const scale = 1 + (G.wave - 1) * 0.24;
         const isBoss = G.wave % 5 === 0 && G.enemies.filter(e => e.isBoss).length === 0;
         const isElite = !isBoss && G.wave >= 3 && Math.random() < 0.16;
-
         G.enemies.push({
-          x, y,
-          radius: isBoss ? 34 : (isElite ? 23 : 16),
+          x, y, radius: isBoss ? 34 : (isElite ? 23 : 16),
           hp: (isBoss ? 480 : (isElite ? 110 : 38)) * scale,
           maxHp: (isBoss ? 480 : (isElite ? 110 : 38)) * scale,
           speed: isBoss ? 88 : (isElite ? 105 : 96 + G.wave * 3.5),
           dmg: isBoss ? 22 : (isElite ? 15 : 9 + G.wave * 1.5),
-          color: isBoss ? "#ff2a85" : (isElite ? "#f59f00" : "#64748b"),
+          color: isBoss ? "#ff1777" : (isElite ? "#d97706" : "#475569"),
           reward: isBoss ? 120 : (isElite ? 28 : 10),
-          isBoss,
-          isElite,
-          stun: 0,
-          flash: 0
+          isBoss, isElite, stun: 0, flash: 0
         });
       }
 
       function damageEnemy(e, dmg, isCrit = false) {
         const hamonBonus = !G.primaryStand && (e.isElite || e.isBoss) ? 1.35 : 1;
-        const finalDmg = dmg * hamonBonus;
-        e.hp -= finalDmg;
-        e.flash = 0.1;
-
-        G.combo++;
-        G.comboTimer = 2.6;
-        if (G.combo === 10) spawnSfxText(G.player.x, G.player.y - 40, "ドドド (10 HIT!)", "#00e5ff", 1.15);
-        if (G.combo === 50) spawnSfxText(G.player.x, G.player.y - 40, "オラオラオラ (50 HIT!)", "#b15eff", 1.3);
+        e.hp -= dmg * hamonBonus; e.flash = 0.1;
+        G.combo++; G.comboTimer = 2.6;
+        if (G.combo === 10) spawnSfxText(G.player.x, G.player.y - 40, "ドドド (10 HIT!)", "#0284c7", 1.15);
+        if (G.combo === 50) spawnSfxText(G.player.x, G.player.y - 40, "オラオラオラ (50 HIT!)", "#a855f7", 1.3);
+        if (G.combo === 80) showBanner("80 連擊！處刑曲 FEVER 啟動（全傷害 +20%）！");
         if (G.combo === 100) spawnSfxText(G.player.x, G.player.y - 40, "無駄無駄無駄 (100 HIT!)", "#ffd43b", 1.45);
-        if (G.combo === 300) {
-          triggerColorShift(2.5);
-          showBanner("300 連擊突破！處刑曲高潮・黃金精神燃燒！");
-        }
+        if (G.combo === 300) { triggerColorShift(2.2); showBanner("300 連擊突破！黃金精神燃燒！"); }
 
         if (e.hp <= 0) {
           const idx = G.enemies.indexOf(e);
           if (idx !== -1) G.enemies.splice(idx, 1);
-
-          G.totalKills++;
-          G.waveKills++;
-          G.bounty.progress++;
+          G.totalKills++; G.waveKills++; G.bounty.progress++;
           if (G.bounty.progress >= G.bounty.target) {
             const bGain = addMoney(G.bounty.reward);
             showBanner(`賞金達成！獲得額外 ￥${bGain}！`);
-            G.bounty.target += 15;
-            G.bounty.progress = 0;
-            G.bounty.reward += 25;
+            G.bounty.target += 15; G.bounty.progress = 0; G.bounty.reward += 25;
           }
-
           const gain = addMoney(e.reward);
           spawnParticles(e.x, e.y, e.color, e.isBoss ? 36 : 8, e.isBoss ? 280 : 130);
-          spawnSfxText(e.x, e.y, `+￥${gain}`, "#ffd43b", e.isBoss ? 1.3 : 0.85);
-
+          spawnSfxText(e.x, e.y, `+￥${gain}`, "#d97706", e.isBoss ? 1.3 : 0.85);
           if (G.primaryStand === "killer") {
-            for (const other of G.enemies) {
-              if (Math.hypot(other.x - e.x, other.y - e.y) <= 95 + other.radius) {
-                other.hp -= 28 * getStatMults().skillDmg;
-              }
-            }
+            for (const other of G.enemies) if (Math.hypot(other.x - e.x, other.y - e.y) <= 95 + other.radius) other.hp -= 28 * getStatMults().skillDmg;
           }
-
           if (e.isBoss) {
-            triggerColorShift(1.5);
-            spawnPickup(e.x, e.y, "arrow");
+            triggerColorShift(1.4); spawnPickup(e.x, e.y, "arrow");
             showBanner("替身使者首領擊破！掉落傳說替身之箭！");
-          } else if (Math.random() < (G.tarot === "death13" ? 0.45 : 0.24)) {
+          } else if (G.pickups.length < 10 && Math.random() < (G.tarot === "death13" ? 0.19 : 0.11)) {
             spawnPickup(e.x, e.y);
           }
         }
@@ -1755,10 +1057,7 @@
 
       function getNearestEnemy(maxR) {
         let best = null, bestD = maxR;
-        for (const e of G.enemies) {
-          const d = Math.hypot(e.x - G.player.x, e.y - G.player.y);
-          if (d < bestD) { bestD = d; best = e; }
-        }
+        for (const e of G.enemies) { const d = Math.hypot(e.x - G.player.x, e.y - G.player.y); if (d < bestD) { bestD = d; best = e; } }
         return best;
       }
 
@@ -1774,221 +1073,120 @@
         document.getElementById("moneyHud").textContent = `￥${G.money}`;
         document.getElementById("killHud").textContent = `擊破 ${G.totalKills}`;
         document.getElementById("tarotHud").textContent = G.tarot ? `[${TAROT_CARDS.find(t => t.id === G.tarot).title.split(" ")[1]}]` : "";
+        document.getElementById("locaHud").textContent = G.locacacaStacks > 0 ? `等價×${G.locacacaStacks}` : "";
 
         document.getElementById("hpFill").style.width = `${Math.max(0, (G.hp / G.maxHp) * 100)}%`;
         document.getElementById("spFill").style.width = `${Math.max(0, (G.sp / G.maxSp) * 100)}%`;
-        document.getElementById("vitalText").textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp} ・ SP ${Math.floor(G.sp)}/${G.maxSp}`;
-
-        const vitalBox = document.getElementById("vitalBox");
-        vitalBox.classList.toggle("danger-pulse", G.hp / G.maxHp < 0.22);
+        document.getElementById("vitalText").textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp} ・ SP ${Math.floor(G.sp)}/${G.maxSp}${G.stoneSlow > 0 ? " ・ 石化中" : ""}`;
+        document.getElementById("vitalBox").classList.toggle("danger-pulse", G.hp / G.maxHp < 0.22);
 
         const ovTrack = document.getElementById("overloadTrack");
-        if (G.fused) {
-          ovTrack.style.display = "block";
-          document.getElementById("overloadFill").style.width = `${G.overload}%`;
-        } else {
-          ovTrack.style.display = "none";
-        }
+        if (G.fused) { ovTrack.style.display = "block"; document.getElementById("overloadFill").style.width = `${G.overload}%`; }
+        else ovTrack.style.display = "none";
 
-        const pChip = document.getElementById("slotPrimaryChip");
-        const sChip = document.getElementById("slotSubChip");
-        const descHud = document.getElementById("standDescHud");
-
+        const pChip = document.getElementById("slotPrimaryChip"), sChip = document.getElementById("slotSubChip"), descHud = document.getElementById("standDescHud");
         if (G.primaryStand) {
           const st = STAND_DB[G.primaryStand];
-          const title = G.requiem ? st.reqName : st.name;
-          pChip.textContent = `主替身：${title}${G.fused ? "【共鳴】" : ""}`;
-          pChip.style.borderColor = st.color;
-          pChip.style.color = st.color;
+          pChip.textContent = `主替身：${G.requiem ? st.reqName : st.name}${G.fused ? "【共鳴】" : ""}`;
+          pChip.style.borderColor = st.color; pChip.style.color = st.color;
           descHud.textContent = st.desc;
-
           document.getElementById("nameRush").textContent = st.rush;
           document.getElementById("nameS1").textContent = st.s1;
           document.getElementById("nameS2").textContent = st.s2;
           document.getElementById("nameUlt").textContent = st.ult;
         } else {
           pChip.textContent = "主替身：無（波紋疾走狀態）";
-          pChip.style.borderColor = "#ffd43b";
-          pChip.style.color = "#ffd43b";
-          descHud.textContent = "無替身狀態：移速大幅提升、閃避更長，普攻為波紋疾走掌（對菁英/Boss +35% 特攻）。";
-
+          pChip.style.borderColor = "#ffd43b"; pChip.style.color = "#ffd43b";
+          descHud.textContent = "無替身狀態：移速大幅提升、閃避更長，普攻為波紋疾走掌（對菁英/Boss +35%）。";
           document.getElementById("nameRush").textContent = "波紋疾走掌";
           document.getElementById("nameS1").textContent = "需裝備替身 [1]";
           document.getElementById("nameS2").textContent = "需裝備替身 [2]";
           document.getElementById("nameUlt").textContent = "需裝備替身 [3]";
         }
 
-        if (G.subStand) {
-          const sub = STAND_DB[G.subStand];
-          sChip.textContent = `副光碟槽：${sub.name}`;
-          sChip.style.color = sub.color;
-        } else {
-          sChip.textContent = "副光碟槽：空";
-          sChip.style.color = "#94a3b8";
-        }
+        if (G.subStand) { sChip.textContent = `副光碟槽：${STAND_DB[G.subStand].name}`; sChip.style.color = STAND_DB[G.subStand].color; }
+        else { sChip.textContent = "副光碟槽：空"; sChip.style.color = "#94a3b8"; }
 
         document.getElementById("cdS1").textContent = G.cds.s1 > 0 ? `${G.cds.s1.toFixed(1)}s` : "就緒 (15 SP)";
         document.getElementById("cdS2").textContent = G.cds.s2 > 0 ? `${G.cds.s2.toFixed(1)}s` : "就緒 (20 SP)";
-        document.getElementById("cdUlt").textContent = G.timeStop > 0 ? `時停 ${G.timeStop.toFixed(1)}s` : (G.cds.ult > 0 ? `${G.cds.ult.toFixed(1)}s` : "就緒 (35 SP)");
+        document.getElementById("cdUlt").textContent = G.timeStop > 0 ? `時停 ${G.timeStop.toFixed(1)}s` : (G.timeErase > 0 ? `時刪 ${G.timeErase.toFixed(1)}s` : (G.cds.ult > 0 ? `${G.cds.ult.toFixed(1)}s` : "就緒 (35 SP)"));
         document.getElementById("cdPose").textContent = G.cds.pose > 0 ? `${G.cds.pose.toFixed(1)}s` : "回SP＋威壓";
         document.getElementById("cdDash").textContent = G.cds.dash > 0 ? `${G.cds.dash.toFixed(1)}s` : "就緒";
 
         document.getElementById("comboNum").textContent = `${G.combo} HITS`;
-        document.getElementById("comboSfx").textContent =
-          G.combo >= 300 ? "処刑曲 BGM 高潮！" :
-          G.combo >= 100 ? "無駄無駄無駄！" :
-          G.combo >= 50 ? "オラオラオラ！" :
-          G.combo >= 10 ? "ドドドド" : "ゴゴゴゴ";
+        document.getElementById("comboSfx").textContent = G.combo >= 300 ? "処刑曲 BGM 高潮！" : G.combo >= 80 ? "FEVER 傷害+20%！" : G.combo >= 50 ? "オラオラオラ！" : G.combo >= 10 ? "ドドドド" : "ゴゴゴゴ";
         document.getElementById("bountyHud").textContent = `賞金：${G.bounty.text} (${G.bounty.progress}/${G.bounty.target})`;
       }
 
       const shopModal = document.getElementById("shopModal");
-      function openShop() {
-        if (!G.running) return;
-        G.paused = true;
-        renderShop();
-        shopModal.classList.add("open");
-      }
-      function closeShop() {
-        G.paused = false;
-        shopModal.classList.remove("open");
-      }
+      function openShop() { if (!G.running) return; G.paused = true; renderShop(); shopModal.classList.add("open"); }
+      function closeShop() { G.paused = false; shopModal.classList.remove("open"); }
       function renderShop() {
         document.getElementById("shopMoneyLabel").textContent = `持有資金：￥${G.money}`;
-        const sGrid = document.getElementById("standUpgradeGrid");
-        const gGrid = document.getElementById("globalUpgradeGrid");
-        sGrid.innerHTML = "";
-        gGrid.innerHTML = "";
-
+        const sGrid = document.getElementById("standUpgradeGrid"), gGrid = document.getElementById("globalUpgradeGrid");
+        sGrid.innerHTML = ""; gGrid.innerHTML = "";
         for (const u of STAND_UPGRADES) {
-          const lv = G.standUpgrades[u.id];
-          const cost = u.base + (lv - 1) * u.step;
-          const el = document.createElement("div");
-          el.className = "card-disc";
-          el.innerHTML = `
-            <div>
-              <h3>${u.name} <span style="color:var(--gold);">Lv.${lv}</span></h3>
-              <p style="margin-top:5px;">${u.desc}</p>
-            </div>
-            <button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>強化光碟（￥${cost}）</button>
-          `;
-          el.querySelector("button").onclick = () => {
-            if (G.money < cost) return;
-            G.money -= cost;
-            G.standUpgrades[u.id]++;
-            sfx(760, "triangle", 0.12, 0.09, 1120);
-            updateHud();
-            renderShop();
-          };
+          const lv = G.standUpgrades[u.id], cost = u.base + (lv - 1) * u.step;
+          const el = document.createElement("div"); el.className = "card-disc";
+          el.innerHTML = `<div><h3>${u.name} <span style="color:var(--gold);">Lv.${lv}</span></h3><p style="margin-top:5px;">${u.desc}</p></div><button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>強化光碟（￥${cost}）</button>`;
+          el.querySelector("button").onclick = () => { if (G.money < cost) return; G.money -= cost; G.standUpgrades[u.id]++; sfx(760, "triangle", 0.12, 0.09, 1120); updateHud(); renderShop(); };
           sGrid.appendChild(el);
         }
-
         for (const u of GLOBAL_UPGRADES) {
-          const lv = G.globalUpgrades[u.id];
-          const cost = u.base + (lv - 1) * u.step;
-          const el = document.createElement("div");
-          el.className = "card-disc";
-          el.innerHTML = `
-            <div>
-              <h3 style="color:var(--gold);">${u.name} <span style="color:var(--cyan);">Lv.${lv}</span></h3>
-              <p style="margin-top:5px;">${u.desc}</p>
-            </div>
-            <button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>銘刻命運（￥${cost}）</button>
-          `;
+          const lv = G.globalUpgrades[u.id], cost = u.base + (lv - 1) * u.step;
+          const el = document.createElement("div"); el.className = "card-disc";
+          el.innerHTML = `<div><h3 style="color:var(--gold);">${u.name} <span style="color:var(--cyan);">Lv.${lv}</span></h3><p style="margin-top:5px;">${u.desc}</p></div><button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>銘刻命運（￥${cost}）</button>`;
           el.querySelector("button").onclick = () => {
-            if (G.money < cost) return;
-            G.money -= cost;
-            G.globalUpgrades[u.id]++;
-            if (u.id === "maxHpLv") {
-              G.maxHp += 30;
-              G.hp = Math.min(G.maxHp, G.hp + 40);
-            }
-            sfx(760, "triangle", 0.12, 0.09, 1120);
-            updateHud();
-            renderShop();
+            if (G.money < cost) return; G.money -= cost; G.globalUpgrades[u.id]++;
+            if (u.id === "maxHpLv") { G.maxHp += 30; G.hp = Math.min(G.maxHp, G.hp + 40); }
+            sfx(760, "triangle", 0.12, 0.09, 1120); updateHud(); renderShop();
           };
           gGrid.appendChild(el);
         }
       }
 
       function openTarotSelect() {
-        const modal = document.getElementById("tarotModal");
-        const grid = document.getElementById("tarotGrid");
+        const modal = document.getElementById("tarotModal"), grid = document.getElementById("tarotGrid");
         grid.innerHTML = "";
         for (const card of TAROT_CARDS) {
-          const div = document.createElement("div");
-          div.className = "tarot-card";
-          div.innerHTML = `
-            <div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:8px;">${card.title}</div>
-            <div style="font-size:0.8rem; color:#e2e8f0; line-height:1.6;">${card.desc}</div>
-          `;
-          div.onclick = () => {
-            G.tarot = card.id;
-            modal.classList.remove("open");
-            startMatch();
-          };
+          const div = document.createElement("div"); div.className = "tarot-card";
+          div.innerHTML = `<div style="font-size:1.05rem; font-weight:900; color:var(--gold); margin-bottom:8px;">${card.title}</div><div style="font-size:0.8rem; color:#e2e8f0; line-height:1.6;">${card.desc}</div>`;
+          div.onclick = () => { G.tarot = card.id; modal.classList.remove("open"); startMatch(); };
           grid.appendChild(div);
         }
         modal.classList.add("open");
       }
 
       function startMatch() {
-        G.running = true;
-        G.paused = false;
-        G.wave = 1;
-        G.waveTimer = 48;
-        G.waveKills = 0;
-        G.totalKills = 0;
-        G.money = 45;
-        G.maxHp = 120;
-        G.hp = 120;
-        G.sp = 100;
-        G.combo = 0;
-        G.primaryStand = null;
-        G.subStand = null;
-        G.fused = false;
-        G.requiem = false;
-        G.overload = 0;
-        G.rohanRules = [];
+        G.running = true; G.paused = false; G.wave = 1; G.waveTimer = 48; G.waveKills = 0; G.totalKills = 0;
+        G.money = 45; G.maxHp = 120; G.hp = 120; G.sp = 100; G.combo = 0;
+        G.primaryStand = null; G.subStand = null; G.fused = false; G.requiem = false; G.overload = 0;
+        G.locacacaStacks = 0; G.stoneSlow = 0; G.timeErase = 0; G.rohanRules = [];
         G.standUpgrades = { rushLv: 1, skillLv: 1, purgeLv: 1 };
         G.globalUpgrades = { maxHpLv: 1, speedLv: 1, greedLv: 1, overloadLv: 1 };
-        G.player.x = 0;
-        G.player.y = 0;
-        G.enemies = [];
-        G.pickups = [];
-        G.projectiles = [];
-        G.mines = [];
-        G.blackHoles = [];
-        G.sfxPopups = [];
-        G.particles = [];
+        G.player.x = 0; G.player.y = 0;
+        G.enemies = []; G.pickups = []; G.projectiles = []; G.mines = []; G.blackHoles = []; G.sfxPopups = []; G.particles = [];
         initMapProps();
 
-        spawnPickup(110, 0, "disc", "star");
-        spawnPickup(-110, 30, "disc", "killer");
-        spawnPickup(0, -120, "arrow");
+        // 開局僅放置 2 張隨機替身光碟＋1 顆羅卡卡卡體驗
+        const s1 = STAND_IDS[Math.floor(Math.random() * STAND_IDS.length)];
+        const s2 = STAND_IDS[(STAND_IDS.indexOf(s1) + 3) % STAND_IDS.length];
+        spawnPickup(115, 0, "disc", s1);
+        spawnPickup(-115, 20, "disc", s2);
+        spawnPickup(0, -130, "locacaca");
 
         for (let i = 0; i < 8; i++) spawnEnemy();
         updateHud();
-        showBanner("第 1 波開始！撿起地上替身光碟或按 X 完美擋刀！");
+        showBanner("第 1 波開始！撿起地上替身光碟或「羅卡卡卡」發動等價交換！");
       }
 
-      document.getElementById("btnStart").onclick = () => {
-        ensureAudio();
-        document.getElementById("startOverlay").classList.add("hidden");
-        openTarotSelect();
-      };
-      document.getElementById("btnRestart").onclick = () => {
-        ensureAudio();
-        document.getElementById("endOverlay").classList.add("hidden");
-        openTarotSelect();
-      };
-
+      document.getElementById("btnStart").onclick = () => { ensureAudio(); document.getElementById("startOverlay").classList.add("hidden"); openTarotSelect(); };
+      document.getElementById("btnRestart").onclick = () => { ensureAudio(); document.getElementById("endOverlay").classList.add("hidden"); openTarotSelect(); };
       document.getElementById("btnSwap").onclick = swapStandSlots;
       document.getElementById("btnFuse").onclick = fuseDualStands;
       document.getElementById("btnPurge").onclick = purgeStand;
       document.getElementById("btnShop").onclick = openShop;
       document.getElementById("closeShopBtn").onclick = closeShop;
-
       document.getElementById("actRush").onclick = doRushAttack;
       document.getElementById("actS1").onclick = castSkill1;
       document.getElementById("actS2").onclick = castSkill2;
@@ -1997,14 +1195,9 @@
       document.getElementById("actDash").onclick = castDash;
 
       window.addEventListener("keydown", (e) => {
-        const k = e.key.toLowerCase();
-        G.keys.add(k);
-        if (k === "escape" && shopModal.classList.contains("open")) {
-          closeShop();
-          return;
-        }
+        const k = e.key.toLowerCase(); G.keys.add(k);
+        if (k === "escape" && shopModal.classList.contains("open")) { closeShop(); return; }
         if (!G.running || G.paused) return;
-
         if (k === " " || e.code === "Space") { e.preventDefault(); doRushAttack(); }
         else if (k === "1") castSkill1();
         else if (k === "2") castSkill2();
@@ -2017,14 +1210,10 @@
         else if (k === "f") handleInteract(false);
         else if (k === "u") openShop();
       });
-
       window.addEventListener("keyup", (e) => G.keys.delete(e.key.toLowerCase()));
       window.addEventListener("mousemove", (e) => {
-        G.mouse.x = e.clientX;
-        G.mouse.y = e.clientY;
-        if (G.running && !G.paused) {
-          G.player.angle = Math.atan2(e.clientY - H / 2, e.clientX - W / 2);
-        }
+        G.mouse.x = e.clientX; G.mouse.y = e.clientY;
+        if (G.running && !G.paused) G.player.angle = Math.atan2(e.clientY - H / 2, e.clientX - W / 2);
       });
       window.addEventListener("mousedown", (e) => {
         if (e.target.closest("button") || e.target.closest(".manga-modal")) return;
@@ -2035,49 +1224,27 @@
 
       function update(dt) {
         if (!G.running || G.paused) return;
+        if (G.hitstop > 0) { G.hitstop -= dt; return; }
+        if (G.colorShiftTimer > 0) { G.colorShiftTimer -= dt; if (G.colorShiftTimer <= 0) colorShiftLayer.classList.remove("active"); }
 
-        if (G.hitstop > 0) {
-          G.hitstop -= dt;
-          return;
-        }
+        G.cds.s1 = Math.max(0, G.cds.s1 - dt); G.cds.s2 = Math.max(0, G.cds.s2 - dt);
+        G.cds.ult = Math.max(0, G.cds.ult - dt); G.cds.dash = Math.max(0, G.cds.dash - dt); G.cds.pose = Math.max(0, G.cds.pose - dt);
+        G.rushCd = Math.max(0, G.rushCd - dt); G.rushAnim = Math.max(0, G.rushAnim - dt);
+        G.timeStop = Math.max(0, G.timeStop - dt); G.timeErase = Math.max(0, G.timeErase - dt);
+        G.slowMo = Math.max(0, G.slowMo - dt); G.invuln = Math.max(0, G.invuln - dt);
+        G.poseTimer = Math.max(0, G.poseTimer - dt); G.stoneSlow = Math.max(0, G.stoneSlow - dt);
+        G.purgeChainTimer = Math.max(0, G.purgeChainTimer - dt); G.shake = Math.max(0, G.shake - dt * 30);
 
-        if (G.colorShiftTimer > 0) {
-          G.colorShiftTimer -= dt;
-          if (G.colorShiftTimer <= 0) colorShiftLayer.classList.remove("active");
-        }
-
-        G.cds.s1 = Math.max(0, G.cds.s1 - dt);
-        G.cds.s2 = Math.max(0, G.cds.s2 - dt);
-        G.cds.ult = Math.max(0, G.cds.ult - dt);
-        G.cds.dash = Math.max(0, G.cds.dash - dt);
-        G.cds.pose = Math.max(0, G.cds.pose - dt);
-        G.rushCd = Math.max(0, G.rushCd - dt);
-        G.rushAnim = Math.max(0, G.rushAnim - dt);
-        G.timeStop = Math.max(0, G.timeStop - dt);
-        G.slowMo = Math.max(0, G.slowMo - dt);
-        G.invuln = Math.max(0, G.invuln - dt);
-        G.poseTimer = Math.max(0, G.poseTimer - dt);
-        G.purgeChainTimer = Math.max(0, G.purgeChainTimer - dt);
-        G.shake = Math.max(0, G.shake - dt * 30);
-
-        if (G.comboTimer > 0) {
-          G.comboTimer -= dt;
-          if (G.comboTimer <= 0) G.combo = 0;
-        }
-
+        if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
         G.sp = Math.min(G.maxSp, G.sp + 7 * dt);
-        if (G.tarot !== "death13") {
-          G.hp = Math.min(G.maxHp, G.hp + 1.2 * dt);
-        }
+        if (G.tarot !== "death13") G.hp = Math.min(G.maxHp, G.hp + 1.2 * dt);
 
         G.waveTimer -= dt;
         if (G.waveTimer <= 0) {
-          G.wave++;
-          G.waveTimer = 50;
+          G.wave++; G.waveTimer = 50;
           const waveBonus = addMoney(35 + G.wave * 12);
-          spawnPickup(G.player.x + 80, G.player.y - 60, G.wave % 3 === 0 ? "arrow" : "disc");
-          tbcBanner.classList.add("show");
-          setTimeout(() => tbcBanner.classList.remove("show"), 2600);
+          spawnPickup(G.player.x + 85, G.player.y - 60, G.wave % 3 === 0 ? "arrow" : (G.wave % 2 === 0 ? "locacaca" : "disc"));
+          tbcBanner.classList.add("show"); setTimeout(() => tbcBanner.classList.remove("show"), 2600);
           sfx(660, "triangle", 0.25, 0.1, 990);
           showBanner(`WAVE ${G.wave} 來襲！波次結算 +￥${waveBonus}！`);
         }
@@ -2089,13 +1256,8 @@
         if (G.keys.has("s") || G.keys.has("arrowdown")) my += 1;
         if (G.keys.has("a") || G.keys.has("arrowleft")) mx -= 1;
         if (G.keys.has("d") || G.keys.has("arrowright")) mx += 1;
-
         const mLen = Math.hypot(mx, my);
-        if (mLen > 0) {
-          const spd = getStatMults().moveSpeed;
-          G.player.x += (mx / mLen) * spd * dt;
-          G.player.y += (my / mLen) * spd * dt;
-        }
+        if (mLen > 0) { const spd = getStatMults().moveSpeed; G.player.x += (mx / mLen) * spd * dt; G.player.y += (my / mLen) * spd * dt; }
         G.player.x = Math.max(-MAP_HALF + 30, Math.min(MAP_HALF - 30, G.player.x));
         G.player.y = Math.max(-MAP_HALF + 30, Math.min(MAP_HALF - 30, G.player.y));
 
@@ -2103,69 +1265,45 @@
 
         G.spawnCd -= dt;
         const cap = Math.min(95, 18 + G.wave * 6);
-        if (G.spawnCd <= 0 && G.enemies.length < cap) {
-          G.spawnCd = Math.max(0.2, 0.9 - G.wave * 0.05);
-          spawnEnemy();
-        }
+        if (G.spawnCd <= 0 && G.enemies.length < cap) { G.spawnCd = Math.max(0.2, 0.9 - G.wave * 0.05); spawnEnemy(); }
 
+        // 調降地面隨機生成頻率與上限
         G.dropCd -= dt;
-        if (G.dropCd <= 0 && G.pickups.length < 22) {
-          G.dropCd = 5.0;
-          const a = Math.random() * Math.PI * 2;
-          const d = 150 + Math.random() * 360;
+        if (G.dropCd <= 0 && G.pickups.length < 9) {
+          G.dropCd = 10.5;
+          const a = Math.random() * Math.PI * 2, d = 170 + Math.random() * 340;
           spawnPickup(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d);
         }
 
         for (let i = G.blackHoles.length - 1; i >= 0; i--) {
-          const bh = G.blackHoles[i];
-          bh.life -= dt;
+          const bh = G.blackHoles[i]; bh.life -= dt;
           for (const e of G.enemies) {
-            const dx = bh.x - e.x;
-            const dy = bh.y - e.y;
-            const d = Math.hypot(dx, dy) || 1;
-            if (d <= bh.r) {
-              e.x += (dx / d) * 180 * dt;
-              e.y += (dy / d) * 180 * dt;
-              damageEnemy(e, 38 * dt, false);
-            }
+            const dx = bh.x - e.x, dy = bh.y - e.y, d = Math.hypot(dx, dy) || 1;
+            if (d <= bh.r) { e.x += (dx / d) * 180 * dt; e.y += (dy / d) * 180 * dt; damageEnemy(e, 38 * dt, false); }
           }
           if (bh.life <= 0) G.blackHoles.splice(i, 1);
         }
 
-        const timeFactor = G.timeStop > 0 ? 0 : (G.slowMo > 0 ? 0.35 : 1);
+        const timeFactor = G.timeStop > 0 ? 0 : (G.slowMo > 0 || G.timeErase > 0 ? 0.35 : 1);
         for (const e of G.enemies) {
           e.flash = Math.max(0, e.flash - dt);
-          if (e.stun > 0) {
-            e.stun -= dt;
-            continue;
-          }
-          const dx = G.player.x - e.x;
-          const dy = G.player.y - e.y;
-          const d = Math.hypot(dx, dy) || 1;
-          e.x += (dx / d) * e.speed * timeFactor * dt;
-          e.y += (dy / d) * e.speed * timeFactor * dt;
+          if (e.stun > 0) { e.stun -= dt; continue; }
+          const dx = G.player.x - e.x, dy = G.player.y - e.y, d = Math.hypot(dx, dy) || 1;
+          e.x += (dx / d) * e.speed * timeFactor * dt; e.y += (dy / d) * e.speed * timeFactor * dt;
 
           for (let mIdx = G.mines.length - 1; mIdx >= 0; mIdx--) {
             const mine = G.mines[mIdx];
-            if (Math.hypot(e.x - mine.x, e.y - mine.y) <= e.radius + 24) {
-              detonateMine(mine);
-              G.mines.splice(mIdx, 1);
-              break;
-            }
+            if (Math.hypot(e.x - mine.x, e.y - mine.y) <= e.radius + 24) { detonateMine(mine); G.mines.splice(mIdx, 1); break; }
           }
 
           if (timeFactor > 0 && d < e.radius + G.player.radius && G.invuln <= 0) {
-            G.hp -= e.dmg;
-            G.invuln = 0.6;
-            G.shake = 10;
+            G.hp -= e.dmg; G.invuln = 0.6; G.shake = 10;
             sfx(120, "sawtooth", 0.16, 0.1, 60);
-            spawnSfxText(G.player.x, G.player.y - 20, `-${Math.round(e.dmg)}`, "#ff4d4f", 1.05);
+            spawnSfxText(G.player.x, G.player.y - 20, `-${Math.round(e.dmg)}`, "#ff3355", 1.05);
             if (G.hp <= 0) {
-              G.hp = 0;
-              G.running = false;
+              G.hp = 0; G.running = false;
               document.getElementById("endHeader").textContent = "RETIRED";
-              document.getElementById("endStats").textContent =
-                `你在第 ${G.wave} 波倒下・累計擊破 ${G.totalKills} 名敵人・最高連擊 ${G.combo} HITS・持有資金 ￥${G.money}`;
+              document.getElementById("endStats").textContent = `你在第 ${G.wave} 波倒下・累計擊破 ${G.totalKills} 名敵人・最高連擊 ${G.combo} HITS・持有資金 ￥${G.money}`;
               document.getElementById("endOverlay").classList.remove("hidden");
               return;
             }
@@ -2173,71 +1311,39 @@
         }
 
         for (let i = G.projectiles.length - 1; i >= 0; i--) {
-          const pr = G.projectiles[i];
-          pr.life -= dt;
+          const pr = G.projectiles[i]; pr.life -= dt;
           if (pr.homing) {
             const tgt = getNearestEnemy(620);
-            if (tgt) {
-              const a = Math.atan2(tgt.y - pr.y, tgt.x - pr.x);
-              pr.vx = Math.cos(a) * 430;
-              pr.vy = Math.sin(a) * 430;
-            }
+            if (tgt) { const a = Math.atan2(tgt.y - pr.y, tgt.x - pr.x); pr.vx = Math.cos(a) * 440; pr.vy = Math.sin(a) * 440; }
           }
-          pr.x += pr.vx * dt;
-          pr.y += pr.vy * dt;
-
+          pr.x += pr.vx * dt; pr.y += pr.vy * dt;
           for (let j = G.enemies.length - 1; j >= 0; j--) {
             const e = G.enemies[j];
             if (Math.hypot(e.x - pr.x, e.y - pr.y) <= e.radius + pr.r) {
               if (pr.boom) {
                 spawnParticles(pr.x, pr.y, pr.color, 18, 220);
-                for (const other of G.enemies) {
-                  if (Math.hypot(other.x - pr.x, other.y - pr.y) <= pr.boom + other.radius) {
-                    damageEnemy(other, pr.dmg, true);
-                  }
-                }
-              } else {
-                damageEnemy(e, pr.dmg, false);
-              }
-              pr.pierce--;
-              if (pr.pierce <= 0) break;
+                for (const other of G.enemies) if (Math.hypot(other.x - pr.x, other.y - pr.y) <= pr.boom + other.radius) damageEnemy(other, pr.dmg, true);
+              } else damageEnemy(e, pr.dmg, false);
+              pr.pierce--; if (pr.pierce <= 0) break;
             }
           }
           if (pr.life <= 0 || pr.pierce <= 0) G.projectiles.splice(i, 1);
         }
 
-        for (let i = G.particles.length - 1; i >= 0; i--) {
-          const pt = G.particles[i];
-          pt.life -= dt;
-          pt.x += pt.vx * dt;
-          pt.y += pt.vy * dt;
-          if (pt.life <= 0) G.particles.splice(i, 1);
-        }
-
-        for (let i = G.sfxPopups.length - 1; i >= 0; i--) {
-          const sp = G.sfxPopups[i];
-          sp.life -= dt;
-          sp.y -= 32 * dt;
-          if (sp.life <= 0) G.sfxPopups.splice(i, 1);
-        }
-
-        for (const it of G.pickups) {
-          it.bob += dt * 4;
-          it.life -= dt;
-        }
+        for (let i = G.particles.length - 1; i >= 0; i--) { const pt = G.particles[i]; pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; if (pt.life <= 0) G.particles.splice(i, 1); }
+        for (let i = G.sfxPopups.length - 1; i >= 0; i--) { const sp = G.sfxPopups[i]; sp.life -= dt; sp.y -= 32 * dt; if (sp.life <= 0) G.sfxPopups.splice(i, 1); }
+        for (const it of G.pickups) { it.bob += dt * 4; it.life -= dt; }
         G.pickups = G.pickups.filter(it => it.life > 0);
-
         updateHud();
       }
 
       // ============================================================
-      // JOJO 精細美術繪製輔助函式（不更動任何遊戲數值與邏輯）
+      // 極致 JOJO 精細美術繪製（淺色石板廣場＋9大替身專屬立繪）
       // ============================================================
       function drawStar5(cx, cy, outerR, innerR, rot = -Math.PI / 2) {
         ctx.beginPath();
         for (let i = 0; i < 10; i++) {
-          const r = i % 2 === 0 ? outerR : innerR;
-          const a = rot + (i * Math.PI) / 5;
+          const r = i % 2 === 0 ? outerR : innerR, a = rot + (i * Math.PI) / 5;
           if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
           else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
         }
@@ -2246,943 +1352,328 @@
 
       function drawGroundShadow(x, y, rx, ry) {
         ctx.save();
-        ctx.fillStyle = "rgba(5, 3, 10, 0.52)";
-        ctx.beginPath();
-        ctx.ellipse(x, y + 6, rx, ry, 0, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillStyle = "rgba(25, 18, 36, 0.28)";
+        ctx.beginPath(); ctx.ellipse(x + 3, y + 7, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
       function drawComicLabel(text, x, y, fill = "#fffdf2", size = 11) {
         ctx.save();
         ctx.font = `900 ${size}px "Noto Sans TC", sans-serif`;
-        ctx.textAlign = "center";
-        ctx.lineJoin = "round";
-        ctx.lineWidth = 4;
-        ctx.strokeStyle = "#07050a";
-        ctx.strokeText(text, x, y);
-        ctx.fillStyle = fill;
-        ctx.fillText(text, x, y);
+        ctx.textAlign = "center"; ctx.lineJoin = "round";
+        ctx.lineWidth = 4.2; ctx.strokeStyle = "#0a070f"; ctx.strokeText(text, x, y);
+        ctx.fillStyle = fill; ctx.fillText(text, x, y);
         ctx.restore();
       }
 
-      // 繪製精細街景物件（杜王町／歐洲石板街風格）
       function drawProp(pr) {
-        ctx.save();
-        ctx.translate(pr.x, pr.y);
-        drawGroundShadow(0, 6, 20, 10);
-        ctx.strokeStyle = "#07050a";
-        ctx.lineWidth = 2.8;
-        ctx.lineJoin = "round";
-
+        ctx.save(); ctx.translate(pr.x, pr.y);
+        drawGroundShadow(0, 6, 21, 11);
+        ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.6; ctx.lineJoin = "round";
         if (pr.kind === "街燈") {
-          // 暖色燈光光暈
-          const glow = ctx.createRadialGradient(0, -24, 3, 0, -24, 52);
-          glow.addColorStop(0, "rgba(255, 224, 102, 0.42)");
-          glow.addColorStop(1, "rgba(255, 224, 102, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(0, -24, 52, 0, Math.PI * 2);
-          ctx.fill();
-
-          // 鑄鐵底座與燈柱
-          ctx.fillStyle = "#334155";
-          ctx.beginPath();
-          ctx.ellipse(0, 8, 11, 6, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = "#475569";
-          ctx.fillRect(-4, -20, 8, 28);
-          ctx.strokeRect(-4, -20, 8, 28);
-          // 金屬高光線
-          ctx.strokeStyle = "#94a3b8";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(-1.5, -18); ctx.lineTo(-1.5, 6);
-          ctx.stroke();
-
-          // 歐風玻璃燈罩
-          ctx.strokeStyle = "#07050a";
-          ctx.lineWidth = 2.6;
-          ctx.fillStyle = "#ffe066";
-          ctx.beginPath();
-          ctx.moveTo(-9, -20); ctx.lineTo(-11, -30); ctx.lineTo(11, -30); ctx.lineTo(9, -20);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // 燈頂尖帽
-          ctx.fillStyle = "#1e293b";
-          ctx.beginPath();
-          ctx.moveTo(-13, -30); ctx.lineTo(0, -39); ctx.lineTo(13, -30);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = "#334155"; ctx.beginPath(); ctx.ellipse(0, 8, 12, 6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#475569"; ctx.fillRect(-4, -22, 8, 30); ctx.strokeRect(-4, -22, 8, 30);
+          ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.moveTo(-9, -22); ctx.lineTo(-11, -32); ctx.lineTo(11, -32); ctx.lineTo(9, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.moveTo(-13, -32); ctx.lineTo(0, -41); ctx.lineTo(13, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
         } else if (pr.kind === "長椅") {
-          // 鐵藝側架
-          ctx.fillStyle = "#1e293b";
-          ctx.fillRect(-23, -11, 5, 22);
-          ctx.strokeRect(-23, -11, 5, 22);
-          ctx.fillRect(18, -11, 5, 22);
-          ctx.strokeRect(18, -11, 5, 22);
-
-          // 三條木板與木紋
-          const woodColors = ["#b45309", "#d97706", "#92400e"];
-          for (let i = 0; i < 3; i++) {
-            ctx.fillStyle = woodColors[i];
-            ctx.fillRect(-20, -10 + i * 7, 40, 6);
-            ctx.strokeRect(-20, -10 + i * 7, 40, 6);
-          }
-          // 鉚釘
-          ctx.fillStyle = "#ffd43b";
-          ctx.fillRect(-17, -8, 2, 2);
-          ctx.fillRect(15, -8, 2, 2);
-          ctx.fillRect(-17, 6, 2, 2);
-          ctx.fillRect(15, 6, 2, 2);
+          ctx.fillStyle = "#1e293b"; ctx.fillRect(-23, -11, 5, 22); ctx.strokeRect(-23, -11, 5, 22); ctx.fillRect(18, -11, 5, 22); ctx.strokeRect(18, -11, 5, 22);
+          ["#b45309", "#d97706", "#92400e"].forEach((c, i) => { ctx.fillStyle = c; ctx.fillRect(-20, -10 + i * 7, 40, 6); ctx.strokeRect(-20, -10 + i * 7, 40, 6); });
         } else if (pr.kind === "自動販賣機") {
-          // 復古日式販賣機主體
-          ctx.fillStyle = "#0284c7";
-          ctx.fillRect(-17, -25, 34, 44);
-          ctx.strokeRect(-17, -25, 34, 44);
-          // 側邊陰影
-          ctx.fillStyle = "#0369a1";
-          ctx.fillRect(9, -24, 7, 42);
-          // 玻璃陳列窗
-          ctx.fillStyle = "#e0f2fe";
-          ctx.fillRect(-13, -20, 21, 17);
-          ctx.strokeRect(-13, -20, 21, 17);
-          // 彩色飲料罐
-          const cans = ["#ff2a85", "#ffd43b", "#38d9a9", "#a855f7"];
-          for (let r = 0; r < 2; r++) {
-            for (let c = 0; c < 4; c++) {
-              ctx.fillStyle = cans[(r * 2 + c) % cans.length];
-              ctx.fillRect(-11 + c * 4.7, -18 + r * 7.5, 3.4, 5.2);
-            }
-          }
-          // 投幣口與取物口
-          ctx.fillStyle = "#0f172a";
-          ctx.fillRect(-13, 3, 21, 10);
-          ctx.strokeRect(-13, 3, 21, 10);
-          ctx.fillStyle = "#ffd43b";
-          ctx.fillRect(10, -8, 4, 8);
+          ctx.fillStyle = "#0284c7"; ctx.fillRect(-17, -25, 34, 44); ctx.strokeRect(-17, -25, 34, 44);
+          ctx.fillStyle = "#e0f2fe"; ctx.fillRect(-13, -20, 21, 17); ctx.strokeRect(-13, -20, 21, 17);
+          const cans = ["#ff1777", "#ffd43b", "#2ee59d", "#a855f7"];
+          for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) { ctx.fillStyle = cans[(r * 2 + c) % 4]; ctx.fillRect(-11 + c * 4.7, -18 + r * 7.5, 3.4, 5.2); }
+          ctx.fillStyle = "#0f172a"; ctx.fillRect(-13, 3, 21, 10); ctx.strokeRect(-13, 3, 21, 10);
         } else {
-          // 細節木箱＋鐵角補強
-          ctx.fillStyle = "#9a4f16";
-          ctx.fillRect(-16, -16, 32, 32);
-          ctx.strokeRect(-16, -16, 32, 32);
-          ctx.fillStyle = "#78350f";
-          ctx.fillRect(-12, -12, 24, 24);
-          ctx.strokeRect(-12, -12, 24, 24);
-          // 斜撐木條
-          ctx.beginPath();
-          ctx.moveTo(-12, -12); ctx.lineTo(12, 12);
-          ctx.moveTo(12, -12); ctx.lineTo(-12, 12);
-          ctx.stroke();
-          // 四角鐵片
-          ctx.fillStyle = "#475569";
-          for (const [cx, cy] of [[-16,-16],[10,-16],[-16,10],[10,10]]) {
-            ctx.fillRect(cx, cy, 6, 6);
-            ctx.strokeRect(cx, cy, 6, 6);
-          }
+          ctx.fillStyle = "#b45309"; ctx.fillRect(-16, -16, 32, 32); ctx.strokeRect(-16, -16, 32, 32);
+          ctx.fillStyle = "#92400e"; ctx.fillRect(-12, -12, 24, 24); ctx.strokeRect(-12, -12, 24, 24);
+          ctx.beginPath(); ctx.moveTo(-12, -12); ctx.lineTo(12, 12); ctx.moveTo(12, -12); ctx.lineTo(-12, 12); ctx.stroke();
         }
         ctx.restore();
       }
 
-      // 繪製地面掉落物（白蛇光碟／甲蟲替身之箭／抽碟器／黃金麵包／石鬼面／金幣）
       function drawPickupShape(it) {
-        const t = performance.now() * 0.004;
-        const by = Math.sin(it.bob) * 4.5;
-        ctx.save();
-        ctx.translate(it.x, it.y);
-        drawGroundShadow(0, 10, 13, 5);
+        const t = performance.now() * 0.004, by = Math.sin(it.bob) * 4.5;
+        ctx.save(); ctx.translate(it.x, it.y);
+        drawGroundShadow(0, 10, 14, 5.5);
         ctx.translate(0, by);
-        ctx.strokeStyle = "#07050a";
-        ctx.lineWidth = 2.4;
-        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.4; ctx.lineJoin = "round";
 
         if (it.kind === "disc") {
           const st = STAND_DB[it.standId];
-          // 外圈精神光環
-          ctx.save();
-          ctx.strokeStyle = st.color;
-          ctx.globalAlpha = 0.55 + Math.sin(t * 2) * 0.25;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(0, 0, 20 + Math.sin(t * 2) * 2, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-
-          // 白蛇光碟本體（漸層金屬光澤）
+          ctx.save(); ctx.strokeStyle = st.color; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.7;
+          ctx.beginPath(); ctx.arc(0, 0, 20 + Math.sin(t * 2) * 2, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
           const grad = ctx.createLinearGradient(-15, -15, 15, 15);
-          grad.addColorStop(0, "#ffffff");
-          grad.addColorStop(0.35, st.color);
-          grad.addColorStop(0.7, st.palette);
-          grad.addColorStop(1, "#1e1b2e");
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(0, 0, 15.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 光碟反光扇區
-          ctx.save();
-          ctx.rotate(t * 0.9);
-          ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, 14, -0.35, 0.35);
-          ctx.closePath();
-          ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, 14, Math.PI - 0.35, Math.PI + 0.35);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-
-          // 內銀環與中心孔
-          ctx.fillStyle = "#e2e8f0";
-          ctx.beginPath();
-          ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#07050a";
-          ctx.beginPath();
-          ctx.arc(0, 0, 3.4, 0, Math.PI * 2);
-          ctx.fill();
-
+          grad.addColorStop(0, "#ffffff"); grad.addColorStop(0.35, st.color); grad.addColorStop(0.75, st.palette); grad.addColorStop(1, "#1e1b2e");
+          ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(0, 0, 15.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0a070f"; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill();
           drawComicLabel(`DISC:${st.name.slice(0, 4)}`, 0, -23, st.color, 11);
+        } else if (it.kind === "locacaca") {
+          // 羅卡卡卡果實（紫紅鱗片尖刺果＋綠葉＋等價交換光暈）
+          const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 26);
+          glow.addColorStop(0, "rgba(217, 70, 239, 0.55)"); glow.addColorStop(1, "rgba(217, 70, 239, 0)");
+          ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 26, 0, Math.PI * 2); ctx.fill();
+
+          // 綠蒂頭與葉片
+          ctx.fillStyle = "#16a34a";
+          ctx.beginPath(); ctx.moveTo(0, -11); ctx.quadraticCurveTo(-9, -19, -12, -11); ctx.quadraticCurveTo(-4, -10, 0, -11);
+          ctx.moveTo(0, -11); ctx.quadraticCurveTo(9, -19, 12, -11); ctx.quadraticCurveTo(4, -10, 0, -11); ctx.fill(); ctx.stroke();
+
+          // 鱗刺果身
+          const lg = ctx.createRadialGradient(-4, -4, 2, 0, 2, 15);
+          lg.addColorStop(0, "#f472b6"); lg.addColorStop(0.55, "#be185d"); lg.addColorStop(1, "#4c0519");
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          for (let i = 0; i < 12; i++) {
+            const a = (i * Math.PI) / 6;
+            const r = i % 2 === 0 ? 14.5 : 10.5;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, 2 + Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, 2 + Math.sin(a) * r);
+          }
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // 鱗片網紋
+          ctx.strokeStyle = "#fbcfe8"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(-6, -3); ctx.lineTo(6, 7); ctx.moveTo(6, -3); ctx.lineTo(-6, 7); ctx.stroke();
+          drawComicLabel("★ 羅卡卡卡 ★", 0, -24, "#f472b6", 11);
         } else if (it.kind === "arrow") {
-          // 鎮魂曲甲蟲替身之箭＋神聖金光
-          const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
-          glow.addColorStop(0, "rgba(255, 212, 59, 0.65)");
-          glow.addColorStop(1, "rgba(255, 42, 133, 0)");
-          ctx.fillStyle = glow;
-          ctx.beginPath();
-          ctx.arc(0, 0, 28, 0, Math.PI * 2);
-          ctx.fill();
-
           ctx.rotate(Math.sin(t) * 0.12);
-          const ag = ctx.createLinearGradient(-10, -20, 10, 18);
-          ag.addColorStop(0, "#fff3b0");
-          ag.addColorStop(0.5, "#ffd43b");
-          ag.addColorStop(1, "#b45309");
-          ctx.fillStyle = ag;
-          ctx.beginPath();
-          ctx.moveTo(0, -21);
-          ctx.lineTo(12, -2);
-          ctx.lineTo(5, -5);
-          ctx.lineTo(4, 15);
-          ctx.lineTo(0, 19);
-          ctx.lineTo(-4, 15);
-          ctx.lineTo(-5, -5);
-          ctx.lineTo(-12, -2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 箭頭甲蟲浮雕與中孔
-          ctx.fillStyle = "#ff1e7a";
-          ctx.beginPath();
-          ctx.ellipse(0, -7, 3.2, 4.8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
+          ctx.fillStyle = "#ffd43b";
+          ctx.beginPath(); ctx.moveTo(0, -21); ctx.lineTo(12, -2); ctx.lineTo(5, -5); ctx.lineTo(4, 15); ctx.lineTo(0, 19); ctx.lineTo(-4, 15); ctx.lineTo(-5, -5); ctx.lineTo(-12, -2); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ff1777"; ctx.beginPath(); ctx.ellipse(0, -7, 3.2, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           drawComicLabel("★ 替身之箭 ★", 0, -26, "#ffd43b", 11);
         } else if (it.kind === "purge_orb") {
-          // 白蛇抽碟核心（洋紅能量沙漏）
-          ctx.fillStyle = "rgba(255, 30, 122, 0.25)";
-          ctx.beginPath();
-          ctx.arc(0, 0, 16, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = "#ff1e7a";
-          ctx.beginPath();
-          ctx.moveTo(-10, -12); ctx.lineTo(10, -12); ctx.lineTo(2, 0); ctx.lineTo(10, 12); ctx.lineTo(-10, 12); ctx.lineTo(-2, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#fffdf2";
-          ctx.beginPath();
-          ctx.arc(0, 0, 3, 0, Math.PI * 2);
-          ctx.fill();
-
-          drawComicLabel("抽碟器", 0, -18, "#ff9ebb", 10);
+          ctx.fillStyle = "#ff1777";
+          ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(10, -12); ctx.lineTo(2, 0); ctx.lineTo(10, 12); ctx.lineTo(-10, 12); ctx.lineTo(-2, 0); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          drawComicLabel("抽碟器", 0, -18, "#ff85b3", 10);
         } else if (it.kind === "bread") {
-          // 酥脆黃金麵包
-          const bg = ctx.createLinearGradient(0, -9, 0, 9);
-          bg.addColorStop(0, "#ffe066");
-          bg.addColorStop(0.55, "#f59f00");
-          bg.addColorStop(1, "#9a4f16");
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 13.5, 8.5, -0.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          // 刀口紋路
-          ctx.strokeStyle = "#fff3bf";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(-6, -5); ctx.lineTo(-3, 4);
-          ctx.moveTo(0, -6); ctx.lineTo(3, 4);
-          ctx.moveTo(6, -5); ctx.lineTo(8, 3);
-          ctx.stroke();
+          ctx.fillStyle = "#f59f00"; ctx.beginPath(); ctx.ellipse(0, 0, 13.5, 8.5, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#fff3bf"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-5, -5); ctx.lineTo(-2, 4); ctx.moveTo(2, -5); ctx.lineTo(5, 4); ctx.stroke();
         } else if (it.kind === "stone_mask") {
-          // 幻影血脈石鬼面
-          ctx.fillStyle = "#cbd5e1";
-          ctx.beginPath();
-          ctx.moveTo(-10, -13); ctx.lineTo(10, -13); ctx.lineTo(11, 2); ctx.lineTo(6, 13); ctx.lineTo(0, 16); ctx.lineTo(-6, 13); ctx.lineTo(-11, 2);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          // 石雕陰影與紋路
-          ctx.fillStyle = "#94a3b8";
-          ctx.beginPath();
-          ctx.moveTo(0, -12); ctx.lineTo(9, -12); ctx.lineTo(9, 2); ctx.lineTo(0, 14);
-          ctx.closePath();
-          ctx.fill();
-          // 眼孔與獠牙
-          ctx.fillStyle = "#07050a";
-          ctx.beginPath();
-          ctx.moveTo(-7, -4); ctx.lineTo(-2, -2); ctx.lineTo(-6, 1); ctx.closePath();
-          ctx.moveTo(7, -4); ctx.lineTo(2, -2); ctx.lineTo(6, 1); ctx.closePath();
-          ctx.fill();
-          // 額頭艾哲紅石微光
-          ctx.fillStyle = "#ff1e7a";
-          ctx.beginPath();
-          ctx.arc(0, -8, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-          // 尖牙
-          ctx.fillStyle = "#fffdf2";
-          ctx.fillRect(-4, 6, 2.2, 4);
-          ctx.fillRect(1.8, 6, 2.2, 4);
+          ctx.fillStyle = "#cbd5e1"; ctx.beginPath(); ctx.moveTo(-10, -13); ctx.lineTo(10, -13); ctx.lineTo(11, 2); ctx.lineTo(6, 13); ctx.lineTo(0, 16); ctx.lineTo(-6, 13); ctx.lineTo(-11, 2); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0a070f"; ctx.fillRect(-6, -4, 4, 4); ctx.fillRect(2, -4, 4, 4);
+          ctx.fillStyle = "#ff1777"; ctx.beginPath(); ctx.arc(0, -8, 2.5, 0, Math.PI * 2); ctx.fill();
           drawComicLabel("石鬼面", 0, -19, "#f8fafc", 10);
         } else {
-          // 財團金幣
-          const cg = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10);
-          cg.addColorStop(0, "#fff3b0");
-          cg.addColorStop(0.5, "#ffd43b");
-          cg.addColorStop(1, "#d97706");
-          ctx.fillStyle = cg;
-          ctx.beginPath();
-          ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.strokeStyle = "#b45309";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.arc(0, 0, 6.8, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = "#07050a";
-          ctx.font = "900 10px sans-serif";
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("￥", 0, 0.5);
+          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(0, 0, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0a070f"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("￥", 0, 0.5);
         }
         ctx.restore();
       }
 
-      // 繪製敵人造型（JOJO 街頭不良／替身刺客菁英／替身使者首領）
       function drawEnemyShape(e) {
         const t = performance.now() * 0.006;
-        ctx.save();
-        ctx.translate(e.x, e.y);
-        drawGroundShadow(0, e.radius * 0.4, e.radius * 1.1, e.radius * 0.55);
-
-        // 首領威壓氣場
+        ctx.save(); ctx.translate(e.x, e.y);
+        drawGroundShadow(0, e.radius * 0.4, e.radius * 1.12, e.radius * 0.56);
         if (e.isBoss) {
-          ctx.save();
-          ctx.strokeStyle = "rgba(255, 30, 122, 0.72)";
-          ctx.lineWidth = 3;
-          ctx.setLineDash([10, 6]);
-          ctx.rotate(t * 0.6);
-          ctx.beginPath();
-          ctx.arc(0, 0, e.radius + 11 + Math.sin(t * 2) * 3, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+          ctx.save(); ctx.strokeStyle = "rgba(255, 23, 119, 0.78)"; ctx.lineWidth = 3; ctx.setLineDash([10, 6]); ctx.rotate(t * 0.6);
+          ctx.beginPath(); ctx.arc(0, 0, e.radius + 11 + Math.sin(t * 2) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         }
-
-        const ang = Math.atan2(G.player.y - e.y, G.player.x - e.x);
-        ctx.rotate(ang);
-        ctx.strokeStyle = "#07050a";
-        ctx.lineWidth = e.isBoss ? 3.6 : 2.6;
-        ctx.lineJoin = "round";
+        ctx.rotate(Math.atan2(G.player.y - e.y, G.player.x - e.x));
+        ctx.strokeStyle = "#0a070f"; ctx.lineWidth = e.isBoss ? 3.5 : 2.6; ctx.lineJoin = "round";
 
         if (e.isBoss) {
-          // 首領飄逸紅黑披風
           ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#701a45";
-          ctx.beginPath();
-          ctx.moveTo(-34, -24);
-          ctx.quadraticCurveTo(-40, 0, -34, 24);
-          ctx.lineTo(10, 28);
-          ctx.lineTo(22, 0);
-          ctx.lineTo(10, -28);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 金色肩甲（左右對稱）
+          ctx.beginPath(); ctx.moveTo(-34, -24); ctx.quadraticCurveTo(-40, 0, -34, 24); ctx.lineTo(10, 28); ctx.lineTo(22, 0); ctx.lineTo(10, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#ffd43b";
-          ctx.beginPath();
-          ctx.ellipse(-2, -23, 12, 8, -0.3, 0, Math.PI * 2);
-          ctx.ellipse(-2, 23, 12, 8, 0.3, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 首領本體與臉部
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#ff1e7a";
-          ctx.beginPath();
-          ctx.arc(2, 0, 20, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 荒木風格金髮與王冠
-          ctx.fillStyle = "#ffd43b";
-          ctx.beginPath();
-          ctx.moveTo(4, -15);
-          ctx.lineTo(24, -18);
-          ctx.lineTo(17, -6);
-          ctx.lineTo(26, 0);
-          ctx.lineTo(17, 6);
-          ctx.lineTo(24, 18);
-          ctx.lineTo(4, 15);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 綠色額頭心形飾紋（DIO 致敬）
-          ctx.fillStyle = "#2ee59d";
-          ctx.beginPath();
-          ctx.arc(14, 0, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(-2, -23, 12, 8, -0.3, 0, Math.PI * 2); ctx.ellipse(-2, 23, 12, 8, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#ff1777"; ctx.beginPath(); ctx.arc(2, 0, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.moveTo(4, -15); ctx.lineTo(24, -18); ctx.lineTo(17, -6); ctx.lineTo(26, 0); ctx.lineTo(17, 6); ctx.lineTo(24, 18); ctx.lineTo(4, 15); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#2ee59d"; ctx.beginPath(); ctx.arc(14, 0, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else if (e.isElite) {
-          // 菁英替身刺客：尖刺戰甲＋紅圍巾
           ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#9a3412";
-          ctx.beginPath();
-          ctx.moveTo(-18, -24);
-          ctx.lineTo(10, -15);
-          ctx.lineTo(14, 0);
-          ctx.lineTo(10, 15);
-          ctx.lineTo(-18, 24);
-          ctx.lineTo(-11, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 肩刺
+          ctx.beginPath(); ctx.moveTo(-18, -24); ctx.lineTo(10, -15); ctx.lineTo(14, 0); ctx.lineTo(10, 15); ctx.lineTo(-18, 24); ctx.lineTo(-11, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.fillStyle = "#ffd43b";
-          ctx.beginPath();
-          ctx.moveTo(-8, -22); ctx.lineTo(-2, -31); ctx.lineTo(4, -18); ctx.closePath();
-          ctx.moveTo(-8, 22); ctx.lineTo(-2, 31); ctx.lineTo(4, 18); ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 頭盔本體
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#f59f00";
-          ctx.beginPath();
-          ctx.arc(2, 0, e.radius * 0.78, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 護目鏡與尖角
-          ctx.fillStyle = "#07050a";
-          ctx.fillRect(8, -9, 6, 18);
-          ctx.fillStyle = "#00f0ff";
-          ctx.fillRect(10, -7, 3, 5);
-          ctx.fillRect(10, 2, 3, 5);
+          ctx.beginPath(); ctx.moveTo(-8, -22); ctx.lineTo(-2, -31); ctx.lineTo(4, -18); ctx.closePath();
+          ctx.moveTo(-8, 22); ctx.lineTo(-2, 31); ctx.lineTo(4, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#f59f00"; ctx.beginPath(); ctx.arc(2, 0, e.radius * 0.78, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0a070f"; ctx.fillRect(8, -9, 6, 18);
+          ctx.fillStyle = "#00e5ff"; ctx.fillRect(10, -7, 3, 5); ctx.fillRect(10, 2, 3, 5);
         } else {
-          // 街頭雜魚：寬肩夾克＋墨鏡＋飛機頭
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#334155";
-          ctx.beginPath();
-          ctx.ellipse(-3, 0, e.radius * 0.8, e.radius * 1.18, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 內襯衣領
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#94a3b8";
-          ctx.beginPath();
-          ctx.arc(2, 0, e.radius * 0.65, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 飛機頭深藍髮型
-          ctx.fillStyle = "#1e1b4b";
-          ctx.beginPath();
-          ctx.ellipse(-3, 0, 9, 7, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 兇惡墨鏡紅光
-          ctx.fillStyle = "#07050a";
-          ctx.fillRect(7, -8, 5, 16);
-          ctx.fillStyle = "#ff3b5c";
-          ctx.fillRect(8.5, -6.5, 2.5, 4);
-          ctx.fillRect(8.5, 2.5, 2.5, 4);
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#334155"; ctx.beginPath(); ctx.ellipse(-3, 0, e.radius * 0.8, e.radius * 1.18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#cbd5e1"; ctx.beginPath(); ctx.arc(2, 0, e.radius * 0.65, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#1e1b4b"; ctx.beginPath(); ctx.ellipse(-3, 0, 9, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#0a070f"; ctx.fillRect(7, -8, 5, 16);
+          ctx.fillStyle = "#ff3355"; ctx.fillRect(8.5, -6.5, 2.5, 4); ctx.fillRect(8.5, 2.5, 2.5, 4);
         }
         ctx.restore();
 
-        // 精緻漫畫風血條
-        const bw = e.radius * 2.4;
-        const bh = e.isBoss ? 8 : 5.5;
-        const bx = e.x - bw / 2;
-        const by = e.y - e.radius - 14;
-        ctx.fillStyle = "#07050a";
-        ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
-        ctx.fillStyle = "#261e38";
-        ctx.fillRect(bx, by, bw, bh);
-        ctx.fillStyle = e.isBoss ? "#ff1e7a" : (e.isElite ? "#ffd43b" : "#ff3b5c");
+        const bw = e.radius * 2.4, bh = e.isBoss ? 8 : 5.5, bx = e.x - bw / 2, by = e.y - e.radius - 14;
+        ctx.fillStyle = "#0a070f"; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+        ctx.fillStyle = "#261e38"; ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = e.isBoss ? "#ff1777" : (e.isElite ? "#f59f00" : "#ff3355");
         ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
-
-        if (e.isBoss) {
-          drawComicLabel("★ 替身使者首領 ★", e.x, by - 6, "#ffd43b", 12);
-        } else if (e.stun > 0) {
-          // 暈眩漫畫星環
-          ctx.save();
-          ctx.translate(e.x, e.y - e.radius - 8);
-          for (let i = 0; i < 3; i++) {
-            const a = t * 2.5 + (i * Math.PI * 2) / 3;
-            ctx.fillStyle = "#ffd43b";
-            drawStar5(Math.cos(a) * 14, Math.sin(a) * 4, 4.5, 2);
-            ctx.fill();
-          }
-          ctx.restore();
-          drawComicLabel("威壓定身!", e.x, by - 5, "#ffd43b", 10);
-        }
+        if (e.isBoss) drawComicLabel("★ 替身使者首領 ★", e.x, by - 6, "#ffd43b", 12);
+        else if (e.stun > 0) drawComicLabel("威壓定身!", e.x, by - 5, "#ffd43b", 10);
       }
 
-      // 繪製五款 JOJO 專屬精細替身造型＋鎮魂曲光環＋歐拉連打拳影
+      // 繪製 9 款替身專屬精細立繪
       function drawStandShape(st, x, y, angle) {
         const t = performance.now() * 0.008;
-        ctx.save();
-        ctx.translate(x, y);
+        ctx.save(); ctx.translate(x, y);
 
-        // 替身靈體外圍波動光環
-        const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, G.requiem ? 38 : 30);
-        aura.addColorStop(0, st.color + "88");
-        aura.addColorStop(0.65, st.palette + "33");
-        aura.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = aura;
-        ctx.beginPath();
-        ctx.arc(0, 0, G.requiem ? 38 : 30, 0, Math.PI * 2);
-        ctx.fill();
+        const aura = ctx.createRadialGradient(0, 0, 5, 0, 0, G.requiem ? 40 : 32);
+        aura.addColorStop(0, st.color + "aa"); aura.addColorStop(0.65, st.palette + "44"); aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, 0, G.requiem ? 40 : 32, 0, Math.PI * 2); ctx.fill();
 
-        // 鎮魂曲神聖星環
         if (G.requiem) {
-          ctx.save();
-          ctx.rotate(t * 0.7);
-          ctx.strokeStyle = "#ffd43b";
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([6, 4]);
-          ctx.beginPath();
-          ctx.arc(0, 0, 29, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.save(); ctx.rotate(t * 0.7); ctx.strokeStyle = "#ffd43b"; ctx.lineWidth = 2.6; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(0, 0, 30, 0, Math.PI * 2); ctx.stroke();
           ctx.fillStyle = "#ffd43b";
-          for (let i = 0; i < 4; i++) {
-            const a = (i * Math.PI) / 2;
-            drawStar5(Math.cos(a) * 29, Math.sin(a) * 29, 5, 2.2);
-            ctx.fill();
-          }
+          for (let i = 0; i < 4; i++) { const a = (i * Math.PI) / 2; drawStar5(Math.cos(a) * 30, Math.sin(a) * 30, 5, 2.2); ctx.fill(); }
           ctx.restore();
         }
 
-        ctx.rotate(angle);
-        ctx.strokeStyle = "#07050a";
-        ctx.lineWidth = 2.6;
-        ctx.lineJoin = "round";
+        ctx.rotate(angle); ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.6; ctx.lineJoin = "round";
 
-        // 連打時爆發多層殘影拳雨（オラオラ／無駄無駄）
         if (G.rushAnim > 0) {
           const pProg = Math.sin((G.rushAnim / 0.14) * Math.PI);
           for (let i = 0; i < 6; i++) {
-            const side = i % 2 === 0 ? -1 : 1;
-            const ext = 16 + pProg * (26 + (i % 3) * 14);
-            const spread = side * (7 + (i * 3.2));
-            ctx.save();
-            ctx.globalAlpha = 0.85 - i * 0.1;
-            // 拳風速度線
-            ctx.strokeStyle = st.color;
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(8, spread * 0.5);
-            ctx.lineTo(ext - 4, spread);
-            ctx.stroke();
-            // 拳頭
-            ctx.fillStyle = i < 2 ? "#fffdf2" : st.color;
-            ctx.strokeStyle = "#07050a";
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.arc(ext, spread, 6.5 - i * 0.4, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
+            const side = i % 2 === 0 ? -1 : 1, ext = 16 + pProg * (28 + (i % 3) * 14), spread = side * (7 + i * 3.1);
+            ctx.save(); ctx.globalAlpha = 0.88 - i * 0.1;
+            ctx.strokeStyle = st.color; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(8, spread * 0.5); ctx.lineTo(ext - 4, spread); ctx.stroke();
+            ctx.fillStyle = i < 2 ? "#fffdf2" : st.color; ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.2;
+            if (st.id === "chariot") {
+              ctx.beginPath(); ctx.moveTo(ext + 14, spread); ctx.lineTo(ext - 8, spread - 2.5); ctx.lineTo(ext - 8, spread + 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else {
+              ctx.beginPath(); ctx.arc(ext, spread, 6.5 - i * 0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
             ctx.restore();
           }
         }
 
-        // 各替身專屬精細外觀
         if (st.id === "star") {
-          // 白金之星：飄逸黑髮＋青金圍巾＋紫色肌肉肩甲＋金頭帶
-          ctx.fillStyle = "#18122b";
-          ctx.beginPath();
-          ctx.moveTo(-8, -11); ctx.lineTo(-24, -14); ctx.lineTo(-18, -5); ctx.lineTo(-27, 0); ctx.lineTo(-18, 5); ctx.lineTo(-24, 14); ctx.lineTo(-8, 11);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 肩甲與圍巾
-          ctx.fillStyle = "#38d9a9";
-          ctx.beginPath();
-          ctx.ellipse(-2, -16, 10, 6.5, -0.25, 0, Math.PI * 2);
-          ctx.ellipse(-2, 16, 10, 6.5, 0.25, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 紫色本體頭部
-          ctx.fillStyle = "#b15eff";
-          ctx.beginPath();
-          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 金色額帶與正中星飾
-          ctx.fillStyle = "#ffd43b";
-          ctx.fillRect(7, -11, 4.5, 22);
-          ctx.strokeRect(7, -11, 4.5, 22);
-          ctx.fillStyle = "#fffdf2";
-          ctx.beginPath();
-          ctx.arc(11.5, 0, 2.8, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.fillStyle = "#18122b"; ctx.beginPath(); ctx.moveTo(-8, -11); ctx.lineTo(-26, -15); ctx.lineTo(-19, -5); ctx.lineTo(-29, 0); ctx.lineTo(-19, 5); ctx.lineTo(-26, 15); ctx.lineTo(-8, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#2ee59d"; ctx.beginPath(); ctx.ellipse(-2, -16, 10, 6.5, -0.25, 0, Math.PI * 2); ctx.ellipse(-2, 16, 10, 6.5, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#a855f7"; ctx.beginPath(); ctx.arc(2, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd43b"; ctx.fillRect(7, -11, 4.5, 22); ctx.strokeRect(7, -11, 4.5, 22);
+          ctx.fillStyle = "#fffdf2"; ctx.beginPath(); ctx.arc(11.5, 0, 2.8, 0, Math.PI * 2); ctx.fill();
         } else if (st.id === "world") {
-          // 世界 (THE WORLD)：背後雙氧氣瓶＋金色法老王冠頭盔＋綠色愛心飾紋
-          ctx.fillStyle = "#d4d4d8";
-          ctx.fillRect(-17, -10, 9, 7);
-          ctx.strokeRect(-17, -10, 9, 7);
-          ctx.fillRect(-17, 3, 9, 7);
-          ctx.strokeRect(-17, 3, 9, 7);
-
-          // 金色寬肩甲
-          ctx.fillStyle = "#f59f00";
-          ctx.beginPath();
-          ctx.moveTo(-8, -20); ctx.lineTo(8, -14); ctx.lineTo(8, 14); ctx.lineTo(-8, 20);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 金色頭盔（心形輪廓）
-          ctx.fillStyle = "#ffd43b";
-          ctx.beginPath();
-          ctx.moveTo(-10, -12); ctx.lineTo(6, -15); ctx.lineTo(17, 0); ctx.lineTo(6, 15); ctx.lineTo(-10, 12);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 經典綠色心形徽章與紅眼
-          ctx.fillStyle = "#2ee59d";
-          ctx.beginPath();
-          ctx.arc(10, 0, 4.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = "#d4d4d8"; ctx.fillRect(-17, -10, 9, 7); ctx.strokeRect(-17, -10, 9, 7); ctx.fillRect(-17, 3, 9, 7); ctx.strokeRect(-17, 3, 9, 7);
+          ctx.fillStyle = "#f59f00"; ctx.beginPath(); ctx.moveTo(-8, -20); ctx.lineTo(8, -14); ctx.lineTo(8, 14); ctx.lineTo(-8, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.moveTo(-10, -12); ctx.lineTo(6, -15); ctx.lineTo(17, 0); ctx.lineTo(6, 15); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#2ee59d"; ctx.beginPath(); ctx.arc(10, 0, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else if (st.id === "killer") {
-          // 殺手皇后：粉白貓耳＋金骷髏肩飾＋銳利貓眼
-          ctx.fillStyle = "#fbcfe8";
-          ctx.beginPath();
-          ctx.ellipse(-2, -16, 9, 6, -0.3, 0, Math.PI * 2);
-          ctx.ellipse(-2, 16, 9, 6, 0.3, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 粉紅貓頭本體
-          ctx.fillStyle = "#ff6eb4";
-          ctx.beginPath();
-          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 尖立貓耳
-          ctx.fillStyle = "#ff2a85";
-          ctx.beginPath();
-          ctx.moveTo(-2, -10); ctx.lineTo(-12, -18); ctx.lineTo(5, -13); ctx.closePath();
-          ctx.moveTo(-2, 10); ctx.lineTo(-12, 18); ctx.lineTo(5, 13); ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 金色圓點飾與冷酷貓眼
-          ctx.fillStyle = "#ffd43b";
-          ctx.beginPath();
-          ctx.arc(9, -4.5, 2.5, 0, Math.PI * 2);
-          ctx.arc(9, 4.5, 2.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = "#fbcfe8"; ctx.beginPath(); ctx.ellipse(-2, -16, 9, 6, -0.3, 0, Math.PI * 2); ctx.ellipse(-2, 16, 9, 6, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ff6eb4"; ctx.beginPath(); ctx.arc(2, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ff1777"; ctx.beginPath(); ctx.moveTo(-2, -10); ctx.lineTo(-13, -19); ctx.lineTo(5, -13); ctx.closePath(); ctx.moveTo(-2, 10); ctx.lineTo(-13, 19); ctx.lineTo(5, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(9, -4.5, 2.5, 0, Math.PI * 2); ctx.arc(9, 4.5, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else if (st.id === "hierophant") {
-          // 綠色法皇：翡翠瓜紋裝甲＋銀白條紋＋金色護目眼
-          // 飄逸結界絲線
-          ctx.strokeStyle = "#38d9a9";
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(-10, -8); ctx.quadraticCurveTo(-22, -14 + Math.sin(t) * 5, -28, -6);
-          ctx.moveTo(-10, 8); ctx.quadraticCurveTo(-22, 14 - Math.sin(t) * 5, -28, 6);
-          ctx.stroke();
-
-          ctx.strokeStyle = "#07050a";
-          ctx.lineWidth = 2.5;
-          // 銀白肩甲
-          ctx.fillStyle = "#e2e8f0";
-          ctx.beginPath();
-          ctx.moveTo(-7, -18); ctx.lineTo(7, -12); ctx.lineTo(7, 12); ctx.lineTo(-7, 18);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 翡翠綠本體
-          ctx.fillStyle = "#2ee59d";
-          ctx.beginPath();
-          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 瓜紋格線＋金眼
-          ctx.strokeStyle = "#065f46";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(-9, 0); ctx.lineTo(13, 0);
-          ctx.moveTo(2, -12); ctx.lineTo(2, 12);
-          ctx.stroke();
-
-          ctx.fillStyle = "#ffd43b";
-          ctx.strokeStyle = "#07050a";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.ellipse(9, -4.5, 3, 2, 0.2, 0, Math.PI * 2);
-          ctx.ellipse(9, 4.5, 3, 2, -0.2, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-10, -8); ctx.quadraticCurveTo(-22, -14 + Math.sin(t) * 5, -28, -6); ctx.moveTo(-10, 8); ctx.quadraticCurveTo(-22, 14 - Math.sin(t) * 5, -28, 6); ctx.stroke();
+          ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.5; ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(-7, -18); ctx.lineTo(7, -12); ctx.lineTo(7, 12); ctx.lineTo(-7, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#10b981"; ctx.beginPath(); ctx.arc(2, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.ellipse(9, -4.5, 3, 2, 0.2, 0, Math.PI * 2); ctx.ellipse(9, 4.5, 3, 2, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (st.id === "hand") {
+          ctx.fillStyle = "#0284c7"; ctx.beginPath(); ctx.moveTo(-8, -19); ctx.lineTo(7, -13); ctx.lineTo(7, 13); ctx.lineTo(-8, 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(2, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#00e5ff"; ctx.fillRect(4, -14, 11, 4); ctx.strokeRect(4, -14, 11, 4); ctx.fillRect(4, 10, 11, 4); ctx.strokeRect(4, 10, 11, 4);
+          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(14, 11, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (st.id === "gold") {
+          // 黃金體驗：金羽肩翼＋瓢蟲徽章＋金色頭冠
+          ctx.fillStyle = "#fde047";
+          ctx.beginPath(); ctx.moveTo(-6, -18); ctx.lineTo(-18, -24); ctx.lineTo(6, -13); ctx.closePath();
+          ctx.moveTo(-6, 18); ctx.lineTo(-18, 24); ctx.lineTo(6, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#eab308"; ctx.beginPath(); ctx.arc(2, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ec4899"; ctx.beginPath(); ctx.arc(-1, -13, 4, 0, Math.PI * 2); ctx.arc(-1, 13, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#fffdf2"; ctx.beginPath(); ctx.moveTo(9, -6); ctx.lineTo(17, 0); ctx.lineTo(9, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else if (st.id === "crazy") {
+          // 瘋狂鑽石：粉藍雙色裝甲＋愛心頭盔＋肩心浮雕
+          ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.moveTo(-8, -19); ctx.lineTo(8, -13); ctx.lineTo(8, 13); ctx.lineTo(-8, 19); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ec4899"; ctx.beginPath(); ctx.arc(2, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(10, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#f472b6"; ctx.beginPath(); ctx.arc(-2, -14, 4, 0, Math.PI * 2); ctx.arc(-2, 14, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (st.id === "crimson") {
+          // 緋紅之王：紅白菱格裝甲＋額頭墓誌銘小臉
+          ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(-8, -20); ctx.lineTo(8, -13); ctx.lineTo(8, 13); ctx.lineTo(-8, 20); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(2, 0, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(12, 6); ctx.moveTo(-8, 6); ctx.lineTo(12, -6); ctx.stroke();
+          ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2; ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(11, 0, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         } else {
-          // 轟炸空間 (THE HAND)：藍白裝甲＋側臉馬眼罩＋發光削去右手
-          ctx.fillStyle = "#0284c7";
-          ctx.beginPath();
-          ctx.moveTo(-8, -19); ctx.lineTo(7, -13); ctx.lineTo(7, 13); ctx.lineTo(-8, 19);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-
-          // 白色頭盔＋藍色中線
-          ctx.fillStyle = "#f8fafc";
-          ctx.beginPath();
-          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
-          // 招牌兩側藍色眼罩片
-          ctx.fillStyle = "#00e5ff";
-          ctx.fillRect(4, -14, 11, 4);
-          ctx.strokeRect(4, -14, 11, 4);
-          ctx.fillRect(4, 10, 11, 4);
-          ctx.strokeRect(4, 10, 11, 4);
-
-          // 發光削去右手掌
-          ctx.fillStyle = "#ffd43b";
-          ctx.beginPath();
-          ctx.arc(14, 11, 5.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
+          // 銀色戰車：銀甲肩甲＋頭盔＋閃亮西洋劍
+          ctx.fillStyle = "#94a3b8"; ctx.beginPath(); ctx.moveTo(-8, -18); ctx.lineTo(8, -12); ctx.lineTo(8, 12); ctx.lineTo(-8, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.arc(2, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#38bdf8"; ctx.fillRect(8, -6, 3.5, 12);
+          ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.moveTo(10, 9); ctx.lineTo(34, 9); ctx.lineTo(10, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
-
         ctx.restore();
       }
 
-      // 繪製主角本體（JOJO 承太郎／喬魯諾風格高領披風＋波紋電流＋站姿聚光燈）
       function drawPlayerShape() {
-        const p = G.player;
-        const t = performance.now() * 0.01;
-        ctx.save();
-        ctx.translate(p.x, p.y);
+        const p = G.player, t = performance.now() * 0.01;
+        ctx.save(); ctx.translate(p.x, p.y);
         drawGroundShadow(0, 6, 20, 11);
 
-        // JOJO 站姿聚光燈與粉金威壓波
         if (G.poseTimer > 0) {
-          const spotlight = ctx.createRadialGradient(0, 0, 8, 0, 0, 85);
-          spotlight.addColorStop(0, "rgba(255, 30, 122, 0.55)");
-          spotlight.addColorStop(0.6, "rgba(255, 212, 59, 0.25)");
-          spotlight.addColorStop(1, "rgba(0, 0, 0, 0)");
-          ctx.fillStyle = spotlight;
-          ctx.beginPath();
-          ctx.arc(0, 0, 85, 0, Math.PI * 2);
-          ctx.fill();
-          drawComicLabel("ゴゴゴ", -28, -26, "#ff1e7a", 13);
-          drawComicLabel("ゴゴゴ", 28, -22, "#ffd43b", 13);
+          const spotlight = ctx.createRadialGradient(0, 0, 8, 0, 0, 88);
+          spotlight.addColorStop(0, "rgba(255, 23, 119, 0.52)"); spotlight.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = spotlight; ctx.beginPath(); ctx.arc(0, 0, 88, 0, Math.PI * 2); ctx.fill();
+          drawComicLabel("ゴゴゴ", -28, -26, "#ff1777", 13); drawComicLabel("ゴゴゴ", 28, -22, "#ffd43b", 13);
         }
 
-        // 雙替身共鳴融合雙色螺旋光環
         if (G.fused && G.primaryStand && G.subStand) {
-          ctx.save();
-          ctx.rotate(t * 0.9);
-          ctx.lineWidth = 3;
-          ctx.strokeStyle = STAND_DB[G.primaryStand].color;
-          ctx.beginPath();
-          ctx.arc(0, 0, p.radius + 11, 0, Math.PI);
-          ctx.stroke();
-          ctx.strokeStyle = STAND_DB[G.subStand].color;
-          ctx.beginPath();
-          ctx.arc(0, 0, p.radius + 11, Math.PI, Math.PI * 2);
-          ctx.stroke();
+          ctx.save(); ctx.rotate(t * 0.9); ctx.lineWidth = 3;
+          ctx.strokeStyle = STAND_DB[G.primaryStand].color; ctx.beginPath(); ctx.arc(0, 0, p.radius + 11, 0, Math.PI); ctx.stroke();
+          ctx.strokeStyle = STAND_DB[G.subStand].color; ctx.beginPath(); ctx.arc(0, 0, p.radius + 11, Math.PI, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
 
-        // 無替身狀態：黃金波紋疾走電流環
         if (!G.primaryStand) {
-          ctx.save();
-          ctx.strokeStyle = "#ffd43b";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          const segs = 18;
-          for (let i = 0; i <= segs; i++) {
-            const a = (i / segs) * Math.PI * 2 + t * 0.6;
-            const r = p.radius + 8 + Math.sin(i * 3 + t * 2) * 3.5;
-            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          ctx.save(); ctx.strokeStyle = "#d97706"; ctx.lineWidth = 2.6; ctx.beginPath();
+          for (let i = 0; i <= 18; i++) {
+            const a = (i / 18) * Math.PI * 2 + t * 0.6, r = p.radius + 8 + Math.sin(i * 3 + t * 2) * 3.5;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r); else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
           }
-          ctx.closePath();
-          ctx.stroke();
-          ctx.restore();
+          ctx.closePath(); ctx.stroke(); ctx.restore();
         }
 
-        // 無敵殘影光環
-        if (G.invuln > 0) {
-          ctx.strokeStyle = "rgba(0, 240, 255, 0.8)";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, p.radius + 6, 0, Math.PI * 2);
-          ctx.stroke();
+        if (G.stoneSlow > 0) {
+          // 羅卡卡卡石化裂紋光圈
+          ctx.strokeStyle = "#64748b"; ctx.lineWidth = 3.5; ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(0, 0, p.radius + 8, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         }
 
-        if (G.poseTimer > 0) {
-          ctx.scale(1.24, 0.88);
-        }
-        ctx.rotate(p.angle);
-        ctx.strokeStyle = "#07050a";
-        ctx.lineWidth = 3;
-        ctx.lineJoin = "round";
+        if (G.poseTimer > 0) ctx.scale(1.24, 0.88);
+        ctx.rotate(p.angle); ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 3; ctx.lineJoin = "round";
 
-        // 飄動長大衣下擺與高聳衣領
-        ctx.fillStyle = G.primaryStand ? "#2e1065" : "#92400e";
-        ctx.beginPath();
-        ctx.moveTo(-22, -16);
-        ctx.quadraticCurveTo(-26, 0, -22, 16);
-        ctx.lineTo(6, 15);
-        ctx.lineTo(10, 0);
-        ctx.lineTo(6, -15);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        ctx.fillStyle = G.stoneSlow > 0 ? "#64748b" : (G.primaryStand ? "#2e1065" : "#92400e");
+        ctx.beginPath(); ctx.moveTo(-22, -16); ctx.quadraticCurveTo(-26, 0, -22, 16); ctx.lineTo(6, 15); ctx.lineTo(10, 0); ctx.lineTo(6, -15); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        // 招牌金色領鍊
-        ctx.strokeStyle = "#ffd43b";
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.moveTo(2, -12);
-        ctx.quadraticCurveTo(9, 0, 2, 12);
-        ctx.stroke();
+        ctx.strokeStyle = "#ffd43b"; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(2, -12); ctx.quadraticCurveTo(9, 0, 2, 12); ctx.stroke();
 
-        // 主角臉部／頭部
-        ctx.strokeStyle = "#07050a";
-        ctx.lineWidth = 2.8;
-        ctx.fillStyle = G.invuln > 0 ? "#99f6e4" : "#fde68a";
-        ctx.beginPath();
-        ctx.arc(3, 0, 12.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.8;
+        ctx.fillStyle = G.invuln > 0 ? "#99f6e4" : (G.stoneSlow > 0 ? "#cbd5e1" : "#fde68a");
+        ctx.beginPath(); ctx.arc(3, 0, 12.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        // 承太郎風格黑帽融髮＋金色帽徽
-        ctx.fillStyle = "#111827";
-        ctx.beginPath();
-        ctx.arc(-1, 0, 12, Math.PI * 0.42, Math.PI * 1.58);
-        ctx.lineTo(11, -7);
-        ctx.lineTo(11, 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#ffd43b";
-        ctx.fillRect(3, -3.5, 5, 7);
-        ctx.strokeRect(3, -3.5, 5, 7);
-
-        // 招牌前指黃金箭頭（手指指向敵人）
-        ctx.fillStyle = "#ffd43b";
-        ctx.beginPath();
-        ctx.moveTo(p.radius + 13, 0);
-        ctx.lineTo(p.radius + 1, -6.5);
-        ctx.lineTo(p.radius + 3, 0);
-        ctx.lineTo(p.radius + 1, 6.5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
+        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(-1, 0, 12, Math.PI * 0.42, Math.PI * 1.58); ctx.lineTo(11, -7); ctx.lineTo(11, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#ffd43b"; ctx.fillRect(3, -3.5, 5, 7); ctx.strokeRect(3, -3.5, 5, 7);
+        ctx.beginPath(); ctx.moveTo(p.radius + 13, 0); ctx.lineTo(p.radius + 1, -6.5); ctx.lineTo(p.radius + 3, 0); ctx.lineTo(p.radius + 1, 6.5); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
 
-      // 繪製時停巨大羅馬數字時鐘領域
       function drawTimeStopClock(cx, cy) {
-        const t = performance.now() * 0.001;
-        ctx.save();
-        ctx.translate(cx, cy);
+        ctx.save(); ctx.translate(cx, cy);
         const r = Math.min(W, H) * 0.42;
-
-        ctx.strokeStyle = "rgba(255, 212, 59, 0.34)";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.setLineDash([12, 8]);
-        ctx.beginPath();
-        ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
+        ctx.strokeStyle = "rgba(180, 115, 0, 0.36)"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([12, 8]); ctx.beginPath(); ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
         const romans = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
-        ctx.fillStyle = "rgba(255, 212, 59, 0.42)";
-        ctx.font = '900 18px "Cinzel", Georgia, serif';
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        for (let i = 0; i < 12; i++) {
-          const a = (i * Math.PI) / 6 - Math.PI / 2;
-          ctx.fillText(romans[i], Math.cos(a) * (r * 0.92), Math.sin(a) * (r * 0.92));
-        }
-
-        // 靜止的時針與分針
-        ctx.strokeStyle = "rgba(255, 212, 59, 0.48)";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(-Math.PI / 3) * r * 0.52, Math.sin(-Math.PI / 3) * r * 0.52);
-        ctx.stroke();
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.lineTo(Math.cos(Math.PI / 6 + Math.sin(t) * 0.01) * r * 0.74, Math.sin(Math.PI / 6 + Math.sin(t) * 0.01) * r * 0.74);
-        ctx.stroke();
-
+        ctx.fillStyle = "rgba(146, 64, 14, 0.45)"; ctx.font = '900 18px "Cinzel", Georgia, serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        for (let i = 0; i < 12; i++) { const a = (i * Math.PI) / 6 - Math.PI / 2; ctx.fillText(romans[i], Math.cos(a) * (r * 0.92), Math.sin(a) * (r * 0.92)); }
         ctx.restore();
       }
 
-      // 繪製螢幕邊緣漫畫集中線（高連擊／時停／站姿觸發）
       function drawMangaSpeedlines(intensity, color) {
-        ctx.save();
-        ctx.translate(W / 2, H / 2);
-        const maxR = Math.hypot(W, H) * 0.6;
-        const innerR = Math.min(W, H) * (0.43 - intensity * 0.06);
-        const count = 44;
-        const rot = performance.now() * 0.002;
+        ctx.save(); ctx.translate(W / 2, H / 2);
+        const maxR = Math.hypot(W, H) * 0.6, innerR = Math.min(W, H) * (0.43 - intensity * 0.06), rot = performance.now() * 0.002;
         ctx.fillStyle = color;
-        for (let i = 0; i < count; i++) {
-          const a = (i / count) * Math.PI * 2 + rot;
-          const jitter = ((i * 37) % 10) * 8;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(a) * (innerR + jitter), Math.sin(a) * (innerR + jitter));
+        for (let i = 0; i < 44; i++) {
+          const a = (i / 44) * Math.PI * 2 + rot, j = ((i * 37) % 10) * 8;
+          ctx.beginPath(); ctx.moveTo(Math.cos(a) * (innerR + j), Math.sin(a) * (innerR + j));
           ctx.lineTo(Math.cos(a - 0.018) * maxR, Math.sin(a - 0.018) * maxR);
-          ctx.lineTo(Math.cos(a + 0.018) * maxR, Math.sin(a + 0.018) * maxR);
-          ctx.closePath();
-          ctx.fill();
+          ctx.lineTo(Math.cos(a + 0.018) * maxR, Math.sin(a + 0.018) * maxR); ctx.closePath(); ctx.fill();
         }
         ctx.restore();
       }
@@ -3191,171 +1682,74 @@
         const now = performance.now();
         ctx.clearRect(0, 0, W, H);
 
-        // 競技場底色（時停時轉為深藍金調）
-        ctx.fillStyle = G.timeStop > 0 ? "#0e1326" : "#151024";
+        // 淺色杜王町／義大利石板廣場底色（時停藍金／時刪緋紅異空間）
+        ctx.fillStyle = G.timeErase > 0 ? "#2d0b14" : (G.timeStop > 0 ? "#dce3ec" : "#efe6d5");
         ctx.fillRect(0, 0, W, H);
 
-        const sx = (Math.random() - 0.5) * G.shake;
-        const sy = (Math.random() - 0.5) * G.shake;
-        ctx.save();
-        ctx.translate(W / 2 - G.player.x + sx, H / 2 - G.player.y + sy);
+        const sx = (Math.random() - 0.5) * G.shake, sy = (Math.random() - 0.5) * G.shake;
+        ctx.save(); ctx.translate(W / 2 - G.player.x + sx, H / 2 - G.player.y + sy);
 
-        // 杜王町／開羅風格棋盤石板格線
         const tile = 90;
-        const x0 = Math.floor((G.player.x - W / 2) / tile) * tile;
-        const x1 = G.player.x + W / 2 + tile;
-        const y0 = Math.floor((G.player.y - H / 2) / tile) * tile;
-        const y1 = G.player.y + H / 2 + tile;
+        const x0 = Math.floor((G.player.x - W / 2) / tile) * tile, x1 = G.player.x + W / 2 + tile;
+        const y0 = Math.floor((G.player.y - H / 2) / tile) * tile, y1 = G.player.y + H / 2 + tile;
 
         for (let x = x0; x <= x1; x += tile) {
           for (let y = y0; y <= y1; y += tile) {
-            if (((Math.floor(x / tile) + Math.floor(y / tile)) & 1) === 0) {
-              ctx.fillStyle = G.timeStop > 0 ? "rgba(255, 212, 59, 0.035)" : "rgba(168, 85, 247, 0.045)";
+            const alt = ((Math.floor(x / tile) + Math.floor(y / tile)) & 1) === 0;
+            if (alt) {
+              ctx.fillStyle = G.timeErase > 0 ? "rgba(220, 38, 38, 0.16)" : (G.timeStop > 0 ? "rgba(148, 163, 184, 0.22)" : "#e5d9c3");
               ctx.fillRect(x, y, tile, tile);
             }
           }
         }
 
-        ctx.strokeStyle = G.timeStop > 0 ? "rgba(255, 212, 59, 0.24)" : "rgba(255, 255, 255, 0.065)";
+        ctx.strokeStyle = G.timeErase > 0 ? "rgba(255, 255, 255, 0.16)" : "rgba(105, 86, 62, 0.22)";
         ctx.lineWidth = 1.5;
-        for (let x = x0; x <= x1; x += tile) {
-          ctx.beginPath();
-          ctx.moveTo(x, y0);
-          ctx.lineTo(x, y1);
-          ctx.stroke();
-        }
-        for (let y = y0; y <= y1; y += tile) {
-          ctx.beginPath();
-          ctx.moveTo(x0, y);
-          ctx.lineTo(x1, y);
-          ctx.stroke();
-        }
+        for (let x = x0; x <= x1; x += tile) { ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); }
+        for (let y = y0; y <= y1; y += tile) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); }
 
-        // 中央廣場喬斯達星紋地磚＋黃金斑馬線
+        // 中央喬斯達星紋石雕廣場＋斑馬線
         ctx.save();
-        ctx.strokeStyle = "rgba(255, 212, 59, 0.24)";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(0, 0, 175, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(255, 212, 59, 0.09)";
-        drawStar5(0, 0, 115, 48);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "rgba(255, 212, 59, 0.14)";
-        for (let i = -3; i <= 3; i++) {
-          ctx.fillRect(-140, i * 48 - 10, 280, 20);
-        }
+        ctx.strokeStyle = "rgba(180, 120, 20, 0.35)"; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.arc(0, 0, 182, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, 0, 166, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(217, 119, 6, 0.14)";
+        drawStar5(0, 0, 120, 50); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(255, 255, 255, 0.55)";
+        for (let i = -3; i <= 3; i++) ctx.fillRect(-140, i * 48 - 10, 280, 18);
         ctx.restore();
 
-        // 雙層黃金漫畫警戒邊界
-        ctx.strokeStyle = "#07050a";
-        ctx.lineWidth = 10;
-        ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
-        ctx.strokeStyle = "#ffd43b";
-        ctx.lineWidth = 4;
-        ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
+        // 邊界
+        ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 10; ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
+        ctx.strokeStyle = "#ffd43b"; ctx.lineWidth = 4; ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
 
-        // 轟炸空間次元黑洞（空間削去漩渦）
         for (const bh of G.blackHoles) {
-          ctx.save();
-          ctx.translate(bh.x, bh.y);
+          ctx.save(); ctx.translate(bh.x, bh.y);
           const bg = ctx.createRadialGradient(0, 0, 8, 0, 0, bh.r);
-          bg.addColorStop(0, "rgba(7, 5, 10, 0.92)");
-          bg.addColorStop(0.55, "rgba(0, 240, 255, 0.28)");
-          bg.addColorStop(1, "rgba(168, 85, 247, 0)");
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.arc(0, 0, bh.r, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.rotate(now * 0.004);
-          ctx.strokeStyle = "#00f0ff";
-          ctx.lineWidth = 3;
-          ctx.setLineDash([18, 12]);
-          ctx.beginPath();
-          ctx.arc(0, 0, bh.r * 0.88, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.strokeStyle = "#a855f7";
-          ctx.beginPath();
-          ctx.arc(0, 0, bh.r * 0.52, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+          bg.addColorStop(0, "rgba(10, 7, 15, 0.92)"); bg.addColorStop(0.55, "rgba(0, 229, 255, 0.3)"); bg.addColorStop(1, "rgba(168, 85, 247, 0)");
+          ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, bh.r, 0, Math.PI * 2); ctx.fill();
+          ctx.rotate(now * 0.004); ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3; ctx.setLineDash([18, 12]);
+          ctx.beginPath(); ctx.arc(0, 0, bh.r * 0.88, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         }
 
-        // 殺手皇后空氣接觸彈（附引爆警戒虛線圈）
         for (const mine of G.mines) {
-          ctx.save();
-          ctx.translate(mine.x, mine.y);
-          const pulse = 0.5 + Math.sin(now * 0.012) * 0.3;
-          ctx.strokeStyle = `rgba(255, 30, 122, ${pulse})`;
-          ctx.lineWidth = 2;
-          ctx.setLineDash([6, 6]);
-          ctx.beginPath();
-          ctx.arc(0, 0, mine.r * 0.38, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          ctx.fillStyle = "#ff1e7a";
-          ctx.strokeStyle = "#07050a";
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.arc(0, 0, 11, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          // 迷你骷髏雙眼
-          ctx.fillStyle = "#ffd43b";
-          ctx.fillRect(-4.5, -3, 3, 3);
-          ctx.fillRect(1.5, -3, 3, 3);
-          ctx.fillRect(-3, 2, 6, 2);
-          ctx.restore();
+          ctx.save(); ctx.translate(mine.x, mine.y);
+          ctx.strokeStyle = "rgba(255, 23, 119, 0.55)"; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+          ctx.beginPath(); ctx.arc(0, 0, mine.r * 0.38, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#ff1777"; ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "#ffd43b"; ctx.fillRect(-4.5, -3, 3, 3); ctx.fillRect(1.5, -3, 3, 3); ctx.restore();
         }
 
-        // 岸邊露伴漫畫原稿桌（天堂之門互動點）
         for (const inter of G.interactables) {
-          ctx.save();
-          ctx.translate(inter.x, inter.y);
-          drawGroundShadow(0, 12, 34, 14);
-
-          // 天堂之門神聖光圈
-          ctx.strokeStyle = "rgba(255, 212, 59, 0.55)";
-          ctx.lineWidth = 2;
-          ctx.setLineDash([8, 6]);
-          ctx.beginPath();
-          ctx.arc(0, 0, inter.radius + 10 + Math.sin(now * 0.005) * 3, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-
-          // 木質畫桌
-          ctx.fillStyle = "#b45309";
-          ctx.strokeStyle = "#07050a";
-          ctx.lineWidth = 3;
-          ctx.fillRect(-28, -20, 56, 40);
-          ctx.strokeRect(-28, -20, 56, 40);
-
-          // 漫畫原稿紙與分鏡線
-          ctx.fillStyle = "#fffdf2";
-          ctx.fillRect(-20, -15, 28, 30);
-          ctx.strokeRect(-20, -15, 28, 30);
-          ctx.lineWidth = 1.4;
-          ctx.strokeRect(-17, -12, 22, 10);
-          ctx.strokeRect(-17, 1, 10, 11);
-          ctx.strokeRect(-5, 1, 10, 11);
-
-          // 墨水瓶與 G 筆
-          ctx.fillStyle = "#07050a";
-          ctx.beginPath();
-          ctx.arc(17, -8, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#ffd43b";
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(12, 13); ctx.lineTo(22, 1);
-          ctx.stroke();
-
+          ctx.save(); ctx.translate(inter.x, inter.y); drawGroundShadow(0, 12, 34, 14);
+          ctx.strokeStyle = "rgba(217, 119, 6, 0.65)"; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.arc(0, 0, inter.radius + 10 + Math.sin(now * 0.005) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = "#b45309"; ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 3; ctx.fillRect(-28, -20, 56, 40); ctx.strokeRect(-28, -20, 56, 40);
+          ctx.fillStyle = "#fffdf5"; ctx.fillRect(-20, -15, 28, 30); ctx.strokeRect(-20, -15, 28, 30);
+          ctx.lineWidth = 1.4; ctx.strokeRect(-17, -12, 22, 10); ctx.strokeRect(-17, 1, 10, 11); ctx.strokeRect(-5, 1, 10, 11);
           drawComicLabel("HEAVEN'S DOOR", 0, -44, "#ffd43b", 10);
-          drawComicLabel(`${inter.name} [F ￥${inter.cost}]`, 0, -29, "#fffdf2", 12);
+          drawComicLabel(`${inter.name} [F ￥${inter.cost}]`, 0, -29, "#fffdf5", 12);
           ctx.restore();
         }
 
@@ -3363,102 +1757,27 @@
         for (const it of G.pickups) drawPickupShape(it);
         for (const e of G.enemies) drawEnemyShape(e);
 
-        // 精細替身投射物（飛刀／綠寶石結晶／流星指刺／枯萎穿心攻擊戰車）
         for (const pr of G.projectiles) {
-          ctx.save();
-          ctx.translate(pr.x, pr.y);
-          ctx.rotate(Math.atan2(pr.vy, pr.vx));
-          ctx.strokeStyle = "#07050a";
-          ctx.lineWidth = 2.2;
-          ctx.lineJoin = "round";
-
-          if (pr.kind === "knife") {
-            // 閃亮飛刀＋速度拖尾
-            ctx.strokeStyle = "rgba(255, 212, 59, 0.55)";
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.moveTo(-24, 0); ctx.lineTo(-8, 0);
-            ctx.stroke();
-
-            ctx.strokeStyle = "#07050a";
-            ctx.lineWidth = 2;
-            ctx.fillStyle = "#e2e8f0";
-            ctx.beginPath();
-            ctx.moveTo(15, 0); ctx.lineTo(-4, -4.5); ctx.lineTo(-4, 4.5);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#ffd43b";
-            ctx.fillRect(-11, -2.2, 7, 4.4);
-            ctx.strokeRect(-11, -2.2, 7, 4.4);
-          } else if (pr.kind === "emerald") {
-            // 綠寶石水花菱形結晶
-            ctx.fillStyle = "#2ee59d";
-            ctx.beginPath();
-            ctx.moveTo(pr.r * 1.5, 0);
-            ctx.lineTo(0, -pr.r * 0.9);
-            ctx.lineTo(-pr.r * 1.3, 0);
-            ctx.lineTo(0, pr.r * 0.9);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#d1fae5";
-            ctx.beginPath();
-            ctx.moveTo(pr.r * 0.8, 0);
-            ctx.lineTo(0, -pr.r * 0.4);
-            ctx.lineTo(-pr.r * 0.5, 0);
-            ctx.lineTo(0, pr.r * 0.4);
-            ctx.closePath();
-            ctx.fill();
+          ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(Math.atan2(pr.vy, pr.vx));
+          ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 2.2; ctx.lineJoin = "round";
+          if (pr.kind === "knife" || pr.kind === "rapier") {
+            ctx.fillStyle = "#e2e8f0"; ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-6, -4); ctx.lineTo(-6, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffd43b"; ctx.fillRect(-12, -2, 6, 4); ctx.strokeRect(-12, -2, 6, 4);
+          } else if (pr.kind === "emerald" || pr.kind === "shard") {
+            ctx.fillStyle = pr.color; ctx.beginPath(); ctx.moveTo(pr.r * 1.5, 0); ctx.lineTo(0, -pr.r * 0.9); ctx.lineTo(-pr.r * 1.3, 0); ctx.lineTo(0, pr.r * 0.9); ctx.closePath(); ctx.fill(); ctx.stroke();
           } else if (pr.kind === "beam") {
-            // 流星指刺貫穿光槍
-            ctx.fillStyle = "#b15eff";
-            ctx.beginPath();
-            ctx.moveTo(26, 0); ctx.lineTo(-22, -9); ctx.lineTo(-14, 0); ctx.lineTo(-22, 9);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#fffdf2";
-            ctx.beginPath();
-            ctx.moveTo(20, 0); ctx.lineTo(-10, -3.5); ctx.lineTo(-10, 3.5);
-            ctx.closePath();
-            ctx.fill();
+            ctx.fillStyle = "#a855f7"; ctx.beginPath(); ctx.moveTo(26, 0); ctx.lineTo(-22, -9); ctx.lineTo(-14, 0); ctx.lineTo(-22, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
           } else if (pr.kind === "tank") {
-            // 枯萎穿心攻擊（迷你履帶骷髏戰車）
-            ctx.fillStyle = "#1e293b";
-            ctx.fillRect(-13, -12, 26, 5);
-            ctx.strokeRect(-13, -12, 26, 5);
-            ctx.fillRect(-13, 7, 26, 5);
-            ctx.strokeRect(-13, 7, 26, 5);
-            ctx.fillStyle = "#2563eb";
-            ctx.beginPath();
-            ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#ffd43b";
-            ctx.beginPath();
-            ctx.arc(2, 0, 6.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#ff1e7a";
-            ctx.fillRect(3, -3.5, 3, 2.5);
-            ctx.fillRect(3, 1, 3, 2.5);
+            ctx.fillStyle = "#1e293b"; ctx.fillRect(-13, -12, 26, 5); ctx.strokeRect(-13, -12, 26, 5); ctx.fillRect(-13, 7, 26, 5); ctx.strokeRect(-13, 7, 26, 5);
+            ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.arc(0, 0, 10.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(2, 0, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           } else {
-            ctx.fillStyle = pr.color;
-            ctx.beginPath();
-            ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#fffdf2";
-            ctx.beginPath();
-            ctx.arc(2, -1, pr.r * 0.4, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.fillStyle = pr.color; ctx.beginPath(); ctx.arc(0, 0, pr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           }
           ctx.restore();
         }
 
         drawPlayerShape();
-
         if (G.primaryStand) {
           const st = STAND_DB[G.primaryStand];
           const sxPos = G.player.x + Math.cos(G.player.angle + 0.72) * 38;
@@ -3466,68 +1785,34 @@
           drawStandShape(st, sxPos, syPos, G.player.angle);
         }
 
-        // 漫畫菱形／星芒粒子
         for (const pt of G.particles) {
-          ctx.save();
-          ctx.translate(pt.x, pt.y);
-          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-          ctx.fillStyle = pt.color;
-          ctx.strokeStyle = "#07050a";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(0, -pt.size * 1.2);
-          ctx.lineTo(pt.size, 0);
-          ctx.lineTo(0, pt.size * 1.2);
-          ctx.lineTo(-pt.size, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
+          ctx.save(); ctx.translate(pt.x, pt.y); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color; ctx.strokeStyle = "#0a070f"; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(0, -pt.size * 1.2); ctx.lineTo(pt.size, 0); ctx.lineTo(0, pt.size * 1.2); ctx.lineTo(-pt.size, 0); ctx.closePath();
+          ctx.fill(); ctx.stroke(); ctx.restore();
         }
 
-        // JOJO 漫畫擬聲詞（雙重粗黑邊＋立體偏移陰影）
         for (const sp of G.sfxPopups) {
-          ctx.save();
-          ctx.translate(sp.x, sp.y);
-          ctx.rotate(sp.rot);
-          ctx.transform(1, 0, -0.18, 1, 0, 0);
-          ctx.scale(sp.scale, sp.scale);
+          ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.rot); ctx.transform(1, 0, -0.18, 1, 0, 0); ctx.scale(sp.scale, sp.scale);
           ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-          ctx.font = '900 17px "Noto Serif TC", "Noto Sans TC", sans-serif';
-          ctx.textAlign = "center";
-          ctx.lineJoin = "round";
-          // 硬陰影層
-          ctx.fillStyle = "#07050a";
-          ctx.fillText(sp.text, 3, 3);
-          // 濃墨描邊層
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = "#07050a";
-          ctx.strokeText(sp.text, 0, 0);
-          // 亮色填滿層
-          ctx.fillStyle = sp.color;
-          ctx.fillText(sp.text, 0, 0);
-          ctx.restore();
+          ctx.font = '900 17px "Noto Serif TC", "Noto Sans TC", sans-serif'; ctx.textAlign = "center"; ctx.lineJoin = "round";
+          ctx.fillStyle = "#0a070f"; ctx.fillText(sp.text, 3, 3);
+          ctx.lineWidth = 5; ctx.strokeStyle = "#0a070f"; ctx.strokeText(sp.text, 0, 0);
+          ctx.fillStyle = sp.color; ctx.fillText(sp.text, 0, 0); ctx.restore();
         }
 
         ctx.restore();
 
-        // 螢幕空間特效：時停羅馬時鐘＆漫畫集中線
-        if (G.timeStop > 0) {
-          drawTimeStopClock(W / 2, H / 2);
-          drawMangaSpeedlines(1, "rgba(255, 212, 59, 0.14)");
-        } else if (G.poseTimer > 0) {
-          drawMangaSpeedlines(1, "rgba(255, 30, 122, 0.2)");
-        } else if (G.combo >= 50) {
-          drawMangaSpeedlines(0.55, "rgba(168, 85, 247, 0.12)");
-        }
+        if (G.timeStop > 0) { drawTimeStopClock(W / 2, H / 2); drawMangaSpeedlines(1, "rgba(180, 115, 0, 0.14)"); }
+        else if (G.timeErase > 0) { drawMangaSpeedlines(1, "rgba(220, 38, 38, 0.24)"); }
+        else if (G.poseTimer > 0) { drawMangaSpeedlines(1, "rgba(255, 23, 119, 0.18)"); }
+        else if (G.combo >= 80) { drawMangaSpeedlines(0.55, "rgba(168, 85, 247, 0.12)"); }
       }
 
       let last = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - last) / 1000);
-        last = now;
-        update(dt);
-        draw();
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        update(dt); draw();
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
