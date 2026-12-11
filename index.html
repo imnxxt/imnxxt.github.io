@@ -4,19 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>JOJO：黃金之波 (GOLDEN WAVE / 黄金の波)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #121018;
-      --ink: #09080c;
-      --panel: rgba(20, 17, 30, 0.92);
+      --bg: #100c1a;
+      --ink: #07050a;
+      --panel: rgba(22, 16, 36, 0.94);
+      --panel-alt: rgba(34, 24, 54, 0.96);
       --gold: #ffd43b;
-      --gold-deep: #f59f00;
-      --magenta: #ff2a85;
-      --cyan: #00e5ff;
-      --violet: #b15eff;
-      --green: #38d9a9;
-      --red: #ff4d4f;
-      --paper: #fffdf5;
+      --gold-bright: #fff1a8;
+      --gold-deep: #d97706;
+      --magenta: #ff1e7a;
+      --cyan: #00f0ff;
+      --violet: #a855f7;
+      --green: #2ee59d;
+      --red: #ff3b5c;
+      --paper: #fffdf2;
     }
 
     * {
@@ -46,34 +51,65 @@
       touch-action: none;
     }
 
+    /* JOJO 經典異色濾鏡層 */
     #colorShiftLayer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 6;
       opacity: 0;
-      transition: opacity 0.18s ease;
+      transition: opacity 0.16s ease;
       mix-blend-mode: exclusion;
-      background: radial-gradient(circle at 50% 50%, #ff2a85, #38d9a9 55%, #ffd43b);
+      background:
+        repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 212, 59, 0.16) 0deg 6deg, transparent 6deg 12deg),
+        radial-gradient(circle at 50% 50%, #ff1e7a, #2ee59d 52%, #ffd43b 85%, #7c3aed);
     }
     #colorShiftLayer.active {
-      opacity: 0.58;
+      opacity: 0.62;
     }
 
+    /* 漫畫外框＋四周暗角與網點裝飾 */
     .manga-frame {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      border: 6px solid #09080c;
-      box-shadow: inset 0 0 0 2px rgba(255, 212, 59, 0.25);
+      border: 8px solid var(--ink);
+      box-shadow:
+        inset 0 0 0 3px var(--gold),
+        inset 0 0 0 6px var(--ink),
+        inset 0 0 90px rgba(7, 5, 10, 0.72);
       z-index: 12;
+    }
+    .manga-frame::before,
+    .manga-frame::after {
+      content: "ゴゴゴ";
+      position: absolute;
+      font-family: "Noto Serif TC", serif;
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: 0.15em;
+      color: rgba(255, 30, 122, 0.24);
+      text-shadow: 2px 2px 0 rgba(7, 5, 10, 0.7);
+      pointer-events: none;
+    }
+    .manga-frame::before {
+      bottom: 92px;
+      right: 18px;
+      transform: rotate(-12deg);
+    }
+    .manga-frame::after {
+      content: "ドドド";
+      top: 175px;
+      left: 16px;
+      color: rgba(168, 85, 247, 0.22);
+      transform: rotate(10deg);
     }
 
     .hud-top {
       position: fixed;
-      top: 12px;
-      left: 14px;
-      right: 14px;
+      top: 14px;
+      left: 16px;
+      right: 16px;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
@@ -85,32 +121,50 @@
     .hud-col {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 9px;
     }
 
+    /* JOJO 漫畫分鏡面板 */
     .comic-box {
       pointer-events: auto;
-      background: var(--panel);
-      border: 3px solid #09080c;
-      box-shadow: 4px 4px 0 #09080c, 0 0 0 1px rgba(255, 212, 59, 0.35);
-      padding: 8px 13px;
-      transform: skewX(-3deg);
+      position: relative;
+      background:
+        radial-gradient(rgba(255, 212, 59, 0.08) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(31, 22, 52, 0.96), rgba(15, 11, 26, 0.95));
+      background-size: 8px 8px, 100% 100%;
+      border: 3px solid var(--ink);
+      box-shadow:
+        5px 5px 0 var(--ink),
+        inset 0 0 0 1.5px rgba(255, 212, 59, 0.45),
+        0 0 18px rgba(0, 0, 0, 0.55);
+      padding: 9px 14px;
+      transform: skewX(-5deg);
+    }
+    .comic-box::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--magenta), var(--cyan));
+      opacity: 0.9;
     }
 
     .comic-box > * {
-      transform: skewX(3deg);
+      transform: skewX(5deg);
     }
 
     .comic-box.danger-pulse {
-      animation: boxShake 0.18s infinite;
+      animation: boxShake 0.16s infinite;
       border-color: var(--red);
-      box-shadow: 4px 4px 0 var(--red);
+      box-shadow: 5px 5px 0 var(--red), 0 0 22px rgba(255, 59, 92, 0.65);
     }
 
     @keyframes boxShake {
-      0%, 100% { transform: skewX(-3deg) translate(0, 0); }
-      25% { transform: skewX(-3deg) translate(-2px, 1px); }
-      75% { transform: skewX(-3deg) translate(2px, -1px); }
+      0%, 100% { transform: skewX(-5deg) translate(0, 0); }
+      25% { transform: skewX(-5deg) translate(-2.5px, 1px); }
+      75% { transform: skewX(-5deg) translate(2.5px, -1px); }
     }
 
     .stat-row {
@@ -118,211 +172,288 @@
       align-items: center;
       gap: 12px;
       font-weight: 900;
-      font-size: 0.85rem;
-      letter-spacing: 0.03em;
+      font-size: 0.86rem;
+      letter-spacing: 0.05em;
       flex-wrap: wrap;
+      text-shadow: 2px 2px 0 var(--ink);
     }
 
     .bar-track {
-      width: 210px;
-      height: 11px;
-      background: #1e1b29;
-      border: 2px solid #09080c;
+      width: 224px;
+      height: 12px;
+      background: #141020;
+      border: 2.5px solid var(--ink);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65), inset 0 2px 4px rgba(0, 0, 0, 0.8);
       margin-top: 5px;
       overflow: hidden;
       position: relative;
+    }
+    .bar-track::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.12) 0px,
+        rgba(255, 255, 255, 0.12) 4px,
+        transparent 4px,
+        transparent 10px
+      );
+      pointer-events: none;
     }
 
     .bar-fill-hp {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #ff4d4f, #ffd43b 65%, #38d9a9);
+      background: linear-gradient(90deg, #ff2a55, #ff9900 45%, #ffd43b 75%, #2ee59d);
       transition: width 0.1s linear;
     }
 
     .bar-fill-sp {
       height: 100%;
       width: 100%;
-      background: linear-gradient(90deg, #00e5ff, #b15eff);
+      background: linear-gradient(90deg, #00f0ff, #7c3aed 65%, #ff1e7a);
       transition: width 0.1s linear;
     }
 
     .bar-fill-overload {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, #ffd43b, #ff2a85);
+      background: linear-gradient(90deg, #ffd43b, #ff1e7a 60%, #ffffff);
       transition: width 0.1s linear;
     }
 
     .stand-slots {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .stand-chip {
-      padding: 3px 10px;
+      padding: 4px 11px;
       font-size: 0.8rem;
       font-weight: 900;
-      border: 2px solid #09080c;
-      background: rgba(255, 255, 255, 0.08);
-      box-shadow: 2px 2px 0 #09080c;
+      letter-spacing: 0.04em;
+      border: 2.5px solid var(--ink);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(0, 0, 0, 0.35));
+      box-shadow: 3px 3px 0 var(--ink);
+      text-shadow: 1.5px 1.5px 0 var(--ink);
     }
 
     .stand-chip.active {
       outline: 2px solid var(--gold);
+      box-shadow: 3px 3px 0 var(--ink), 0 0 12px rgba(255, 212, 59, 0.35);
     }
 
     .btn-jojo {
       pointer-events: auto;
-      background: #231f33;
+      background: linear-gradient(180deg, #32284c, #1d1630);
       color: var(--paper);
-      border: 2px solid #09080c;
-      box-shadow: 2px 2px 0 #09080c;
-      padding: 5px 10px;
-      font-size: 0.76rem;
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 5px 11px;
+      font-size: 0.77rem;
       font-weight: 900;
+      letter-spacing: 0.04em;
       cursor: pointer;
-      transition: transform 0.1s ease, background 0.12s ease;
+      text-shadow: 1px 1px 0 var(--ink);
+      transition: transform 0.08s ease, background 0.12s ease, box-shadow 0.08s ease;
     }
-    .btn-jojo:hover {
-      background: #342e4d;
-      transform: translate(-1px, -1px);
+    .btn-jojo:hover:not(:disabled) {
+      background: linear-gradient(180deg, #4b3872, #2b1f47);
+      border-color: var(--gold);
+      transform: translate(-1.5px, -1.5px);
+      box-shadow: 4.5px 4.5px 0 var(--ink);
+    }
+    .btn-jojo:active:not(:disabled) {
+      transform: translate(1px, 1px);
+      box-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .btn-jojo:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
     .btn-jojo.purge {
-      background: #4a1525;
-      color: #ff9ebb;
+      background: linear-gradient(180deg, #6e1435, #3d0a1e);
+      color: #ffb3cc;
       border-color: var(--magenta);
     }
+    .btn-jojo.purge:hover {
+      background: linear-gradient(180deg, #961a47, #590f2b);
+    }
     .btn-jojo.gold {
-      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
-      color: #09080c;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep));
+      color: var(--ink);
+      text-shadow: none;
+    }
+    .btn-jojo.gold:hover:not(:disabled) {
+      filter: brightness(1.08);
     }
 
     .combo-box {
       text-align: right;
-      min-width: 150px;
+      min-width: 172px;
+      background:
+        repeating-linear-gradient(-30deg, rgba(255, 30, 122, 0.08) 0 6px, transparent 6px 12px),
+        linear-gradient(135deg, rgba(35, 22, 56, 0.96), rgba(14, 10, 24, 0.96));
     }
     .combo-num {
-      font-size: 1.75rem;
+      font-family: "Cinzel", "Noto Sans TC", serif;
+      font-size: 1.9rem;
       font-weight: 900;
       font-style: italic;
       color: var(--gold);
-      text-shadow: 3px 3px 0 #09080c;
-      line-height: 1;
+      text-shadow: 3px 3px 0 var(--ink), 5px 5px 0 var(--magenta);
+      line-height: 1.05;
+      letter-spacing: 0.04em;
     }
     .combo-sfx {
-      font-size: 0.85rem;
+      font-family: "Noto Serif TC", serif;
+      font-size: 0.92rem;
       font-weight: 900;
       color: var(--magenta);
-      letter-spacing: 0.08em;
-      text-shadow: 2px 2px 0 #09080c;
+      letter-spacing: 0.12em;
+      text-shadow: 2px 2px 0 var(--ink);
+      margin-top: 2px;
     }
 
+    /* 底部替身招式列 */
     .hud-bottom {
       position: fixed;
       left: 50%;
       bottom: 14px;
-      transform: translateX(-50%);
+      transform: translateX(-50%) skewX(-4deg);
       display: flex;
-      gap: 7px;
+      gap: 8px;
       align-items: center;
-      background: var(--panel);
-      border: 3px solid #09080c;
-      box-shadow: 5px 5px 0 #09080c;
-      padding: 7px 10px;
+      background:
+        radial-gradient(rgba(255, 212, 59, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(28, 20, 48, 0.96), rgba(12, 9, 22, 0.96));
+      background-size: 8px 8px, 100% 100%;
+      border: 3px solid var(--ink);
+      box-shadow:
+        6px 6px 0 var(--ink),
+        inset 0 0 0 1.5px rgba(255, 212, 59, 0.45);
+      padding: 8px 12px;
       z-index: 18;
-      max-width: calc(100vw - 20px);
+      max-width: calc(100vw - 24px);
       overflow-x: auto;
     }
 
     .skill-btn {
-      min-width: 102px;
-      background: #1b1729;
-      border: 2px solid #09080c;
-      box-shadow: 2px 2px 0 #09080c;
-      padding: 6px 9px;
+      min-width: 112px;
+      position: relative;
+      background: linear-gradient(160deg, #271e3f, #151024);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 6px 10px;
       text-align: left;
       cursor: pointer;
       color: var(--paper);
-      transition: transform 0.1s ease;
+      transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.1s ease;
+    }
+    .skill-btn::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), transparent);
+      opacity: 0.65;
+    }
+    .skill-btn > * {
+      transform: skewX(4deg);
     }
     .skill-btn:hover {
       border-color: var(--gold);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+      box-shadow: 4px 6px 0 var(--ink), 0 0 12px rgba(255, 212, 59, 0.35);
     }
     .skill-key {
       font-size: 0.68rem;
       font-weight: 900;
       color: var(--gold);
+      letter-spacing: 0.05em;
+      text-shadow: 1px 1px 0 var(--ink);
     }
     .skill-title {
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 900;
       margin-top: 2px;
       white-space: nowrap;
+      text-shadow: 1.5px 1.5px 0 var(--ink);
     }
     .skill-status {
-      font-size: 0.68rem;
-      color: #a5b4fc;
-      margin-top: 1px;
+      font-size: 0.69rem;
+      color: #93e8ff;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
+    /* 漫畫台詞提示條 */
     .banner-toast {
       position: fixed;
-      top: 104px;
+      top: 108px;
       left: 50%;
-      transform: translateX(-50%) skewX(-6deg);
-      background: #09080c;
-      border: 2px solid var(--gold);
-      box-shadow: 4px 4px 0 var(--magenta);
-      color: var(--gold);
-      padding: 6px 18px;
-      font-size: 0.86rem;
+      transform: translateX(-50%) skewX(-8deg);
+      background: linear-gradient(90deg, #120c20, #2a1136, #120c20);
+      border: 3px solid var(--gold);
+      box-shadow: 5px 5px 0 var(--magenta), 8px 8px 0 var(--ink);
+      color: var(--gold-bright);
+      padding: 7px 22px;
+      font-size: 0.9rem;
       font-weight: 900;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.07em;
+      text-shadow: 2px 2px 0 var(--ink);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.16s ease;
+      transition: opacity 0.16s ease, transform 0.18s ease;
       z-index: 26;
       white-space: nowrap;
     }
     .banner-toast.show {
       opacity: 1;
+      transform: translateX(-50%) skewX(-8deg) scale(1.03);
     }
 
+    /* 經典 To Be Continued 箭頭橫幅 */
     .tbc-banner {
       position: fixed;
-      bottom: 96px;
-      left: 24px;
-      background: #3d2e14;
-      border: 3px solid #09080c;
-      box-shadow: 5px 5px 0 #09080c;
-      color: #f8e4a0;
-      padding: 8px 20px;
-      font-family: Georgia, serif;
+      bottom: 98px;
+      left: 26px;
+      background: linear-gradient(180deg, #6e5225, #422e12);
+      border: 3px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--ink);
+      color: #fce7a2;
+      padding: 9px 26px 9px 32px;
+      clip-path: polygon(18px 0%, 100% 0%, 96% 100%, 18px 100%, 0% 50%);
+      font-family: "Cinzel", Georgia, serif;
       font-style: italic;
       font-weight: 900;
-      font-size: 1.15rem;
-      letter-spacing: 0.06em;
+      font-size: 1.2rem;
+      letter-spacing: 0.07em;
+      text-shadow: 2px 2px 0 var(--ink);
       z-index: 25;
       pointer-events: none;
       opacity: 0;
-      transform: translateX(-30px);
-      transition: all 0.3s ease;
+      transform: translateX(-42px);
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .tbc-banner.show {
       opacity: 1;
       transform: translateX(0);
     }
 
+    /* 彈窗：白蛇光碟庫＆塔羅牌 */
     .modal-mask {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(9, 8, 12, 0.85);
-      backdrop-filter: blur(4px);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(168, 85, 247, 0.18), rgba(7, 5, 10, 0.9) 75%);
+      backdrop-filter: blur(5px);
       justify-content: center;
       align-items: center;
       padding: 16px;
@@ -334,78 +465,132 @@
 
     .manga-modal {
       width: 100%;
-      max-width: 780px;
+      max-width: 820px;
       max-height: 88vh;
       overflow-y: auto;
-      background: #161324;
-      border: 4px solid #09080c;
-      box-shadow: 8px 8px 0 var(--gold);
-      padding: 20px;
+      background:
+        radial-gradient(rgba(255, 212, 59, 0.07) 1.2px, transparent 1.2px),
+        linear-gradient(160deg, #1f1635, #120d21 75%);
+      background-size: 10px 10px, 100% 100%;
+      border: 4px solid var(--ink);
+      box-shadow:
+        10px 10px 0 var(--gold),
+        14px 14px 0 var(--ink),
+        inset 0 0 0 2px rgba(255, 212, 59, 0.45);
+      padding: 22px;
     }
 
     .modal-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 10px;
-      margin-bottom: 14px;
-      border-bottom: 2px solid rgba(255, 212, 59, 0.3);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 3px solid rgba(255, 212, 59, 0.4);
     }
 
     .modal-h1 {
-      font-size: 1.15rem;
+      font-family: "Noto Serif TC", serif;
+      font-size: 1.25rem;
       font-weight: 900;
       color: var(--gold);
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
+      text-shadow: 2.5px 2.5px 0 var(--ink);
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
     }
 
     .card-disc {
-      background: #201c33;
-      border: 3px solid #09080c;
-      box-shadow: 4px 4px 0 #09080c;
-      padding: 12px;
+      position: relative;
+      background: linear-gradient(155deg, #2a2046, #19132b);
+      border: 3px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      padding: 13px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 11px;
+    }
+    .card-disc::before {
+      content: "DISC";
+      position: absolute;
+      top: 8px;
+      right: 10px;
+      font-family: "Cinzel", serif;
+      font-size: 0.65rem;
+      font-weight: 900;
+      color: rgba(255, 212, 59, 0.35);
+      letter-spacing: 0.14em;
     }
 
     .card-disc h3 {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 900;
       color: var(--cyan);
+      text-shadow: 1.5px 1.5px 0 var(--ink);
     }
 
     .card-disc p {
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      line-height: 1.55;
+      font-size: 0.79rem;
+      color: #dbe4f0;
+      line-height: 1.58;
     }
 
+    /* 華麗塔羅牌卡面 */
     .tarot-card {
-      background: linear-gradient(160deg, #27213d, #151222);
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 28%, rgba(255, 212, 59, 0.16), transparent 60%),
+        linear-gradient(165deg, #332454, #171029 70%, #241438);
       border: 3px solid var(--gold);
-      box-shadow: 5px 5px 0 #09080c;
-      padding: 16px 14px;
+      box-shadow:
+        6px 6px 0 var(--ink),
+        inset 0 0 0 3px var(--ink),
+        inset 0 0 0 5px rgba(255, 212, 59, 0.5);
+      padding: 22px 16px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .tarot-card::before {
+      content: "★ ✦ ★";
+      display: block;
+      font-size: 0.85rem;
+      letter-spacing: 0.35em;
+      color: var(--gold);
+      margin-bottom: 10px;
+      text-shadow: 1.5px 1.5px 0 var(--ink);
+    }
+    .tarot-card::after {
+      content: "ARCANA";
+      display: block;
+      margin-top: 12px;
+      font-family: "Cinzel", serif;
+      font-size: 0.68rem;
+      letter-spacing: 0.28em;
+      color: rgba(255, 212, 59, 0.6);
     }
     .tarot-card:hover {
-      transform: translateY(-4px) scale(1.02);
+      transform: translateY(-6px) scale(1.03);
       border-color: var(--magenta);
+      box-shadow:
+        8px 10px 0 var(--ink),
+        0 0 24px rgba(255, 30, 122, 0.45),
+        inset 0 0 0 3px var(--ink),
+        inset 0 0 0 5px var(--magenta);
     }
 
+    /* 開場與結算全螢幕分鏡 */
     .overlay-full {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 35%, rgba(255, 42, 133, 0.22), rgba(9, 8, 12, 0.96) 70%);
+      background:
+        repeating-conic-gradient(from 0deg at 50% 42%, rgba(255, 212, 59, 0.045) 0deg 4deg, transparent 4deg 10deg),
+        radial-gradient(circle at 50% 36%, rgba(255, 30, 122, 0.28), rgba(16, 10, 28, 0.96) 68%);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -414,40 +599,86 @@
       padding: 24px;
       z-index: 50;
     }
+    .overlay-full::before {
+      content: "ゴゴゴゴゴゴ";
+      position: absolute;
+      top: 10%;
+      left: 8%;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      font-weight: 900;
+      color: rgba(255, 30, 122, 0.22);
+      transform: rotate(-16deg);
+      text-shadow: 4px 4px 0 var(--ink);
+      pointer-events: none;
+    }
+    .overlay-full::after {
+      content: "ドドドドドド";
+      position: absolute;
+      bottom: 12%;
+      right: 8%;
+      font-family: "Noto Serif TC", serif;
+      font-size: clamp(1.8rem, 4vw, 3.2rem);
+      font-weight: 900;
+      color: rgba(0, 240, 255, 0.18);
+      transform: rotate(12deg);
+      text-shadow: 4px 4px 0 var(--ink);
+      pointer-events: none;
+    }
     .overlay-full.hidden {
       display: none;
     }
 
     .title-main {
-      font-size: clamp(2.1rem, 6vw, 3.7rem);
+      font-family: "Noto Serif TC", "Cinzel", serif;
+      font-size: clamp(2.3rem, 6.5vw, 4.2rem);
       font-weight: 900;
-      letter-spacing: 0.08em;
+      font-style: italic;
+      letter-spacing: 0.1em;
       color: var(--gold);
-      text-shadow: 4px 4px 0 #09080c, 7px 7px 0 var(--magenta);
-      margin-bottom: 12px;
+      text-shadow:
+        3px 3px 0 var(--ink),
+        6px 6px 0 var(--magenta),
+        10px 10px 0 var(--ink);
+      margin-bottom: 16px;
+      transform: skewX(-6deg);
     }
 
     .title-desc {
-      max-width: 650px;
-      font-size: 0.9rem;
-      line-height: 1.8;
-      color: #e2e8f0;
-      margin-bottom: 22px;
+      max-width: 680px;
+      font-size: 0.94rem;
+      line-height: 1.85;
+      color: #f1f5f9;
+      background: rgba(16, 12, 28, 0.78);
+      border: 2.5px solid var(--ink);
+      box-shadow: 5px 5px 0 var(--ink), inset 0 0 0 1px rgba(255, 212, 59, 0.35);
+      padding: 16px 22px;
+      margin-bottom: 26px;
+    }
+    .title-desc strong {
+      color: var(--gold);
     }
 
     .cta-big {
-      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
-      color: #09080c;
-      border: 3px solid #09080c;
-      box-shadow: 5px 5px 0 var(--magenta);
-      padding: 13px 36px;
-      font-size: 1.05rem;
+      background: linear-gradient(135deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep));
+      color: var(--ink);
+      border: 3.5px solid var(--ink);
+      box-shadow: 6px 6px 0 var(--magenta), 10px 10px 0 var(--ink);
+      padding: 14px 42px;
+      font-size: 1.12rem;
       font-weight: 900;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.16em;
+      transform: skewX(-8deg);
       cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
     }
     .cta-big:hover {
-      transform: translate(-2px, -2px);
+      transform: skewX(-8deg) translate(-2.5px, -2.5px);
+      box-shadow: 8px 8px 0 var(--cyan), 12px 12px 0 var(--ink);
+    }
+    .cta-big:active {
+      transform: skewX(-8deg) translate(2px, 2px);
+      box-shadow: 3px 3px 0 var(--magenta), 5px 5px 0 var(--ink);
     }
   </style>
 </head>
@@ -1999,140 +2230,351 @@
         updateHud();
       }
 
-      // 繪製街景物件（有清楚的造型辨識）
+      // ============================================================
+      // JOJO 精細美術繪製輔助函式（不更動任何遊戲數值與邏輯）
+      // ============================================================
+      function drawStar5(cx, cy, outerR, innerR, rot = -Math.PI / 2) {
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const a = rot + (i * Math.PI) / 5;
+          if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+          else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        ctx.closePath();
+      }
+
+      function drawGroundShadow(x, y, rx, ry) {
+        ctx.save();
+        ctx.fillStyle = "rgba(5, 3, 10, 0.52)";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 6, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawComicLabel(text, x, y, fill = "#fffdf2", size = 11) {
+        ctx.save();
+        ctx.font = `900 ${size}px "Noto Sans TC", sans-serif`;
+        ctx.textAlign = "center";
+        ctx.lineJoin = "round";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#07050a";
+        ctx.strokeText(text, x, y);
+        ctx.fillStyle = fill;
+        ctx.fillText(text, x, y);
+        ctx.restore();
+      }
+
+      // 繪製精細街景物件（杜王町／歐洲石板街風格）
       function drawProp(pr) {
         ctx.save();
         ctx.translate(pr.x, pr.y);
-        ctx.strokeStyle = "#09080c";
-        ctx.lineWidth = 3;
+        drawGroundShadow(0, 6, 20, 10);
+        ctx.strokeStyle = "#07050a";
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = "round";
 
         if (pr.kind === "街燈") {
-          ctx.fillStyle = "#475569";
-          ctx.fillRect(-4, -18, 8, 26);
-          ctx.strokeRect(-4, -18, 8, 26);
-          ctx.fillStyle = "#ffd43b";
+          // 暖色燈光光暈
+          const glow = ctx.createRadialGradient(0, -24, 3, 0, -24, 52);
+          glow.addColorStop(0, "rgba(255, 224, 102, 0.42)");
+          glow.addColorStop(1, "rgba(255, 224, 102, 0)");
+          ctx.fillStyle = glow;
           ctx.beginPath();
-          ctx.arc(0, -22, 8, 0, Math.PI * 2);
+          ctx.arc(0, -24, 52, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 鑄鐵底座與燈柱
+          ctx.fillStyle = "#334155";
+          ctx.beginPath();
+          ctx.ellipse(0, 8, 11, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#475569";
+          ctx.fillRect(-4, -20, 8, 28);
+          ctx.strokeRect(-4, -20, 8, 28);
+          // 金屬高光線
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-1.5, -18); ctx.lineTo(-1.5, 6);
+          ctx.stroke();
+
+          // 歐風玻璃燈罩
+          ctx.strokeStyle = "#07050a";
+          ctx.lineWidth = 2.6;
+          ctx.fillStyle = "#ffe066";
+          ctx.beginPath();
+          ctx.moveTo(-9, -20); ctx.lineTo(-11, -30); ctx.lineTo(11, -30); ctx.lineTo(9, -20);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 燈頂尖帽
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath();
+          ctx.moveTo(-13, -30); ctx.lineTo(0, -39); ctx.lineTo(13, -30);
+          ctx.closePath();
           ctx.fill();
           ctx.stroke();
         } else if (pr.kind === "長椅") {
-          ctx.fillStyle = "#b45309";
-          ctx.fillRect(-20, -8, 40, 16);
-          ctx.strokeRect(-20, -8, 40, 16);
-          ctx.beginPath();
-          ctx.moveTo(-20, 0); ctx.lineTo(20, 0);
-          ctx.stroke();
+          // 鐵藝側架
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(-23, -11, 5, 22);
+          ctx.strokeRect(-23, -11, 5, 22);
+          ctx.fillRect(18, -11, 5, 22);
+          ctx.strokeRect(18, -11, 5, 22);
+
+          // 三條木板與木紋
+          const woodColors = ["#b45309", "#d97706", "#92400e"];
+          for (let i = 0; i < 3; i++) {
+            ctx.fillStyle = woodColors[i];
+            ctx.fillRect(-20, -10 + i * 7, 40, 6);
+            ctx.strokeRect(-20, -10 + i * 7, 40, 6);
+          }
+          // 鉚釘
+          ctx.fillStyle = "#ffd43b";
+          ctx.fillRect(-17, -8, 2, 2);
+          ctx.fillRect(15, -8, 2, 2);
+          ctx.fillRect(-17, 6, 2, 2);
+          ctx.fillRect(15, 6, 2, 2);
         } else if (pr.kind === "自動販賣機") {
+          // 復古日式販賣機主體
           ctx.fillStyle = "#0284c7";
-          ctx.fillRect(-15, -22, 30, 40);
-          ctx.strokeRect(-15, -22, 30, 40);
+          ctx.fillRect(-17, -25, 34, 44);
+          ctx.strokeRect(-17, -25, 34, 44);
+          // 側邊陰影
+          ctx.fillStyle = "#0369a1";
+          ctx.fillRect(9, -24, 7, 42);
+          // 玻璃陳列窗
           ctx.fillStyle = "#e0f2fe";
-          ctx.fillRect(-10, -16, 20, 14);
-          ctx.strokeRect(-10, -16, 20, 14);
+          ctx.fillRect(-13, -20, 21, 17);
+          ctx.strokeRect(-13, -20, 21, 17);
+          // 彩色飲料罐
+          const cans = ["#ff2a85", "#ffd43b", "#38d9a9", "#a855f7"];
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 4; c++) {
+              ctx.fillStyle = cans[(r * 2 + c) % cans.length];
+              ctx.fillRect(-11 + c * 4.7, -18 + r * 7.5, 3.4, 5.2);
+            }
+          }
+          // 投幣口與取物口
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(-13, 3, 21, 10);
+          ctx.strokeRect(-13, 3, 21, 10);
+          ctx.fillStyle = "#ffd43b";
+          ctx.fillRect(10, -8, 4, 8);
         } else {
-          // 木箱
-          ctx.fillStyle = "#92400e";
-          ctx.fillRect(-15, -15, 30, 30);
-          ctx.strokeRect(-15, -15, 30, 30);
+          // 細節木箱＋鐵角補強
+          ctx.fillStyle = "#9a4f16";
+          ctx.fillRect(-16, -16, 32, 32);
+          ctx.strokeRect(-16, -16, 32, 32);
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(-12, -12, 24, 24);
+          ctx.strokeRect(-12, -12, 24, 24);
+          // 斜撐木條
           ctx.beginPath();
-          ctx.moveTo(-15, -15); ctx.lineTo(15, 15);
-          ctx.moveTo(15, -15); ctx.lineTo(-15, 15);
+          ctx.moveTo(-12, -12); ctx.lineTo(12, 12);
+          ctx.moveTo(12, -12); ctx.lineTo(-12, 12);
           ctx.stroke();
+          // 四角鐵片
+          ctx.fillStyle = "#475569";
+          for (const [cx, cy] of [[-16,-16],[10,-16],[-16,10],[10,10]]) {
+            ctx.fillRect(cx, cy, 6, 6);
+            ctx.strokeRect(cx, cy, 6, 6);
+          }
         }
         ctx.restore();
       }
 
-      // 繪製地面掉落物造型
+      // 繪製地面掉落物（白蛇光碟／甲蟲替身之箭／抽碟器／黃金麵包／石鬼面／金幣）
       function drawPickupShape(it) {
-        const by = Math.sin(it.bob) * 4;
+        const t = performance.now() * 0.004;
+        const by = Math.sin(it.bob) * 4.5;
         ctx.save();
-        ctx.translate(it.x, it.y + by);
-        ctx.strokeStyle = "#09080c";
-        ctx.lineWidth = 2.5;
+        ctx.translate(it.x, it.y);
+        drawGroundShadow(0, 10, 13, 5);
+        ctx.translate(0, by);
+        ctx.strokeStyle = "#07050a";
+        ctx.lineWidth = 2.4;
+        ctx.lineJoin = "round";
 
         if (it.kind === "disc") {
           const st = STAND_DB[it.standId];
-          ctx.fillStyle = st.color;
+          // 外圈精神光環
+          ctx.save();
+          ctx.strokeStyle = st.color;
+          ctx.globalAlpha = 0.55 + Math.sin(t * 2) * 0.25;
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(0, 0, 15, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.arc(0, 0, 20 + Math.sin(t * 2) * 2, 0, Math.PI * 2);
           ctx.stroke();
-          // 光碟內圈與中心孔
-          ctx.strokeStyle = "rgba(255,255,255,0.65)";
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = "#09080c";
-          ctx.beginPath();
-          ctx.arc(0, 0, 4, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.restore();
 
-          ctx.fillStyle = "#fffdf5";
-          ctx.font = "900 11px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(`DISC:${st.name.slice(0, 4)}`, 0, -21);
-        } else if (it.kind === "arrow") {
-          ctx.fillStyle = "#ffd43b";
+          // 白蛇光碟本體（漸層金屬光澤）
+          const grad = ctx.createLinearGradient(-15, -15, 15, 15);
+          grad.addColorStop(0, "#ffffff");
+          grad.addColorStop(0.35, st.color);
+          grad.addColorStop(0.7, st.palette);
+          grad.addColorStop(1, "#1e1b2e");
+          ctx.fillStyle = grad;
           ctx.beginPath();
-          ctx.moveTo(0, -18);
-          ctx.lineTo(10, -2);
-          ctx.lineTo(3, -2);
-          ctx.lineTo(3, 14);
-          ctx.lineTo(-3, 14);
-          ctx.lineTo(-3, -2);
-          ctx.lineTo(-10, -2);
+          ctx.arc(0, 0, 15.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 光碟反光扇區
+          ctx.save();
+          ctx.rotate(t * 0.9);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.42)";
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, 14, -0.35, 0.35);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#ffd43b";
-          ctx.font = "900 11px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("替身之箭", 0, -23);
-        } else if (it.kind === "purge_orb") {
-          // 沙漏／抽碟器造型
-          ctx.fillStyle = "#ff2a85";
           ctx.beginPath();
-          ctx.moveTo(-9, -11); ctx.lineTo(9, -11); ctx.lineTo(0, 0); ctx.lineTo(9, 11); ctx.lineTo(-9, 11); ctx.lineTo(0, 0);
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, 14, Math.PI - 0.35, Math.PI + 0.35);
           ctx.closePath();
           ctx.fill();
-          ctx.stroke();
-          ctx.fillStyle = "#ff9ebb";
-          ctx.font = "900 10px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("抽碟器", 0, -17);
-        } else if (it.kind === "bread") {
-          // 黃金麵包造型
-          ctx.fillStyle = "#f59f00";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, 12, 8, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(-5, -5); ctx.lineTo(-5, 5);
-          ctx.moveTo(4, -5); ctx.lineTo(4, 5);
-          ctx.stroke();
-        } else if (it.kind === "stone_mask") {
-          // 石鬼面造型
+          ctx.restore();
+
+          // 內銀環與中心孔
           ctx.fillStyle = "#e2e8f0";
           ctx.beginPath();
-          ctx.moveTo(-9, -12); ctx.lineTo(9, -12); ctx.lineTo(7, 11); ctx.lineTo(0, 14); ctx.lineTo(-7, 11);
+          ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#07050a";
+          ctx.beginPath();
+          ctx.arc(0, 0, 3.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawComicLabel(`DISC:${st.name.slice(0, 4)}`, 0, -23, st.color, 11);
+        } else if (it.kind === "arrow") {
+          // 鎮魂曲甲蟲替身之箭＋神聖金光
+          const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 28);
+          glow.addColorStop(0, "rgba(255, 212, 59, 0.65)");
+          glow.addColorStop(1, "rgba(255, 42, 133, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 28, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.rotate(Math.sin(t) * 0.12);
+          const ag = ctx.createLinearGradient(-10, -20, 10, 18);
+          ag.addColorStop(0, "#fff3b0");
+          ag.addColorStop(0.5, "#ffd43b");
+          ag.addColorStop(1, "#b45309");
+          ctx.fillStyle = ag;
+          ctx.beginPath();
+          ctx.moveTo(0, -21);
+          ctx.lineTo(12, -2);
+          ctx.lineTo(5, -5);
+          ctx.lineTo(4, 15);
+          ctx.lineTo(0, 19);
+          ctx.lineTo(-4, 15);
+          ctx.lineTo(-5, -5);
+          ctx.lineTo(-12, -2);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = "#09080c";
-          ctx.fillRect(-5, -4, 3, 4);
-          ctx.fillRect(2, -4, 3, 4);
-          ctx.fillRect(-3, 4, 6, 3);
-        } else {
-          // 金幣造型（帶￥標記）
-          ctx.fillStyle = "#ffd43b";
+
+          // 箭頭甲蟲浮雕與中孔
+          ctx.fillStyle = "#ff1e7a";
           ctx.beginPath();
-          ctx.arc(0, 0, 8.5, 0, Math.PI * 2);
+          ctx.ellipse(0, -7, 3.2, 4.8, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = "#09080c";
-          ctx.font = "900 9px sans-serif";
+
+          drawComicLabel("★ 替身之箭 ★", 0, -26, "#ffd43b", 11);
+        } else if (it.kind === "purge_orb") {
+          // 白蛇抽碟核心（洋紅能量沙漏）
+          ctx.fillStyle = "rgba(255, 30, 122, 0.25)";
+          ctx.beginPath();
+          ctx.arc(0, 0, 16, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#ff1e7a";
+          ctx.beginPath();
+          ctx.moveTo(-10, -12); ctx.lineTo(10, -12); ctx.lineTo(2, 0); ctx.lineTo(10, 12); ctx.lineTo(-10, 12); ctx.lineTo(-2, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#fffdf2";
+          ctx.beginPath();
+          ctx.arc(0, 0, 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          drawComicLabel("抽碟器", 0, -18, "#ff9ebb", 10);
+        } else if (it.kind === "bread") {
+          // 酥脆黃金麵包
+          const bg = ctx.createLinearGradient(0, -9, 0, 9);
+          bg.addColorStop(0, "#ffe066");
+          bg.addColorStop(0.55, "#f59f00");
+          bg.addColorStop(1, "#9a4f16");
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 13.5, 8.5, -0.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // 刀口紋路
+          ctx.strokeStyle = "#fff3bf";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-6, -5); ctx.lineTo(-3, 4);
+          ctx.moveTo(0, -6); ctx.lineTo(3, 4);
+          ctx.moveTo(6, -5); ctx.lineTo(8, 3);
+          ctx.stroke();
+        } else if (it.kind === "stone_mask") {
+          // 幻影血脈石鬼面
+          ctx.fillStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.moveTo(-10, -13); ctx.lineTo(10, -13); ctx.lineTo(11, 2); ctx.lineTo(6, 13); ctx.lineTo(0, 16); ctx.lineTo(-6, 13); ctx.lineTo(-11, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // 石雕陰影與紋路
+          ctx.fillStyle = "#94a3b8";
+          ctx.beginPath();
+          ctx.moveTo(0, -12); ctx.lineTo(9, -12); ctx.lineTo(9, 2); ctx.lineTo(0, 14);
+          ctx.closePath();
+          ctx.fill();
+          // 眼孔與獠牙
+          ctx.fillStyle = "#07050a";
+          ctx.beginPath();
+          ctx.moveTo(-7, -4); ctx.lineTo(-2, -2); ctx.lineTo(-6, 1); ctx.closePath();
+          ctx.moveTo(7, -4); ctx.lineTo(2, -2); ctx.lineTo(6, 1); ctx.closePath();
+          ctx.fill();
+          // 額頭艾哲紅石微光
+          ctx.fillStyle = "#ff1e7a";
+          ctx.beginPath();
+          ctx.arc(0, -8, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+          // 尖牙
+          ctx.fillStyle = "#fffdf2";
+          ctx.fillRect(-4, 6, 2.2, 4);
+          ctx.fillRect(1.8, 6, 2.2, 4);
+          drawComicLabel("石鬼面", 0, -19, "#f8fafc", 10);
+        } else {
+          // 財團金幣
+          const cg = ctx.createRadialGradient(-3, -3, 1, 0, 0, 10);
+          cg.addColorStop(0, "#fff3b0");
+          cg.addColorStop(0.5, "#ffd43b");
+          cg.addColorStop(1, "#d97706");
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.strokeStyle = "#b45309";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 6.8, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#07050a";
+          ctx.font = "900 10px sans-serif";
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           ctx.fillText("￥", 0, 0.5);
@@ -2140,196 +2582,617 @@
         ctx.restore();
       }
 
-      // 繪製敵人造型（雜魚、菁英、Boss）
+      // 繪製敵人造型（JOJO 街頭不良／替身刺客菁英／替身使者首領）
       function drawEnemyShape(e) {
+        const t = performance.now() * 0.006;
         ctx.save();
         ctx.translate(e.x, e.y);
+        drawGroundShadow(0, e.radius * 0.4, e.radius * 1.1, e.radius * 0.55);
+
+        // 首領威壓氣場
+        if (e.isBoss) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(255, 30, 122, 0.72)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([10, 6]);
+          ctx.rotate(t * 0.6);
+          ctx.beginPath();
+          ctx.arc(0, 0, e.radius + 11 + Math.sin(t * 2) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
         const ang = Math.atan2(G.player.y - e.y, G.player.x - e.x);
         ctx.rotate(ang);
-
-        ctx.strokeStyle = "#09080c";
-        ctx.lineWidth = e.isBoss ? 4 : 2.8;
+        ctx.strokeStyle = "#07050a";
+        ctx.lineWidth = e.isBoss ? 3.6 : 2.6;
+        ctx.lineJoin = "round";
 
         if (e.isBoss) {
-          // 替身使者首領：披風＋皇冠頭飾＋雙肩甲
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#9d174d";
+          // 首領飄逸紅黑披風
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#701a45";
           ctx.beginPath();
-          ctx.moveTo(-28, -22); ctx.lineTo(14, -26); ctx.lineTo(24, 0); ctx.lineTo(14, 26); ctx.lineTo(-28, 22);
+          ctx.moveTo(-34, -24);
+          ctx.quadraticCurveTo(-40, 0, -34, 24);
+          ctx.lineTo(10, 28);
+          ctx.lineTo(22, 0);
+          ctx.lineTo(10, -28);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : e.color;
+          // 金色肩甲（左右對稱）
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#ffd43b";
           ctx.beginPath();
-          ctx.arc(0, 0, 22, 0, Math.PI * 2);
+          ctx.ellipse(-2, -23, 12, 8, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(-2, 23, 12, 8, 0.3, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
 
-          // 金色皇冠
+          // 首領本體與臉部
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#ff1e7a";
+          ctx.beginPath();
+          ctx.arc(2, 0, 20, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 荒木風格金髮與王冠
           ctx.fillStyle = "#ffd43b";
           ctx.beginPath();
-          ctx.moveTo(8, -12); ctx.lineTo(22, -16); ctx.lineTo(18, 0); ctx.lineTo(22, 16); ctx.lineTo(8, 12);
+          ctx.moveTo(4, -15);
+          ctx.lineTo(24, -18);
+          ctx.lineTo(17, -6);
+          ctx.lineTo(26, 0);
+          ctx.lineTo(17, 6);
+          ctx.lineTo(24, 18);
+          ctx.lineTo(4, 15);
           ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 綠色額頭心形飾紋（DIO 致敬）
+          ctx.fillStyle = "#2ee59d";
+          ctx.beginPath();
+          ctx.arc(14, 0, 4, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         } else if (e.isElite) {
-          // 菁英怪：尖刺肩甲＋突擊頭盔
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#b45309";
+          // 菁英替身刺客：尖刺戰甲＋紅圍巾
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#9a3412";
           ctx.beginPath();
-          ctx.moveTo(-14, -22); ctx.lineTo(8, -14); ctx.lineTo(8, 14); ctx.lineTo(-14, 22);
+          ctx.moveTo(-18, -24);
+          ctx.lineTo(10, -15);
+          ctx.lineTo(14, 0);
+          ctx.lineTo(10, 15);
+          ctx.lineTo(-18, 24);
+          ctx.lineTo(-11, 0);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : e.color;
-          ctx.beginPath();
-          ctx.arc(2, 0, e.radius * 0.85, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-
+          // 肩刺
           ctx.fillStyle = "#ffd43b";
           ctx.beginPath();
-          ctx.moveTo(12, -5); ctx.lineTo(25, 0); ctx.lineTo(12, 5);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          // 街頭雜魚：雙肩＋墨鏡/頭巾
-          ctx.fillStyle = e.flash > 0 ? "#ffffff" : e.color;
-          ctx.beginPath();
-          ctx.ellipse(-2, 0, e.radius * 0.85, e.radius * 1.15, 0, 0, Math.PI * 2);
+          ctx.moveTo(-8, -22); ctx.lineTo(-2, -31); ctx.lineTo(4, -18); ctx.closePath();
+          ctx.moveTo(-8, 22); ctx.lineTo(-2, 31); ctx.lineTo(4, 18); ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // 墨鏡/眼神光
-          ctx.fillStyle = "#ff4d4f";
-          ctx.fillRect(6, -7, 5, 5);
-          ctx.fillRect(6, 2, 5, 5);
+          // 頭盔本體
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#f59f00";
+          ctx.beginPath();
+          ctx.arc(2, 0, e.radius * 0.78, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 護目鏡與尖角
+          ctx.fillStyle = "#07050a";
+          ctx.fillRect(8, -9, 6, 18);
+          ctx.fillStyle = "#00f0ff";
+          ctx.fillRect(10, -7, 3, 5);
+          ctx.fillRect(10, 2, 3, 5);
+        } else {
+          // 街頭雜魚：寬肩夾克＋墨鏡＋飛機頭
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#334155";
+          ctx.beginPath();
+          ctx.ellipse(-3, 0, e.radius * 0.8, e.radius * 1.18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 內襯衣領
+          ctx.fillStyle = e.flash > 0 ? "#ffffff" : "#94a3b8";
+          ctx.beginPath();
+          ctx.arc(2, 0, e.radius * 0.65, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 飛機頭深藍髮型
+          ctx.fillStyle = "#1e1b4b";
+          ctx.beginPath();
+          ctx.ellipse(-3, 0, 9, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 兇惡墨鏡紅光
+          ctx.fillStyle = "#07050a";
+          ctx.fillRect(7, -8, 5, 16);
+          ctx.fillStyle = "#ff3b5c";
+          ctx.fillRect(8.5, -6.5, 2.5, 4);
+          ctx.fillRect(8.5, 2.5, 2.5, 4);
         }
         ctx.restore();
 
-        // 血條
-        const bw = e.radius * 2.2;
-        ctx.fillStyle = "#09080c";
-        ctx.fillRect(e.x - bw / 2, e.y - e.radius - 11, bw, 5);
-        ctx.fillStyle = e.isBoss ? "#ff2a85" : (e.isElite ? "#ffd43b" : "#ff4d4f");
-        ctx.fillRect(e.x - bw / 2, e.y - e.radius - 11, bw * Math.max(0, e.hp / e.maxHp), 5);
+        // 精緻漫畫風血條
+        const bw = e.radius * 2.4;
+        const bh = e.isBoss ? 8 : 5.5;
+        const bx = e.x - bw / 2;
+        const by = e.y - e.radius - 14;
+        ctx.fillStyle = "#07050a";
+        ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+        ctx.fillStyle = "#261e38";
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = e.isBoss ? "#ff1e7a" : (e.isElite ? "#ffd43b" : "#ff3b5c");
+        ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
 
         if (e.isBoss) {
-          ctx.fillStyle = "#ffd43b";
-          ctx.font = "900 12px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("★ 替身使者首領 ★", e.x, e.y - e.radius - 16);
+          drawComicLabel("★ 替身使者首領 ★", e.x, by - 6, "#ffd43b", 12);
         } else if (e.stun > 0) {
-          ctx.fillStyle = "#ffd43b";
-          ctx.font = "900 11px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("威壓定身!", e.x, e.y - e.radius - 15);
+          // 暈眩漫畫星環
+          ctx.save();
+          ctx.translate(e.x, e.y - e.radius - 8);
+          for (let i = 0; i < 3; i++) {
+            const a = t * 2.5 + (i * Math.PI * 2) / 3;
+            ctx.fillStyle = "#ffd43b";
+            drawStar5(Math.cos(a) * 14, Math.sin(a) * 4, 4.5, 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          drawComicLabel("威壓定身!", e.x, by - 5, "#ffd43b", 10);
         }
       }
 
-      // 繪製替身立體造型
+      // 繪製五款 JOJO 專屬精細替身造型＋鎮魂曲光環＋歐拉連打拳影
       function drawStandShape(st, x, y, angle) {
+        const t = performance.now() * 0.008;
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(angle);
-        ctx.strokeStyle = "#09080c";
-        ctx.lineWidth = 3;
 
-        // 替身精神光環
-        ctx.strokeStyle = st.color;
-        ctx.lineWidth = 2;
+        // 替身靈體外圍波動光環
+        const aura = ctx.createRadialGradient(0, 0, 6, 0, 0, G.requiem ? 38 : 30);
+        aura.addColorStop(0, st.color + "88");
+        aura.addColorStop(0.65, st.palette + "33");
+        aura.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(0, 0, G.requiem ? 25 : 21, 0, Math.PI * 2);
-        ctx.stroke();
-
-        // 替身雙肩甲
-        ctx.fillStyle = st.palette;
-        ctx.strokeStyle = "#09080c";
-        ctx.lineWidth = 2.8;
-        ctx.beginPath();
-        ctx.moveTo(-10, -20); ctx.lineTo(6, -13); ctx.lineTo(6, 13); ctx.lineTo(-10, 20);
-        ctx.closePath();
+        ctx.arc(0, 0, G.requiem ? 38 : 30, 0, Math.PI * 2);
         ctx.fill();
-        ctx.stroke();
 
-        // 替身軀幹與頭盔
-        ctx.fillStyle = st.color;
-        ctx.beginPath();
-        ctx.arc(0, 0, 13, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        // 替身頭冠/角飾
-        ctx.fillStyle = "#ffd43b";
-        ctx.beginPath();
-        ctx.moveTo(8, -5); ctx.lineTo(20, 0); ctx.lineTo(8, 5);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // 連打時伸出殘影拳頭
-        if (G.rushAnim > 0) {
-          const ext = Math.sin((G.rushAnim / 0.14) * Math.PI) * 28;
-          ctx.fillStyle = "#fffdf5";
+        // 鎮魂曲神聖星環
+        if (G.requiem) {
+          ctx.save();
+          ctx.rotate(t * 0.7);
+          ctx.strokeStyle = "#ffd43b";
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([6, 4]);
           ctx.beginPath();
-          ctx.arc(14 + ext, -9, 6, 0, Math.PI * 2);
-          ctx.arc(14 + ext * 0.8, 9, 6, 0, Math.PI * 2);
+          ctx.arc(0, 0, 29, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#ffd43b";
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            drawStar5(Math.cos(a) * 29, Math.sin(a) * 29, 5, 2.2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        ctx.rotate(angle);
+        ctx.strokeStyle = "#07050a";
+        ctx.lineWidth = 2.6;
+        ctx.lineJoin = "round";
+
+        // 連打時爆發多層殘影拳雨（オラオラ／無駄無駄）
+        if (G.rushAnim > 0) {
+          const pProg = Math.sin((G.rushAnim / 0.14) * Math.PI);
+          for (let i = 0; i < 6; i++) {
+            const side = i % 2 === 0 ? -1 : 1;
+            const ext = 16 + pProg * (26 + (i % 3) * 14);
+            const spread = side * (7 + (i * 3.2));
+            ctx.save();
+            ctx.globalAlpha = 0.85 - i * 0.1;
+            // 拳風速度線
+            ctx.strokeStyle = st.color;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(8, spread * 0.5);
+            ctx.lineTo(ext - 4, spread);
+            ctx.stroke();
+            // 拳頭
+            ctx.fillStyle = i < 2 ? "#fffdf2" : st.color;
+            ctx.strokeStyle = "#07050a";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.arc(ext, spread, 6.5 - i * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        // 各替身專屬精細外觀
+        if (st.id === "star") {
+          // 白金之星：飄逸黑髮＋青金圍巾＋紫色肌肉肩甲＋金頭帶
+          ctx.fillStyle = "#18122b";
+          ctx.beginPath();
+          ctx.moveTo(-8, -11); ctx.lineTo(-24, -14); ctx.lineTo(-18, -5); ctx.lineTo(-27, 0); ctx.lineTo(-18, 5); ctx.lineTo(-24, 14); ctx.lineTo(-8, 11);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 肩甲與圍巾
+          ctx.fillStyle = "#38d9a9";
+          ctx.beginPath();
+          ctx.ellipse(-2, -16, 10, 6.5, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(-2, 16, 10, 6.5, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 紫色本體頭部
+          ctx.fillStyle = "#b15eff";
+          ctx.beginPath();
+          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 金色額帶與正中星飾
+          ctx.fillStyle = "#ffd43b";
+          ctx.fillRect(7, -11, 4.5, 22);
+          ctx.strokeRect(7, -11, 4.5, 22);
+          ctx.fillStyle = "#fffdf2";
+          ctx.beginPath();
+          ctx.arc(11.5, 0, 2.8, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (st.id === "world") {
+          // 世界 (THE WORLD)：背後雙氧氣瓶＋金色法老王冠頭盔＋綠色愛心飾紋
+          ctx.fillStyle = "#d4d4d8";
+          ctx.fillRect(-17, -10, 9, 7);
+          ctx.strokeRect(-17, -10, 9, 7);
+          ctx.fillRect(-17, 3, 9, 7);
+          ctx.strokeRect(-17, 3, 9, 7);
+
+          // 金色寬肩甲
+          ctx.fillStyle = "#f59f00";
+          ctx.beginPath();
+          ctx.moveTo(-8, -20); ctx.lineTo(8, -14); ctx.lineTo(8, 14); ctx.lineTo(-8, 20);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 金色頭盔（心形輪廓）
+          ctx.fillStyle = "#ffd43b";
+          ctx.beginPath();
+          ctx.moveTo(-10, -12); ctx.lineTo(6, -15); ctx.lineTo(17, 0); ctx.lineTo(6, 15); ctx.lineTo(-10, 12);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 經典綠色心形徽章與紅眼
+          ctx.fillStyle = "#2ee59d";
+          ctx.beginPath();
+          ctx.arc(10, 0, 4.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (st.id === "killer") {
+          // 殺手皇后：粉白貓耳＋金骷髏肩飾＋銳利貓眼
+          ctx.fillStyle = "#fbcfe8";
+          ctx.beginPath();
+          ctx.ellipse(-2, -16, 9, 6, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(-2, 16, 9, 6, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 粉紅貓頭本體
+          ctx.fillStyle = "#ff6eb4";
+          ctx.beginPath();
+          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 尖立貓耳
+          ctx.fillStyle = "#ff2a85";
+          ctx.beginPath();
+          ctx.moveTo(-2, -10); ctx.lineTo(-12, -18); ctx.lineTo(5, -13); ctx.closePath();
+          ctx.moveTo(-2, 10); ctx.lineTo(-12, 18); ctx.lineTo(5, 13); ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 金色圓點飾與冷酷貓眼
+          ctx.fillStyle = "#ffd43b";
+          ctx.beginPath();
+          ctx.arc(9, -4.5, 2.5, 0, Math.PI * 2);
+          ctx.arc(9, 4.5, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (st.id === "hierophant") {
+          // 綠色法皇：翡翠瓜紋裝甲＋銀白條紋＋金色護目眼
+          // 飄逸結界絲線
+          ctx.strokeStyle = "#38d9a9";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-10, -8); ctx.quadraticCurveTo(-22, -14 + Math.sin(t) * 5, -28, -6);
+          ctx.moveTo(-10, 8); ctx.quadraticCurveTo(-22, 14 - Math.sin(t) * 5, -28, 6);
+          ctx.stroke();
+
+          ctx.strokeStyle = "#07050a";
+          ctx.lineWidth = 2.5;
+          // 銀白肩甲
+          ctx.fillStyle = "#e2e8f0";
+          ctx.beginPath();
+          ctx.moveTo(-7, -18); ctx.lineTo(7, -12); ctx.lineTo(7, 12); ctx.lineTo(-7, 18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 翡翠綠本體
+          ctx.fillStyle = "#2ee59d";
+          ctx.beginPath();
+          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 瓜紋格線＋金眼
+          ctx.strokeStyle = "#065f46";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-9, 0); ctx.lineTo(13, 0);
+          ctx.moveTo(2, -12); ctx.lineTo(2, 12);
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffd43b";
+          ctx.strokeStyle = "#07050a";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(9, -4.5, 3, 2, 0.2, 0, Math.PI * 2);
+          ctx.ellipse(9, 4.5, 3, 2, -0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // 轟炸空間 (THE HAND)：藍白裝甲＋側臉馬眼罩＋發光削去右手
+          ctx.fillStyle = "#0284c7";
+          ctx.beginPath();
+          ctx.moveTo(-8, -19); ctx.lineTo(7, -13); ctx.lineTo(7, 13); ctx.lineTo(-8, 19);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 白色頭盔＋藍色中線
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.arc(2, 0, 12.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // 招牌兩側藍色眼罩片
+          ctx.fillStyle = "#00e5ff";
+          ctx.fillRect(4, -14, 11, 4);
+          ctx.strokeRect(4, -14, 11, 4);
+          ctx.fillRect(4, 10, 11, 4);
+          ctx.strokeRect(4, 10, 11, 4);
+
+          // 發光削去右手掌
+          ctx.fillStyle = "#ffd43b";
+          ctx.beginPath();
+          ctx.arc(14, 11, 5.5, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
+
         ctx.restore();
       }
 
-      // 繪製玩家本體造型
+      // 繪製主角本體（JOJO 承太郎／喬魯諾風格高領披風＋波紋電流＋站姿聚光燈）
       function drawPlayerShape() {
         const p = G.player;
+        const t = performance.now() * 0.01;
         ctx.save();
         ctx.translate(p.x, p.y);
-        if (G.poseTimer > 0) {
-          ctx.scale(1.22, 0.88);
-        }
-        ctx.rotate(p.angle);
+        drawGroundShadow(0, 6, 20, 11);
 
+        // JOJO 站姿聚光燈與粉金威壓波
+        if (G.poseTimer > 0) {
+          const spotlight = ctx.createRadialGradient(0, 0, 8, 0, 0, 85);
+          spotlight.addColorStop(0, "rgba(255, 30, 122, 0.55)");
+          spotlight.addColorStop(0.6, "rgba(255, 212, 59, 0.25)");
+          spotlight.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = spotlight;
+          ctx.beginPath();
+          ctx.arc(0, 0, 85, 0, Math.PI * 2);
+          ctx.fill();
+          drawComicLabel("ゴゴゴ", -28, -26, "#ff1e7a", 13);
+          drawComicLabel("ゴゴゴ", 28, -22, "#ffd43b", 13);
+        }
+
+        // 雙替身共鳴融合雙色螺旋光環
+        if (G.fused && G.primaryStand && G.subStand) {
+          ctx.save();
+          ctx.rotate(t * 0.9);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = STAND_DB[G.primaryStand].color;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.radius + 11, 0, Math.PI);
+          ctx.stroke();
+          ctx.strokeStyle = STAND_DB[G.subStand].color;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.radius + 11, Math.PI, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 無替身狀態：黃金波紋疾走電流環
         if (!G.primaryStand) {
-          ctx.strokeStyle = "rgba(255, 212, 59, 0.72)";
+          ctx.save();
+          ctx.strokeStyle = "#ffd43b";
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(0, 0, p.radius + 7 + Math.sin(performance.now() * 0.015) * 3, 0, Math.PI * 2);
+          const segs = 18;
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2 + t * 0.6;
+            const r = p.radius + 8 + Math.sin(i * 3 + t * 2) * 3.5;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 無敵殘影光環
+        if (G.invuln > 0) {
+          ctx.strokeStyle = "rgba(0, 240, 255, 0.8)";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.radius + 6, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        // 披風/衣領輪廓
-        ctx.fillStyle = G.primaryStand ? "#5b21b6" : "#d97706";
-        ctx.strokeStyle = "#09080c";
+        if (G.poseTimer > 0) {
+          ctx.scale(1.24, 0.88);
+        }
+        ctx.rotate(p.angle);
+        ctx.strokeStyle = "#07050a";
         ctx.lineWidth = 3;
+        ctx.lineJoin = "round";
+
+        // 飄動長大衣下擺與高聳衣領
+        ctx.fillStyle = G.primaryStand ? "#2e1065" : "#92400e";
         ctx.beginPath();
-        ctx.moveTo(-18, -16); ctx.lineTo(4, -12); ctx.lineTo(4, 12); ctx.lineTo(-18, 16);
+        ctx.moveTo(-22, -16);
+        ctx.quadraticCurveTo(-26, 0, -22, 16);
+        ctx.lineTo(6, 15);
+        ctx.lineTo(10, 0);
+        ctx.lineTo(6, -15);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
-        // 角色頭部與髮型/帽沿
-        ctx.fillStyle = G.invuln > 0 ? "#00e5ff" : "#fde68a";
+        // 招牌金色領鍊
+        ctx.strokeStyle = "#ffd43b";
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.arc(2, 0, 13, 0, Math.PI * 2);
+        ctx.moveTo(2, -12);
+        ctx.quadraticCurveTo(9, 0, 2, 12);
+        ctx.stroke();
+
+        // 主角臉部／頭部
+        ctx.strokeStyle = "#07050a";
+        ctx.lineWidth = 2.8;
+        ctx.fillStyle = G.invuln > 0 ? "#99f6e4" : "#fde68a";
+        ctx.beginPath();
+        ctx.arc(3, 0, 12.5, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
 
-        // 前指/拳頭方向指示
+        // 承太郎風格黑帽融髮＋金色帽徽
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(-1, 0, 12, Math.PI * 0.42, Math.PI * 1.58);
+        ctx.lineTo(11, -7);
+        ctx.lineTo(11, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd43b";
+        ctx.fillRect(3, -3.5, 5, 7);
+        ctx.strokeRect(3, -3.5, 5, 7);
+
+        // 招牌前指黃金箭頭（手指指向敵人）
         ctx.fillStyle = "#ffd43b";
         ctx.beginPath();
-        ctx.moveTo(p.radius + 11, 0);
-        ctx.lineTo(p.radius - 1, -6);
-        ctx.lineTo(p.radius - 1, 6);
+        ctx.moveTo(p.radius + 13, 0);
+        ctx.lineTo(p.radius + 1, -6.5);
+        ctx.lineTo(p.radius + 3, 0);
+        ctx.lineTo(p.radius + 1, 6.5);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 繪製時停巨大羅馬數字時鐘領域
+      function drawTimeStopClock(cx, cy) {
+        const t = performance.now() * 0.001;
+        ctx.save();
+        ctx.translate(cx, cy);
+        const r = Math.min(W, H) * 0.42;
+
+        ctx.strokeStyle = "rgba(255, 212, 59, 0.34)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.setLineDash([12, 8]);
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        const romans = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+        ctx.fillStyle = "rgba(255, 212, 59, 0.42)";
+        ctx.font = '900 18px "Cinzel", Georgia, serif';
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i < 12; i++) {
+          const a = (i * Math.PI) / 6 - Math.PI / 2;
+          ctx.fillText(romans[i], Math.cos(a) * (r * 0.92), Math.sin(a) * (r * 0.92));
+        }
+
+        // 靜止的時針與分針
+        ctx.strokeStyle = "rgba(255, 212, 59, 0.48)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(-Math.PI / 3) * r * 0.52, Math.sin(-Math.PI / 3) * r * 0.52);
+        ctx.stroke();
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(Math.PI / 6 + Math.sin(t) * 0.01) * r * 0.74, Math.sin(Math.PI / 6 + Math.sin(t) * 0.01) * r * 0.74);
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 繪製螢幕邊緣漫畫集中線（高連擊／時停／站姿觸發）
+      function drawMangaSpeedlines(intensity, color) {
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        const maxR = Math.hypot(W, H) * 0.6;
+        const innerR = Math.min(W, H) * (0.43 - intensity * 0.06);
+        const count = 44;
+        const rot = performance.now() * 0.002;
+        ctx.fillStyle = color;
+        for (let i = 0; i < count; i++) {
+          const a = (i / count) * Math.PI * 2 + rot;
+          const jitter = ((i * 37) % 10) * 8;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(a) * (innerR + jitter), Math.sin(a) * (innerR + jitter));
+          ctx.lineTo(Math.cos(a - 0.018) * maxR, Math.sin(a - 0.018) * maxR);
+          ctx.lineTo(Math.cos(a + 0.018) * maxR, Math.sin(a + 0.018) * maxR);
+          ctx.closePath();
+          ctx.fill();
+        }
         ctx.restore();
       }
 
       function draw() {
+        const now = performance.now();
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = "#171422";
+
+        // 競技場底色（時停時轉為深藍金調）
+        ctx.fillStyle = G.timeStop > 0 ? "#0e1326" : "#151024";
         ctx.fillRect(0, 0, W, H);
 
         const sx = (Math.random() - 0.5) * G.shake;
@@ -2337,13 +3200,23 @@
         ctx.save();
         ctx.translate(W / 2 - G.player.x + sx, H / 2 - G.player.y + sy);
 
+        // 杜王町／開羅風格棋盤石板格線
         const tile = 90;
         const x0 = Math.floor((G.player.x - W / 2) / tile) * tile;
         const x1 = G.player.x + W / 2 + tile;
         const y0 = Math.floor((G.player.y - H / 2) / tile) * tile;
         const y1 = G.player.y + H / 2 + tile;
 
-        ctx.strokeStyle = G.timeStop > 0 ? "rgba(255, 212, 59, 0.25)" : "rgba(255, 255, 255, 0.06)";
+        for (let x = x0; x <= x1; x += tile) {
+          for (let y = y0; y <= y1; y += tile) {
+            if (((Math.floor(x / tile) + Math.floor(y / tile)) & 1) === 0) {
+              ctx.fillStyle = G.timeStop > 0 ? "rgba(255, 212, 59, 0.035)" : "rgba(168, 85, 247, 0.045)";
+              ctx.fillRect(x, y, tile, tile);
+            }
+          }
+        }
+
+        ctx.strokeStyle = G.timeStop > 0 ? "rgba(255, 212, 59, 0.24)" : "rgba(255, 255, 255, 0.065)";
         ctx.lineWidth = 1.5;
         for (let x = x0; x <= x1; x += tile) {
           ctx.beginPath();
@@ -2358,72 +3231,228 @@
           ctx.stroke();
         }
 
+        // 中央廣場喬斯達星紋地磚＋黃金斑馬線
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 212, 59, 0.24)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 175, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255, 212, 59, 0.09)";
+        drawStar5(0, 0, 115, 48);
+        ctx.fill();
+        ctx.stroke();
+
         ctx.fillStyle = "rgba(255, 212, 59, 0.14)";
         for (let i = -3; i <= 3; i++) {
           ctx.fillRect(-140, i * 48 - 10, 280, 20);
         }
+        ctx.restore();
 
+        // 雙層黃金漫畫警戒邊界
+        ctx.strokeStyle = "#07050a";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
         ctx.strokeStyle = "#ffd43b";
         ctx.lineWidth = 4;
         ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
 
+        // 轟炸空間次元黑洞（空間削去漩渦）
         for (const bh of G.blackHoles) {
-          ctx.fillStyle = "rgba(0, 229, 255, 0.18)";
+          ctx.save();
+          ctx.translate(bh.x, bh.y);
+          const bg = ctx.createRadialGradient(0, 0, 8, 0, 0, bh.r);
+          bg.addColorStop(0, "rgba(7, 5, 10, 0.92)");
+          bg.addColorStop(0.55, "rgba(0, 240, 255, 0.28)");
+          bg.addColorStop(1, "rgba(168, 85, 247, 0)");
+          ctx.fillStyle = bg;
           ctx.beginPath();
-          ctx.arc(bh.x, bh.y, bh.r, 0, Math.PI * 2);
+          ctx.arc(0, 0, bh.r, 0, Math.PI * 2);
           ctx.fill();
-          ctx.strokeStyle = "#00e5ff";
+
+          ctx.rotate(now * 0.004);
+          ctx.strokeStyle = "#00f0ff";
           ctx.lineWidth = 3;
+          ctx.setLineDash([18, 12]);
+          ctx.beginPath();
+          ctx.arc(0, 0, bh.r * 0.88, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.strokeStyle = "#a855f7";
+          ctx.beginPath();
+          ctx.arc(0, 0, bh.r * 0.52, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
         }
 
+        // 殺手皇后空氣接觸彈（附引爆警戒虛線圈）
         for (const mine of G.mines) {
-          ctx.fillStyle = "#ff2a85";
-          ctx.strokeStyle = "#09080c";
+          ctx.save();
+          ctx.translate(mine.x, mine.y);
+          const pulse = 0.5 + Math.sin(now * 0.012) * 0.3;
+          ctx.strokeStyle = `rgba(255, 30, 122, ${pulse})`;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, mine.r * 0.38, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = "#ff1e7a";
+          ctx.strokeStyle = "#07050a";
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.arc(0, 0, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // 迷你骷髏雙眼
+          ctx.fillStyle = "#ffd43b";
+          ctx.fillRect(-4.5, -3, 3, 3);
+          ctx.fillRect(1.5, -3, 3, 3);
+          ctx.fillRect(-3, 2, 6, 2);
+          ctx.restore();
+        }
+
+        // 岸邊露伴漫畫原稿桌（天堂之門互動點）
+        for (const inter of G.interactables) {
+          ctx.save();
+          ctx.translate(inter.x, inter.y);
+          drawGroundShadow(0, 12, 34, 14);
+
+          // 天堂之門神聖光圈
+          ctx.strokeStyle = "rgba(255, 212, 59, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, inter.radius + 10 + Math.sin(now * 0.005) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 木質畫桌
+          ctx.fillStyle = "#b45309";
+          ctx.strokeStyle = "#07050a";
+          ctx.lineWidth = 3;
+          ctx.fillRect(-28, -20, 56, 40);
+          ctx.strokeRect(-28, -20, 56, 40);
+
+          // 漫畫原稿紙與分鏡線
+          ctx.fillStyle = "#fffdf2";
+          ctx.fillRect(-20, -15, 28, 30);
+          ctx.strokeRect(-20, -15, 28, 30);
+          ctx.lineWidth = 1.4;
+          ctx.strokeRect(-17, -12, 22, 10);
+          ctx.strokeRect(-17, 1, 10, 11);
+          ctx.strokeRect(-5, 1, 10, 11);
+
+          // 墨水瓶與 G 筆
+          ctx.fillStyle = "#07050a";
+          ctx.beginPath();
+          ctx.arc(17, -8, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#ffd43b";
           ctx.lineWidth = 2.5;
           ctx.beginPath();
-          ctx.arc(mine.x, mine.y, 10, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(12, 13); ctx.lineTo(22, 1);
           ctx.stroke();
-        }
 
-        for (const inter of G.interactables) {
-          ctx.fillStyle = "#ffd43b";
-          ctx.strokeStyle = "#09080c";
-          ctx.lineWidth = 3;
-          ctx.fillRect(inter.x - 24, inter.y - 18, 48, 36);
-          ctx.strokeRect(inter.x - 24, inter.y - 18, 48, 36);
-          ctx.fillStyle = "#09080c";
-          ctx.font = "900 10px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("G·PEN", inter.x, inter.y + 4);
-          ctx.fillStyle = "#fffdf5";
-          ctx.font = "900 12px sans-serif";
-          ctx.fillText(`${inter.name} [F ￥${inter.cost}]`, inter.x, inter.y - 26);
+          drawComicLabel("HEAVEN'S DOOR", 0, -44, "#ffd43b", 10);
+          drawComicLabel(`${inter.name} [F ￥${inter.cost}]`, 0, -29, "#fffdf2", 12);
+          ctx.restore();
         }
 
         for (const pr of G.props) drawProp(pr);
         for (const it of G.pickups) drawPickupShape(it);
         for (const e of G.enemies) drawEnemyShape(e);
 
+        // 精細替身投射物（飛刀／綠寶石結晶／流星指刺／枯萎穿心攻擊戰車）
         for (const pr of G.projectiles) {
           ctx.save();
           ctx.translate(pr.x, pr.y);
           ctx.rotate(Math.atan2(pr.vy, pr.vx));
-          ctx.fillStyle = pr.color;
-          ctx.strokeStyle = "#09080c";
-          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#07050a";
+          ctx.lineWidth = 2.2;
+          ctx.lineJoin = "round";
+
           if (pr.kind === "knife") {
+            // 閃亮飛刀＋速度拖尾
+            ctx.strokeStyle = "rgba(255, 212, 59, 0.55)";
+            ctx.lineWidth = 3;
             ctx.beginPath();
-            ctx.moveTo(12, 0); ctx.lineTo(-8, -4); ctx.lineTo(-8, 4);
+            ctx.moveTo(-24, 0); ctx.lineTo(-8, 0);
+            ctx.stroke();
+
+            ctx.strokeStyle = "#07050a";
+            ctx.lineWidth = 2;
+            ctx.fillStyle = "#e2e8f0";
+            ctx.beginPath();
+            ctx.moveTo(15, 0); ctx.lineTo(-4, -4.5); ctx.lineTo(-4, 4.5);
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
+            ctx.fillStyle = "#ffd43b";
+            ctx.fillRect(-11, -2.2, 7, 4.4);
+            ctx.strokeRect(-11, -2.2, 7, 4.4);
+          } else if (pr.kind === "emerald") {
+            // 綠寶石水花菱形結晶
+            ctx.fillStyle = "#2ee59d";
+            ctx.beginPath();
+            ctx.moveTo(pr.r * 1.5, 0);
+            ctx.lineTo(0, -pr.r * 0.9);
+            ctx.lineTo(-pr.r * 1.3, 0);
+            ctx.lineTo(0, pr.r * 0.9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#d1fae5";
+            ctx.beginPath();
+            ctx.moveTo(pr.r * 0.8, 0);
+            ctx.lineTo(0, -pr.r * 0.4);
+            ctx.lineTo(-pr.r * 0.5, 0);
+            ctx.lineTo(0, pr.r * 0.4);
+            ctx.closePath();
+            ctx.fill();
+          } else if (pr.kind === "beam") {
+            // 流星指刺貫穿光槍
+            ctx.fillStyle = "#b15eff";
+            ctx.beginPath();
+            ctx.moveTo(26, 0); ctx.lineTo(-22, -9); ctx.lineTo(-14, 0); ctx.lineTo(-22, 9);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#fffdf2";
+            ctx.beginPath();
+            ctx.moveTo(20, 0); ctx.lineTo(-10, -3.5); ctx.lineTo(-10, 3.5);
+            ctx.closePath();
+            ctx.fill();
+          } else if (pr.kind === "tank") {
+            // 枯萎穿心攻擊（迷你履帶骷髏戰車）
+            ctx.fillStyle = "#1e293b";
+            ctx.fillRect(-13, -12, 26, 5);
+            ctx.strokeRect(-13, -12, 26, 5);
+            ctx.fillRect(-13, 7, 26, 5);
+            ctx.strokeRect(-13, 7, 26, 5);
+            ctx.fillStyle = "#2563eb";
+            ctx.beginPath();
+            ctx.arc(0, 0, 10.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#ffd43b";
+            ctx.beginPath();
+            ctx.arc(2, 0, 6.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#ff1e7a";
+            ctx.fillRect(3, -3.5, 3, 2.5);
+            ctx.fillRect(3, 1, 3, 2.5);
           } else {
+            ctx.fillStyle = pr.color;
             ctx.beginPath();
             ctx.arc(0, 0, pr.r, 0, Math.PI * 2);
             ctx.fill();
             ctx.stroke();
+            ctx.fillStyle = "#fffdf2";
+            ctx.beginPath();
+            ctx.arc(2, -1, pr.r * 0.4, 0, Math.PI * 2);
+            ctx.fill();
           }
           ctx.restore();
         }
@@ -2433,36 +3462,64 @@
         if (G.primaryStand) {
           const st = STAND_DB[G.primaryStand];
           const sxPos = G.player.x + Math.cos(G.player.angle + 0.72) * 38;
-          const syPos = G.player.y + Math.sin(G.player.angle + 0.72) * 38 + Math.sin(performance.now() * 0.006) * 5;
+          const syPos = G.player.y + Math.sin(G.player.angle + 0.72) * 38 + Math.sin(now * 0.006) * 5;
           drawStandShape(st, sxPos, syPos, G.player.angle);
         }
 
+        // 漫畫菱形／星芒粒子
         for (const pt of G.particles) {
-          ctx.fillStyle = pt.color;
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
           ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.strokeStyle = "#07050a";
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.moveTo(0, -pt.size * 1.2);
+          ctx.lineTo(pt.size, 0);
+          ctx.lineTo(0, pt.size * 1.2);
+          ctx.lineTo(-pt.size, 0);
+          ctx.closePath();
           ctx.fill();
-          ctx.globalAlpha = 1;
+          ctx.stroke();
+          ctx.restore();
         }
 
+        // JOJO 漫畫擬聲詞（雙重粗黑邊＋立體偏移陰影）
         for (const sp of G.sfxPopups) {
           ctx.save();
           ctx.translate(sp.x, sp.y);
           ctx.rotate(sp.rot);
+          ctx.transform(1, 0, -0.18, 1, 0, 0);
           ctx.scale(sp.scale, sp.scale);
           ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-          ctx.font = "900 15px sans-serif";
+          ctx.font = '900 17px "Noto Serif TC", "Noto Sans TC", sans-serif';
           ctx.textAlign = "center";
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = "#09080c";
+          ctx.lineJoin = "round";
+          // 硬陰影層
+          ctx.fillStyle = "#07050a";
+          ctx.fillText(sp.text, 3, 3);
+          // 濃墨描邊層
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "#07050a";
           ctx.strokeText(sp.text, 0, 0);
+          // 亮色填滿層
           ctx.fillStyle = sp.color;
           ctx.fillText(sp.text, 0, 0);
           ctx.restore();
         }
 
         ctx.restore();
+
+        // 螢幕空間特效：時停羅馬時鐘＆漫畫集中線
+        if (G.timeStop > 0) {
+          drawTimeStopClock(W / 2, H / 2);
+          drawMangaSpeedlines(1, "rgba(255, 212, 59, 0.14)");
+        } else if (G.poseTimer > 0) {
+          drawMangaSpeedlines(1, "rgba(255, 30, 122, 0.2)");
+        } else if (G.combo >= 50) {
+          drawMangaSpeedlines(0.55, "rgba(168, 85, 247, 0.12)");
+        }
       }
 
       let last = performance.now();
