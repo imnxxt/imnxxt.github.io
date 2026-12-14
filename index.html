@@ -3,2143 +3,1113 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>JOJO：黃金之波 OVER HEAVEN (72替身・動畫立繪・32新機制)</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Noto+Sans+TC:wght@700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+  <title>MIMIC BRAWL // 擬態大亂鬥</title>
   <style>
     :root {
-      --ink: #07040c;
-      --gold: #ffd43b;
-      --gold-bright: #fff6c5;
-      --gold-deep: #d97706;
-      --magenta: #ff1777;
-      --cyan: #00e5ff;
-      --violet: #a855f7;
-      --green: #2ee59d;
-      --red: #ff2a55;
-      --paper: #fffdf6;
+      --bg: #080a12;
+      --panel: rgba(15, 20, 36, 0.92);
+      --border: rgba(168, 85, 247, 0.38);
+      --purple: #c084fc;
+      --cyan: #22d3ee;
+      --gold: #fbbf24;
+      --rose: #fb7185;
+      --emerald: #34d399;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     html, body {
-      width: 100%; height: 100%; overflow: hidden;
-      background: #efe6d5; color: var(--paper);
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-    }
-    #gameCanvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: crosshair; touch-action: none; }
-
-    /* 荒木異色濾鏡與黑白衝擊幀 */
-    #colorShiftLayer {
-      position: fixed; inset: 0; pointer-events: none; z-index: 6;
-      opacity: 0; transition: opacity 0.18s ease; mix-blend-mode: exclusion;
-      background:
-        repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 212, 59, 0.24) 0deg 4deg, transparent 4deg 9deg),
-        radial-gradient(circle at 50% 50%, #ff1777, #2ee59d 45%, #ffd43b 76%, #6d28d9);
-    }
-    #colorShiftLayer.active { opacity: 0.48; }
-    #impactFlash {
-      position: fixed; inset: 0; pointer-events: none; z-index: 38; opacity: 0;
-      background: radial-gradient(circle, #ffffff 10%, #07040c 90%);
-      mix-blend-mode: difference; transition: opacity 0.06s linear;
-    }
-    #impactFlash.active { opacity: 0.85; }
-
-    .halftone-overlay {
-      position: fixed; inset: 0; pointer-events: none; z-index: 10;
-      background-image: radial-gradient(rgba(10, 6, 18, 0.07) 1px, transparent 1px);
-      background-size: 5px 5px; opacity: 0.55;
-    }
-    .manga-frame {
-      position: fixed; inset: 0; pointer-events: none; z-index: 12;
-      border: 8px solid var(--ink);
-      box-shadow: inset 0 0 0 2.5px var(--gold), inset 0 0 0 5.5px var(--ink), inset 0 0 70px rgba(15, 10, 25, 0.25);
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Segoe UI", sans-serif;
     }
 
-    /* 左上角狀態 HUD */
-    .hud-topleft {
-      position: fixed; top: 12px; left: 14px;
-      display: flex; flex-direction: column; gap: 7px;
-      pointer-events: none; z-index: 18; max-width: 560px;
-    }
-    /* 右上角連擊與評價 */
-    .hud-topright {
-      position: fixed; top: 12px; right: 148px;
-      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
-      pointer-events: none; z-index: 18;
+    #gameCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
     }
 
-    /* 畫面右側：從上往下排列的技能欄 */
-    .hud-right-skills {
-      position: fixed; right: 14px; top: 50%; transform: translateY(-50%);
-      display: flex; flex-direction: column; gap: 6px;
-      background: linear-gradient(180deg, rgba(28, 18, 52, 0.96), rgba(10, 6, 20, 0.96));
-      border: 3px solid var(--ink);
-      box-shadow: -5px 5px 0 var(--ink), inset 0 0 0 1.5px rgba(255, 212, 59, 0.55);
-      padding: 8px 7px; z-index: 22; width: 124px;
-    }
-    .skill-btn {
-      width: 100%; position: relative; background: linear-gradient(160deg, #2d214a, #150f26);
-      border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
-      padding: 5px 7px; text-align: left; cursor: pointer; color: var(--paper); transition: transform 0.1s ease;
-    }
-    .skill-btn::before { content: ""; position: absolute; top: 0; left: 0; width: 4px; bottom: 0; background: linear-gradient(180deg, var(--gold), var(--magenta)); }
-    .skill-btn > * { padding-left: 5px; }
-    .skill-btn:hover { border-color: var(--gold); transform: translateX(-3px); }
-    .skill-btn.fever-ready { border-color: var(--gold); box-shadow: 0 0 14px var(--magenta); }
-    .skill-key { font-size: 0.62rem; font-weight: 900; color: var(--gold); }
-    .skill-title { font-size: 0.74rem; font-weight: 900; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .skill-status { font-size: 0.63rem; color: #8beeff; font-weight: 700; margin-top: 1px; }
-
-    .comic-box {
-      pointer-events: auto; position: relative;
-      background:
-        radial-gradient(rgba(255, 212, 59, 0.11) 1px, transparent 1px),
-        linear-gradient(135deg, rgba(30, 18, 56, 0.96), rgba(12, 8, 24, 0.96));
-      background-size: 6px 6px, 100% 100%;
-      border: 3px solid var(--ink);
-      box-shadow: 5px 5px 0 var(--ink), inset 0 0 0 1.5px rgba(255, 212, 59, 0.55);
-      padding: 7px 12px; transform: skewX(-5deg);
-    }
-    .comic-box::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
-      background: linear-gradient(90deg, var(--gold-bright), var(--gold), var(--magenta), var(--cyan));
-    }
-    .comic-box > * { transform: skewX(5deg); }
-    .comic-box.danger-pulse {
-      animation: boxShake 0.14s infinite; border-color: var(--red);
-      box-shadow: 5px 5px 0 var(--red), 0 0 22px rgba(255, 42, 85, 0.75);
-    }
-    @keyframes boxShake {
-      0%, 100% { transform: skewX(-5deg) translate(0, 0); }
-      25% { transform: skewX(-5deg) translate(-2.5px, 1.5px); }
-      75% { transform: skewX(-5deg) translate(2.5px, -1.5px); }
+    /* HUD */
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 15;
     }
 
-    .stat-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 900; font-size: 0.79rem; text-shadow: 2px 2px 0 var(--ink); }
-    .bar-track {
-      width: 260px; height: 10px; background: #120d1f; border: 2px solid var(--ink);
-      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.65); margin-top: 3px; overflow: hidden; position: relative;
-    }
-    .bar-fill-hp { height: 100%; width: 100%; background: linear-gradient(90deg, #ff2244, #ff9900 45%, #ffd43b 75%, #2ee59d); transition: width 0.1s linear; }
-    .bar-fill-sp { height: 100%; width: 100%; background: linear-gradient(90deg, #00e5ff, #8b5cf6 62%, #ff1777); transition: width 0.1s linear; }
-    .bar-fill-fever { height: 100%; width: 0%; background: linear-gradient(90deg, #f59f00, #ffd43b 50%, #ff1777 85%, #fff); transition: width 0.1s linear; }
-
-    .stand-slots { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
-    .stand-chip {
-      padding: 3px 8px; font-size: 0.74rem; font-weight: 900;
-      border: 2px solid var(--ink); background: rgba(255, 255, 255, 0.1);
-      box-shadow: 2px 2px 0 var(--ink); text-shadow: 1px 1px 0 var(--ink);
-    }
-    .stand-chip.active { outline: 2px solid var(--gold); }
-
-    .btn-jojo {
-      pointer-events: auto; background: linear-gradient(180deg, #3a2b5c, #1e1533); color: var(--paper);
-      border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink);
-      padding: 3px 7px; font-size: 0.72rem; font-weight: 900; cursor: pointer;
-      text-shadow: 1px 1px 0 var(--ink); transition: transform 0.08s ease;
-    }
-    .btn-jojo:hover:not(:disabled) { border-color: var(--gold); transform: translate(-1px, -1px); }
-    .btn-jojo:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-jojo.purge { background: linear-gradient(180deg, #7c143c, #42081f); color: #ffc2d6; border-color: var(--magenta); }
-    .btn-jojo.gold { background: linear-gradient(135deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep)); color: var(--ink); text-shadow: none; }
-    .btn-jojo.cyan { background: linear-gradient(135deg, #67e8f9, #0284c7); color: var(--ink); text-shadow: none; }
-
-    .combo-box { text-align: right; min-width: 175px; }
-    .rank-badge {
-      font-family: "Cinzel", serif; font-size: 1.55rem; font-weight: 900; font-style: italic;
-      color: var(--cyan); text-shadow: 2px 2px 0 var(--ink), 4px 4px 0 var(--magenta);
-    }
-    .combo-num {
-      font-family: "Cinzel", "Noto Sans TC", serif; font-size: 1.45rem; font-weight: 900; font-style: italic;
-      color: var(--gold); text-shadow: 2px 2px 0 var(--ink); line-height: 1.05;
+    .card {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 15px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
     }
 
-    /* 左下角小地圖 */
-    #minimapCanvas {
-      position: fixed; left: 16px; bottom: 16px; width: 132px; height: 132px; z-index: 20;
-      border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink), inset 0 0 0 1.5px var(--gold);
-      background: rgba(16, 12, 28, 0.9);
+    .hud-top-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
     }
 
-    #bossBarWrap {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%) skewX(-6deg);
-      width: min(420px, 40vw); display: none; z-index: 20; pointer-events: none;
-      background: linear-gradient(180deg, #2a0a1e, #120512); border: 3px solid var(--gold);
-      box-shadow: 5px 5px 0 var(--ink); padding: 6px 12px;
+    .timer-txt {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--gold);
     }
-    #bossBarWrap > * { transform: skewX(6deg); }
-    .boss-track { width: 100%; height: 12px; background: #140812; border: 2px solid var(--ink); margin-top: 4px; overflow: hidden; }
-    .boss-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #ff1777, #f59f00, #ffd43b); transition: width 0.1s linear; }
 
-    #animeCutIn {
-      position: fixed; top: 34%; left: 0; right: 0; height: 132px; z-index: 36; pointer-events: none;
-      background:
-        repeating-linear-gradient(-22deg, rgba(255, 212, 59, 0.22) 0 12px, transparent 12px 26px),
-        linear-gradient(90deg, #090512, #4a092e 38%, #1e0a3d 68%, #090512);
-      border-top: 6px solid var(--gold); border-bottom: 6px solid var(--gold);
-      box-shadow: 0 0 40px rgba(255, 23, 119, 0.75);
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
-      transform: translateX(-110%) skewY(-2deg); transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    .ko-txt {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--cyan);
     }
-    #animeCutIn.show { transform: translateX(0) skewY(-2deg); }
 
-    .banner-toast {
-      position: fixed; top: 96px; left: 50%; transform: translateX(-50%) skewX(-8deg);
-      background: linear-gradient(90deg, #10091e, #311042, #10091e);
-      border: 3px solid var(--gold); box-shadow: 5px 5px 0 var(--magenta), 8px 8px 0 var(--ink);
-      color: var(--gold-bright); padding: 6px 18px; font-size: 0.85rem; font-weight: 900;
-      letter-spacing: 0.04em; text-shadow: 2px 2px 0 var(--ink);
-      pointer-events: none; opacity: 0; transition: opacity 0.16s ease; z-index: 26; white-space: nowrap;
+    .chaos-txt {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: var(--rose);
     }
-    .banner-toast.show { opacity: 1; }
 
-    .tbc-banner {
-      position: fixed; bottom: 24px; left: 162px;
-      background: linear-gradient(180deg, #7a5c2a, #422c10); border: 3px solid var(--ink);
-      box-shadow: 6px 6px 0 var(--ink); color: #fce7a2; padding: 7px 22px 7px 28px;
-      clip-path: polygon(16px 0%, 100% 0%, 96% 100%, 16px 100%, 0% 50%);
-      font-family: "Cinzel", Georgia, serif; font-style: italic; font-weight: 900; font-size: 1.05rem;
-      z-index: 25; pointer-events: none; opacity: 0; transform: translateX(-40px); transition: all 0.3s ease;
+    .char-badge {
+      margin-top: 5px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 700;
     }
-    .tbc-banner.show { opacity: 1; transform: translateX(0); }
 
-    .modal-mask {
-      display: none; position: fixed; inset: 0; background: rgba(10, 7, 16, 0.86);
-      backdrop-filter: blur(5px); justify-content: center; align-items: center; padding: 16px; z-index: 45;
+    .hint-box {
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.65;
+      text-align: right;
     }
-    .modal-mask.open { display: flex; }
-    .manga-modal {
-      width: 100%; max-width: 960px; max-height: 88vh; overflow-y: auto;
-      background: radial-gradient(rgba(255, 212, 59, 0.08) 1.2px, transparent 1.2px), linear-gradient(160deg, #24183e, #120c22 75%);
-      background-size: 9px 9px, 100% 100%;
-      border: 4px solid var(--ink); box-shadow: 10px 10px 0 var(--gold), 14px 14px 0 var(--ink); padding: 20px;
+    .hint-box strong {
+      color: #fff;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 14px; border-bottom: 3px solid rgba(255, 212, 59, 0.45); flex-wrap: wrap; gap: 8px; }
-    .modal-h1 { font-family: "Noto Serif TC", serif; font-size: 1.18rem; font-weight: 900; color: var(--gold); text-shadow: 2px 2px 0 var(--ink); }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 10px; }
-    .grid-codex { display: grid; grid-template-columns: repeat(auto-fill, minmax(162px, 1fr)); gap: 8px; }
 
-    .card-disc {
-      background: linear-gradient(155deg, #2e214d, #18112b); border: 2.5px solid var(--ink);
-      box-shadow: 4px 4px 0 var(--ink); padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+    .btn-mini {
+      pointer-events: auto;
+      margin-top: 6px;
+      background: rgba(192, 132, 252, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
     }
-    .card-disc h3 { font-size: 0.84rem; font-weight: 900; color: var(--cyan); }
-    .card-disc p { font-size: 0.72rem; color: #dbe4f0; line-height: 1.45; }
+    .btn-mini:hover {
+      background: rgba(192, 132, 252, 0.3);
+    }
 
-    .tarot-card {
-      background: linear-gradient(165deg, #39265e, #160f28 70%, #2a1440);
-      border: 3px solid var(--gold); box-shadow: 6px 6px 0 var(--ink), inset 0 0 0 3px var(--ink), inset 0 0 0 5px rgba(255,212,59,0.5);
-      padding: 18px 14px; text-align: center; cursor: pointer; transition: transform 0.15s ease;
+    .toast {
+      position: fixed;
+      top: 94px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 20, 36, 0.94);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      color: #f3e8ff;
+      padding: 7px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 20;
+      white-space: nowrap;
     }
-    .tarot-card::before { content: "★ ✦ ★"; display: block; font-size: 0.85rem; letter-spacing: 0.35em; color: var(--gold); margin-bottom: 8px; }
-    .tarot-card:hover { transform: translateY(-4px) scale(1.03); border-color: var(--magenta); }
+    .toast.show {
+      opacity: 1;
+    }
 
-    .overlay-full {
-      position: fixed; inset: 0; z-index: 50;
-      background:
-        repeating-conic-gradient(from 0deg at 50% 42%, rgba(255, 212, 59, 0.08) 0deg 4deg, transparent 4deg 10deg),
-        radial-gradient(circle at 50% 36%, rgba(255, 23, 119, 0.34), rgba(14, 8, 26, 0.96) 68%);
-      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px;
+    /* 選角與開始畫面 */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 50% 28%, rgba(168, 85, 247, 0.2), rgba(8, 10, 18, 0.97) 74%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 30;
+      overflow-y: auto;
     }
-    .overlay-full.hidden { display: none; }
-    .title-main {
-      font-family: "Noto Serif TC", "Cinzel", serif; font-size: clamp(2rem, 5.6vw, 3.8rem);
-      font-weight: 900; font-style: italic; letter-spacing: 0.08em; color: var(--gold);
-      text-shadow: 3px 3px 0 var(--ink), 6px 6px 0 var(--magenta), 9px 9px 0 var(--ink);
-      margin-bottom: 12px; transform: skewX(-6deg);
+    .overlay.hidden {
+      display: none;
     }
-    .title-desc {
-      max-width: 780px; font-size: 0.86rem; line-height: 1.72; color: #f1f5f9;
-      background: rgba(16, 12, 28, 0.88); border: 2.5px solid var(--ink);
-      box-shadow: 5px 5px 0 var(--ink), inset 0 0 0 1px rgba(255, 212, 59, 0.35);
-      padding: 14px 20px; margin-bottom: 16px;
+
+    .title {
+      font-size: clamp(1.9rem, 5vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      background: linear-gradient(135deg, #f8fafc, #c084fc, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
     }
-    .title-desc strong { color: var(--gold); }
-    .map-select-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 18px; }
-    .map-pill {
-      padding: 7px 14px; font-weight: 900; font-size: 0.82rem; cursor: pointer;
-      border: 2.5px solid var(--ink); background: #261b42; color: #e2e8f0; box-shadow: 3px 3px 0 var(--ink);
+
+    .subtitle {
+      max-width: 640px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.7;
+      margin-bottom: 18px;
     }
-    .map-pill.selected { background: linear-gradient(135deg, var(--gold-bright), var(--gold)); color: var(--ink); border-color: var(--magenta); }
-    .cta-big {
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold) 45%, var(--gold-deep));
-      color: var(--ink); border: 3.5px solid var(--ink); box-shadow: 6px 6px 0 var(--magenta), 9px 9px 0 var(--ink);
-      padding: 12px 38px; font-size: 1.08rem; font-weight: 900; letter-spacing: 0.14em;
-      transform: skewX(-8deg); cursor: pointer;
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      width: 100%;
+      max-width: 960px;
+      margin-bottom: 20px;
     }
-    .cta-big:hover { transform: skewX(-8deg) translate(-2px, -2px); }
+
+    .char-card {
+      background: rgba(20, 26, 46, 0.88);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .char-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+    .char-card.selected {
+      border-color: var(--gold);
+      background: rgba(34, 42, 72, 0.96);
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.25);
+    }
+
+    .char-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .char-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .char-name {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #fff;
+    }
+    .char-role {
+      font-size: 0.72rem;
+      color: var(--gold);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .char-skills {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+
+    .cta {
+      background: linear-gradient(135deg, #c084fc, #7e22ce);
+      color: #fff;
+      border: none;
+      padding: 13px 38px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.38);
+    }
+    .cta:hover {
+      transform: scale(1.04);
+    }
   </style>
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
-  <canvas id="minimapCanvas" width="132" height="132"></canvas>
-  <div id="colorShiftLayer"></div>
-  <div id="impactFlash"></div>
-  <div class="halftone-overlay"></div>
-  <div class="manga-frame"></div>
+  <div class="toast" id="toast"></div>
 
-  <div id="bossBarWrap">
-    <div style="display:flex; justify-content:space-between; font-weight:900; font-size:0.82rem; color:var(--gold);">
-      <span id="bossNameHud">★ BOSS：DIO【世界】</span>
-      <span id="bossPhaseHud" style="color:var(--magenta);">PHASE 1</span>
-    </div>
-    <div class="boss-track"><div class="boss-fill" id="bossHpFill"></div></div>
-  </div>
-
-  <div id="animeCutIn">
-    <div id="cutInSub" style="font-family:'Cinzel',serif; font-size:0.9rem; letter-spacing:0.35em; color:var(--gold);">★ STAND AWAKENING ★</div>
-    <div id="cutInTitle" style="font-family:'Noto Serif TC',serif; font-size:2.1rem; font-weight:900; color:#fff; text-shadow:4px 4px 0 var(--magenta), 7px 7px 0 #000;">ザ・ワールド！時よ止まれ！</div>
-  </div>
-
-  <div class="banner-toast" id="bannerToast"></div>
-  <div class="tbc-banner" id="tbcBanner">◀ To Be Continued...</div>
-
-  <!-- 左上角狀態欄 -->
-  <div class="hud-topleft">
-    <div class="comic-box" id="vitalBox">
-      <div class="stat-row">
-        <span id="mapHud" style="color:var(--gold-bright);">杜王町</span>
-        <span id="waveHud" style="color:var(--cyan);">WAVE 1</span>
-        <span id="moneyHud" style="color:var(--gold);">￥80</span>
-        <span id="killHud">擊破 0</span>
-        <span id="corpseHud" style="color:#fde047;">遺體 0/9</span>
-        <span id="actHud" style="color:#a3e635;">ACT 1</span>
-        <span id="allyHud" style="color:#38bdf8;"></span>
+  <div class="hud">
+    <div class="card">
+      <div class="hud-top-row">
+        <div class="timer-txt" id="timerHud">90.0s</div>
+        <div class="ko-txt" id="koHud">KO：0</div>
+        <div class="chaos-txt" id="chaosHud">混亂值：0%</div>
       </div>
-      <div class="bar-track" title="生命值 HP"><div class="bar-fill-hp" id="hpFill"></div></div>
-      <div class="bar-track" style="height:7px;" title="精神能量 SP"><div class="bar-fill-sp" id="spFill"></div></div>
-      <div class="bar-track" style="height:7px;" title="處刑曲黃金精神量表 [E]"><div class="bar-fill-fever" id="feverFill"></div></div>
-      <div style="font-size:0.68rem; color:#cbd5e1; margin-top:3px;" id="vitalText">HP 150/150 ・ SP 100/100 ・ 處刑曲 25% [E]</div>
+      <div class="char-badge" id="charHud">出戰角色：瞬影 VEX</div>
     </div>
 
-    <div class="comic-box">
-      <div class="stand-slots">
-        <span class="stand-chip active" id="slotPrimaryChip">主替身：無（波紋疾走）</span>
-        <span class="stand-chip" id="slotSubChip">副槽：空</span>
-        <button class="btn-jojo" id="btnSwap">切換[Q]</button>
-        <button class="btn-jojo" id="btnFuse">共鳴[C]</button>
-        <button class="btn-jojo purge" id="btnPurge">消除[X]</button>
-        <button class="btn-jojo cyan" id="btnCodex">72替身[T]</button>
-        <button class="btn-jojo gold" id="btnShop">升級[U]</button>
+    <div class="card">
+      <div class="hint-box" id="skillHintBox">
+        <div><strong>WASD</strong> 移動 ・ <strong>Shift</strong> 位移技</div>
+        <div><strong>左鍵 / J</strong> 普攻 ・ <strong>右鍵 / K / 空白</strong> 招牌特技</div>
+        <div><strong>R</strong> 換角重開 ・ 慎防 <strong>Mimic</strong> 延遲模仿你的招式！</div>
       </div>
-      <div style="font-size:0.69rem; color:#cbd5e1; margin-top:3px;" id="standDescHud">
-        WASD移動 ・ 左鍵連打 ・ F互動(托尼歐/補給站/拉鍊) ・ Shift完美閃避＆彈反彈幕！
+      <div style="text-align:right;">
+        <button class="btn-mini" id="btnSwitch">換角色 / 重開 [R]</button>
       </div>
     </div>
   </div>
 
-  <!-- 右上角評價與世界狀態 -->
-  <div class="hud-topright">
-    <div class="comic-box combo-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <button class="btn-jojo" id="btnSfxToggle">🔊 音效：開</button>
-        <span class="rank-badge" id="styleRankHud">D</span>
-      </div>
-      <div class="combo-num" id="comboNum">0 HITS</div>
-      <div style="font-size:0.68rem; color:#fbbf24; margin-top:2px;" id="eventHud">世界狀態：平靜</div>
-      <div style="font-size:0.67rem; color:#cbd5e1;" id="bountyHud">賞金：擊殺 25 敵 (0/25)</div>
-    </div>
-  </div>
-
-  <!-- 畫面右側：從上往下排列的技能欄 -->
-  <div class="hud-right-skills">
-    <div class="skill-btn" id="actRush">
-      <div class="skill-key">[左鍵 / 空白]</div>
-      <div class="skill-title" id="nameRush">波紋疾走掌</div>
-      <div class="skill-status">連打／對拳</div>
-    </div>
-    <div class="skill-btn" id="actS1">
-      <div class="skill-key">[1] 主動技 I</div>
-      <div class="skill-title" id="nameS1">替身技 I</div>
-      <div class="skill-status" id="cdS1">就緒</div>
-    </div>
-    <div class="skill-btn" id="actS2">
-      <div class="skill-key">[2] 主動技 II</div>
-      <div class="skill-title" id="nameS2">替身技 II</div>
-      <div class="skill-status" id="cdS2">就緒</div>
-    </div>
-    <div class="skill-btn" id="actUlt">
-      <div class="skill-key">[3 / R] 奧義</div>
-      <div class="skill-title" id="nameUlt">奧義領域</div>
-      <div class="skill-status" id="cdUlt">就緒</div>
-    </div>
-    <div class="skill-btn" id="actFever">
-      <div class="skill-key">[E] 處刑曲</div>
-      <div class="skill-title">黃金精神燃燒</div>
-      <div class="skill-status" id="cdFever">25%</div>
-    </div>
-    <div class="skill-btn" id="actPose">
-      <div class="skill-key">[G] 儀式</div>
-      <div class="skill-title">JOJO 站姿</div>
-      <div class="skill-status" id="cdPose">回SP＋威壓</div>
-    </div>
-    <div class="skill-btn" id="actDash">
-      <div class="skill-key">[Shift] 瞬步</div>
-      <div class="skill-title">閃避／彈反</div>
-      <div class="skill-status" id="cdDash">就緒</div>
-    </div>
-  </div>
-
-  <!-- 升級商店 -->
-  <div class="modal-mask" id="shopModal">
-    <div class="manga-modal">
-      <div class="modal-header">
-        <div class="modal-h1">白蛇光碟＆命運雙軌升級（時間已暫停）</div>
-        <div style="display:flex; align-items:center; gap:10px;">
-          <span id="shopMoneyLabel" style="font-weight:900; color:var(--gold);">￥0</span>
-          <button class="btn-jojo" id="closeShopBtn">關閉 [Esc]</button>
-        </div>
-      </div>
-      <div style="font-size:0.8rem; color:var(--cyan); font-weight:900; margin-bottom:8px;">【替身專屬強化＆ACT進化】</div>
-      <div class="grid-2" id="standUpgradeGrid" style="margin-bottom:15px;"></div>
-      <div style="font-size:0.8rem; color:var(--gold); font-weight:900; margin-bottom:8px;">【本體／史比特瓦根財團全域強化】</div>
-      <div class="grid-2" id="globalUpgradeGrid"></div>
-    </div>
-  </div>
-
-  <!-- 72 替身圖鑑 -->
-  <div class="modal-mask" id="codexModal">
-    <div class="manga-modal">
-      <div class="modal-header">
-        <div class="modal-h1">72 替身圖鑑與白蛇光碟庫（已解鎖 <span id="codexCount">0</span>/72）</div>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <button class="btn-jojo gold" id="btnGachaStand">抽取未擁有替身光碟（￥50）</button>
-          <button class="btn-jojo" id="closeCodexBtn">關閉 [Esc]</button>
-        </div>
-      </div>
-      <div class="grid-codex" id="codexGrid"></div>
-    </div>
-  </div>
-
-  <!-- 塔羅牌 -->
-  <div class="modal-mask" id="tarotModal">
-    <div class="manga-modal">
-      <div class="modal-header"><div class="modal-h1">抽取本局命運塔羅牌（選擇流派規則）</div></div>
-      <div class="grid-2" id="tarotGrid"></div>
-    </div>
-  </div>
-
-  <!-- 開始畫面 -->
-  <div class="overlay-full" id="startOverlay">
-    <div class="title-main">JOJO：黃金之波 OVER HEAVEN</div>
-    <p class="title-desc">
-      <strong>全面重製荒木賽璐璐人形立繪＋72 位完整替身＋32 項全新機制＋右側直向技能欄！</strong><br>
-      新增：<strong>替身彈反彈幕、ACT1~4 進化、超越天堂飛昇、壓路機空降、托尼歐義大利料理店、史比特瓦根補給站（召喚伊奇／康一 AI 隊友）、C-MOON 重力異常區、風格評價 SSS、處決終結技</strong>！
+  <!-- 選角與開始介面 -->
+  <div class="overlay" id="selectOverlay">
+    <div class="title">MIMIC BRAWL</div>
+    <p class="subtitle">
+      選擇你的鬥士進入懸浮擂台！場上的<strong>擬態者（Mimic）</strong>會變身成你的模樣，並在 0.55 秒後<strong>模仿你剛使出的每一招</strong>——利用這點騙招並把他們全數轟出界外！
     </p>
-    <div style="font-size:0.82rem; font-weight:900; color:var(--gold); margin-bottom:8px;">選擇出戰聖地（地圖）：</div>
-    <div class="map-select-row" id="mapSelectRow"></div>
-    <button class="cta-big" id="btnStart">START 覺醒黃金精神</button>
+    <div class="roster-grid" id="rosterGrid"></div>
+    <button class="cta" id="btnStart">選擇此角色開戰</button>
   </div>
 
-  <!-- 結算畫面 -->
-  <div class="overlay-full hidden" id="endOverlay">
-    <div class="title-main" id="endHeader">RETIRED</div>
-    <p class="title-desc" id="endStats"></p>
-    <button class="cta-big" id="btnRestart">再戰一局</button>
+  <!-- 結算介面 -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="title">BRAWL COMPLETE</div>
+    <p class="subtitle" id="endDesc"></p>
+    <button class="cta" id="btnAgain">再戰一局 / 換角色</button>
   </div>
 
   <script>
     (() => {
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
-      const mmCanvas = document.getElementById("minimapCanvas");
-      const mmCtx = mmCanvas.getContext("2d");
-      const colorShiftLayer = document.getElementById("colorShiftLayer");
-      const impactFlash = document.getElementById("impactFlash");
-      const bannerToast = document.getElementById("bannerToast");
-      const tbcBanner = document.getElementById("tbcBanner");
-      const animeCutIn = document.getElementById("animeCutIn");
+      const toastEl = document.getElementById("toast");
 
-      let toastTimer = null, cutInTimer = null;
-      function showBanner(msg) {
-        bannerToast.textContent = msg;
-        bannerToast.classList.add("show");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
         clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => bannerToast.classList.remove("show"), 2200);
-      }
-      function showCutIn(sub, title, dur = 1500) {
-        document.getElementById("cutInSub").textContent = sub;
-        document.getElementById("cutInTitle").textContent = title;
-        animeCutIn.classList.add("show");
-        clearTimeout(cutInTimer);
-        cutInTimer = setTimeout(() => animeCutIn.classList.remove("show"), dur);
-      }
-      function triggerImpactFrame(ms = 90) {
-        impactFlash.classList.add("active");
-        setTimeout(() => impactFlash.classList.remove("active"), ms);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
       }
 
-      // 乾淨俐落的 Web Audio 動畫音效（完全移除語音合成）
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      let audioCtx = null, sfxEnabled = true;
+      let audioCtx = null;
       function ensureAudio() {
         if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       }
-      function sfx(freq, type = "sawtooth", dur = 0.08, vol = 0.06, endFreq = null) {
-        if (!sfxEnabled || !audioCtx) return;
+      function sfx(freq, type = "sawtooth", dur = 0.09, vol = 0.06, slide = null) {
+        if (!audioCtx) return;
         const t = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.type = type; osc.frequency.setValueAtTime(freq, t);
-        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
-        g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.connect(g); g.connect(audioCtx.destination);
-        osc.start(t); osc.stop(t + dur);
-      }
-      function playTimeStopBass() {
-        if (!sfxEnabled || !audioCtx) return;
-        const t = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-        osc.type = "sawtooth"; osc.frequency.setValueAtTime(160, t); osc.frequency.exponentialRampToValueAtTime(32, t + 0.65);
-        g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.72);
-        osc.connect(g); g.connect(audioCtx.destination); osc.start(t); osc.stop(t + 0.75);
-      }
-      document.getElementById("btnSfxToggle").onclick = (e) => {
-        sfxEnabled = !sfxEnabled;
-        e.target.textContent = sfxEnabled ? "🔊 音效：開" : "🔇 音效：關";
-      };
-
-      const FEVER_NOTES = [220, 220, 261.6, 293.6, 329.6, 293.6, 261.6, 196];
-      let feverStep = 0, feverBeatTimer = 0;
-      function tickFeverMusic(dt) {
-        if (G.feverTimer <= 0 || !sfxEnabled || !audioCtx) return;
-        feverBeatTimer -= dt;
-        if (feverBeatTimer <= 0) {
-          feverBeatTimer = 0.19;
-          const note = FEVER_NOTES[feverStep % FEVER_NOTES.length];
-          sfx(note, "triangle", 0.14, 0.065, note * 0.98);
-          if (feverStep % 2 === 0) sfx(note * 2, "sine", 0.08, 0.035);
-          feverStep++;
-        }
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
       }
 
-      // 5 大聖地地圖
-      const MAPS = [
-        { id: "morioh", name: "杜王町・中央廣場", bg: "#f1e8d8", alt: "#e5d9c2", grid: "rgba(110,88,60,0.16)", accent: "#d97706", props: ["街燈", "長椅", "自動販賣機", "木箱"] },
-        { id: "cairo", name: "開羅・DIO之館前", bg: "#ecd8b7", alt: "#dfc49a", grid: "rgba(120,75,30,0.2)", accent: "#b45309", props: ["石柱", "街燈", "木箱", "火盆"] },
-        { id: "rome", name: "羅馬・競技場遺跡", bg: "#eeece5", alt: "#dedad0", grid: "rgba(90,85,78,0.18)", accent: "#dc2626", props: ["石柱", "雕像", "長椅", "木箱"] },
-        { id: "prison", name: "綠海豚監獄・中庭", bg: "#dfe6eb", alt: "#d0dae1", grid: "rgba(51,65,85,0.18)", accent: "#0284c7", props: ["鐵箱", "街燈", "自動販賣機", "長椅"] },
-        { id: "sbr", name: "美西荒野・遺體峽谷", bg: "#f0d7b6", alt: "#e6c397", grid: "rgba(154,52,18,0.16)", accent: "#ea580c", props: ["仙人掌", "巨岩", "木箱", "火盆"] }
-      ];
-      let selectedMapIdx = 0;
-
-      // ============================================================
-      // 72 位完整 JOJO 替身資料庫（含新增 22 位經典替身！）
-      // ============================================================
-      const RAW_STANDS = [
-        // Part 3 (14)
-        ["star", "白金之星", "P3", "オラオラオラ！", "#a855f7", "#2ee59d", "time", "spiky", "白金歐拉連打", "流星指刺", "氣壓震波", "時間暫停"],
-        ["world", "世界 (THE WORLD)", "P3", "ザ・ワールド！無駄無駄！", "#f59f00", "#ff1777", "time", "pharaoh", "木大重拳", "時停飛刀雨", "壓路機空降", "全場時停"],
-        ["overheaven", "世界・超越天堂", "P3+", "這就是超越天堂的真實！", "#fffdf5", "#ffd43b", "time", "halo", "真實改寫連打", "天堂落雷", "全場治癒光", "真實覆寫時停"],
-        ["hierophant", "綠色法皇", "P3", "エメラルドスプラッシュ！", "#10b981", "#00e5ff", "ranged", "visor", "綠寶石水花", "20m法皇結界", "絲線聚怪", "綠寶石暴雨"],
-        ["chariot", "銀色戰車", "P3", "ホラホラ！ブラボー！", "#64748b", "#38bdf8", "speed", "knight", "西洋劍連刺", "劍針射出", "卸甲殘影斬", "萬劍風暴"],
-        ["magician", "魔術師之紅", "P3", "クロスファイヤーハリケーン！", "#ea580c", "#fde047", "fire", "wings", "赤炎連爪", "赤紅綁繩", "烈焰衝擊", "十字烈焰颶風"],
-        ["hermit", "隱者之紫", "P3", "オーマイガー！", "#9333ea", "#ffd43b", "ranged", "spiky", "波紋荊棘鞭", "念寫鎖定", "藤蔓纏繞", "波紋雷網"],
-        ["fool", "愚者 (THE FOOL)", "P3", "グォォォ！", "#d97706", "#fef08a", "barrage", "wings", "沙礫重爪", "沙塵龍捲", "滑翔衝撞", "沙之城堡爆破"],
-        ["cream", "亞空瘴氣", "P3", "暗黑空間吞噬一切！", "#312e81", "#f43f5e", "space", "hood", "虛空撕裂", "球體隱身衝鋒", "空間吞噬", "無限暗黑漩渦"],
-        ["emperor", "皇帝 (EMPEROR)", "P3", "老二哲學！", "#cbd5e1", "#ef4444", "ranged", "hat", "誘導魔彈", "轉彎狙擊", "六發速射", "全彈必中風暴"],
-        ["horus", "荷魯斯神", "P3", "キィィィ！", "#0284c7", "#e0f2fe", "fire", "wings", "極寒冰錐", "冰柱囚籠", "凍結衝擊", "巨型冰山墜落"],
-        ["anubis", "阿努比斯神", "P3", "越戰越強的魔劍！", "#991b1b", "#ffd43b", "speed", "knight", "妖刀連斬", "記住招式反擊", "穿牆拔刀", "無雙妖刀亂舞"],
-        ["death13", "死神 13", "P3", "ラリホー！", "#4c1d95", "#f43f5e", "calamity", "hood", "夢境鐮刀斬", "惡夢降臨", "恐懼收割", "夢境處刑場"],
-        ["justice", "正義 (JUSTICE)", "P3", "霧氣操縱屍群！", "#475569", "#a3e635", "bomb", "hood", "毒霧侵蝕", "傀儡線拉扯", "迷霧護盾", "亡靈濃霧領域"],
-        // Part 4 (13)
-        ["crazy", "瘋狂鑽石", "P4", "ドラララララ！", "#ec4899", "#38bdf8", "heal", "heart", "哆啦重拳", "追蹤修復碎片", "岩壁修復震擊", "黃金精神修復"],
-        ["hand", "轟炸空間", "P4", "ガオン！空間を削り取る！", "#0284c7", "#a855f7", "space", "visor", "空間削去掌", "空間瞬拉斬", "重力壓縮", "次元崩塌黑洞"],
-        ["killer", "殺手皇后", "P4", "キラークイーン！第一の爆弾！", "#ff1777", "#ffd43b", "bomb", "cat", "空氣爆破拳", "埋設接觸彈", "枯萎穿心攻擊", "敗者食塵"],
-        ["echoes", "回音 ACT3", "P4", "3 FREEZE！", "#22c55e", "#facc15", "calamity", "visor", "音速拳擊", "三倍重力壓制", "衝擊擬聲字", "極限重力場"],
-        ["heavens", "天堂之門", "P4", "ヘブンズ・ドアー！", "#f8fafc", "#ffd43b", "calamity", "hat", "原稿書頁斬", "寫入失明指令", "記憶翻頁震波", "命運改寫領域"],
-        ["chili", "辛紅辣椒", "P4", "電力全開だぜ！", "#facc15", "#38bdf8", "speed", "spiky", "高壓電連拳", "閃電突刺", "電網擴散", "城市電力過載"],
-        ["badco", "極惡中隊", "P4", "全軍開火！", "#15803d", "#f59e0b", "ranged", "knight", "步兵齊射", "阿帕契導彈", "坦克砲擊", "立體飽和轟炸"],
-        ["harvest", "收成者", "P4", "しげちーの銭！", "#eab308", "#a855f7", "speed", "bubble", "蜂群突襲", "全圖奪財", "針刺麻醉", "五百收成者狂潮"],
-        ["highway", "公路之星", "P4", "養分を吸わせてもらう！", "#7c3aed", "#f472b6", "heal", "grid", "極速追擊掌", "腳印分裂", "生命吸取", "無盡追蹤走廊"],
-        ["pearl", "珍珠果醬", "P4", "美味就是最強治癒！", "#ef4444", "#fef08a", "heal", "bubble", "料理衝擊", "治癒番茄彈", "體力全滿湯", "義大利饗宴領域"],
-        ["achtung", "透明寶寶", "P4", "完全隱形！", "#e2e8f0", "#38bdf8", "speed", "bubble", "隱身突襲", "光學迷彩", "透明衝擊", "全場隱匿爆發"],
-        ["cinderella", "灰姑娘", "P4", "改寫運勢的容貌！", "#f472b6", "#fffdf5", "heal", "heart", "幸運連打", "運勢替換", "魅力震波", "奇蹟幸運領域"],
-        ["cheap", "廉價把戲", "P4", "看我的背後啊！", "#65a30d", "#1e293b", "calamity", "hood", "背後偷襲", "詛咒轉移", "恐懼低語", "轉頭即死厄運"],
-        // Part 5 (17)
-        ["gold", "黃金體驗", "P5", "無駄無駄！生命よ！", "#eab308", "#ec4899", "heal", "wings", "生命木大連打", "生命樹藤爆發", "瓢蟲治癒波", "生命狂潮"],
-        ["ger", "黃金體驗鎮魂曲", "P5+", "你永遠無法到達真實！", "#ffd43b", "#fffdf5", "time", "halo", "歸零木大連打", "生命光束", "因果反彈", "無限歸零領域"],
-        ["scr", "銀色戰車鎮魂曲", "P5+", "靈魂互換的靜謐步履", "#1e1b4b", "#ffd43b", "calamity", "hat", "靈魂衝擊", "強制沉睡", "替身反噬", "靈魂暴走領域"],
-        ["sticky", "鋼鍊手指", "P5", "アリアリアリアリ！", "#2563eb", "#f8fafc", "space", "knight", "拉鍊連打", "延長拉鍊拳", "拉鍊空間傳送", "空間拉裂風暴"],
-        ["pistols", "性感手槍", "P5", "パスパスパス！", "#f59e0b", "#ef4444", "ranged", "hat", "六彈連射", "彈道折射狙擊", "編號合擊", "必中黃金彈幕"],
-        ["aerosmith", "史密斯飛船", "P5", "ボラボラボラ！", "#0ea5e9", "#f97316", "ranged", "wings", "機槍掃射", "二氧化碳追蹤", "空投炸彈", "全彈地毯轟炸"],
-        ["purple", "紫煙 (PURPLE HAZE)", "P5", "ウバシャアアア！", "#7e22ce", "#a3e635", "bomb", "grid", "病毒膠囊重拳", "劇毒霧氣彈", "狂暴突進", "全面病毒擴散"],
-        ["spice", "辣妹 (SPICE GIRL)", "P5", "ワナビーーー！", "#f472b6", "#fde047", "barrage", "heart", "柔軟反彈連打", "彈性護盾", "軟化震波", "超彈性衝擊"],
-        ["moody", "憂鬱藍調", "P5", "リプレイ開始だ！", "#6366f1", "#38bdf8", "time", "visor", "重播連打", "動作殘影重現", "時間追蹤", "雙重重播處刑"],
-        ["crimson", "緋紅之王", "P5", "キング・クリムゾン！", "#dc2626", "#f8fafc", "time", "grid", "緋紅致命手刀", "預知血盲斬", "背後處刑", "時間刪除"],
-        ["metallica", "金屬製品", "P5", "體內鐵質化為利刃！", "#475569", "#ef4444", "calamity", "hood", "磁力刀片雨", "剪刀湧現", "磁場隱身", "極限缺鐵絞殺"],
-        ["whitealbum", "白色相簿", "P5", "超低溫凍結！", "#38bdf8", "#ffffff", "fire", "knight", "冰刃滑行斬", "絕對零度冰牆", "輕輕哭泣反射", "極地冰風暴"],
-        ["greenday", "青春歲月", "P5", "往下就會長出黴菌！", "#16a34a", "#1e293b", "bomb", "hood", "黴菌腐蝕掌", "劇毒孢子擴散", "下墜懲罰", "羅馬黴菌地獄"],
-        ["oasis", "綠洲 (OASIS)", "P5", "泥巴游泳！", "#a16207", "#fde047", "speed", "visor", "液化連打", "潛地突襲", "岩石彈射", "大地液化震爆"],
-        ["beachboy", "海灘男孩", "P5", "魚鉤直貫心臟！", "#06b6d4", "#fde047", "ranged", "hat", "釣線穿刺", "心臟拉扯", "傷害反射線", "深海索命釣鉤"],
-        ["grateful", "壯烈成仁", "P5", "急速老化的恐怖！", "#64748b", "#a855f7", "calamity", "hood", "老化重拳", "熱源老化霧", "體力衰減", "全場極速衰老"],
-        ["notorious", "臭名昭彰 B.I.G.", "P5", "追逐最快之物！", "#be123c", "#f59e0b", "barrage", "spiky", "怨念吞噬", "極速撲擊", "不死再生", "無限增殖狂潮"],
-        // Part 6 (10)
-        ["stonefree", "石之自由", "P6", "オラオラオラァ！", "#06b6d4", "#a3e635", "barrage", "visor", "絲線歐拉連打", "線體拘束拉扯", "莫比烏斯反傷", "絲線風暴結界"],
-        ["kiss", "親吻 (KISS)", "P6", "貼紙複製破壞！", "#ec4899", "#facc15", "bomb", "heart", "雙重重拳", "貼紙複製炸裂", "雙倍彈射", "極限合體衝擊"],
-        ["weather", "天氣預報", "P6", "狂風暴雨降臨！", "#e0f2fe", "#38bdf8", "calamity", "hat", "暴風氣壓拳", "高壓閃電落雷", "狂風推擠", "狂風暴雨彩虹"],
-        ["diverdown", "潛行者 (DIVER DOWN)", "P6", "潛入重組！", "#14b8a6", "#f43f5e", "space", "knight", "潛入延遲拳", "能量蓄爆", "結構破壞", "深層潛行連爆"],
-        ["whitesnake", "白蛇 (WHITESNAKE)", "P6", "奪取你的光碟！", "#f8fafc", "#a855f7", "calamity", "grid", "酸液手刀", "光碟抽出暈眩", "幻覺毒霧", "記憶剝奪領域"],
-        ["cmoon", "C-MOON", "P6", "重力反轉！", "#22c55e", "#7e22ce", "space", "halo", "裡外翻轉拳", "3km重力推斥", "表面重力衝擊", "垂直墜落災難"],
-        ["mih", "天堂製造 (MIH)", "P6", "時は加速する！", "#fffdf5", "#ffd43b", "speed", "halo", "光速斬擊", "殘影超音速衝", "無限加速場", "宇宙一巡重置"],
-        ["ff", "幽浮一族 (F.F.)", "P6", "浮游生物子彈！", "#10b981", "#facc15", "heal", "bubble", "浮游子彈連射", "水分治癒", "分身干擾", "深海浮游暴雨"],
-        ["bohemian", "波希米亞狂想曲", "P6", "童話角色具現化！", "#ec4899", "#38bdf8", "calamity", "hat", "童話亂舞", "虛構衝擊", "故事改寫", "幻想世界降臨"],
-        ["underworld", "地底世界", "P6", "重現大地的記憶！", "#ca8a04", "#0ea5e9", "space", "visor", "記憶挖掘", "墜機殘骸空降", "地層束縛", "歷史災難重現"],
-        // Part 7 (8)
-        ["tusk4", "牙 ACT4 (TUSK)", "P7", "チュミミーン！", "#f472b6", "#ffd43b", "spin", "halo", "無限迴轉連拳", "指甲彈連射", "蟲洞空間彈", "黃金矩形無限迴轉"],
-        ["ballbreaker", "鐵球破壞者", "P7", "レッスン5だ！", "#84cc16", "#ffd43b", "spin", "visor", "黃金迴轉鐵球", "穿透屏障迴轉", "衰老衝擊波", "超迴轉能量風暴"],
-        ["d4c", "D4C (愛之列車)", "P7", "どじゃぁぁん！", "#38bdf8", "#f472b6", "space", "cat", "次元重拳", "平行世界分身", "國旗次元閃避", "愛之列車次元壁"],
-        ["scary", "駭人惡獸", "P7", "ウリャアアア！", "#65a30d", "#facc15", "speed", "spiky", "恐龍撕裂連爪", "極速猛禽撲擊", "尾巴橫掃", "白堊紀狂潮"],
-        ["mandom", "男子漢領域", "P7", "歡迎來到男人的世界", "#be123c", "#fde047", "time", "hood", "左輪速射", "六秒回溯治癒", "精準預判射擊", "時間六秒重來"],
-        ["catch", "捕捉彩虹", "P7", "雨滴化為利刃！", "#0ea5e9", "#f472b6", "ranged", "hat", "雨滴步法斬", "固定雨幕彈", "空間雨滴瞬移", "彩虹暴雨斬殺"],
-        ["civilwar", "內戰 (CIVIL WAR)", "P7", "罪惡的具現化！", "#f8fafc", "#ef4444", "calamity", "halo", "罪惡重擊", "幽靈纏身", "贖罪淨化", "罪業深淵領域"],
-        ["disco", "巧克力迪斯可", "P7", "D-11 座標落雷！", "#a855f7", "#ffd43b", "space", "grid", "座標光束", "網格落雷", "空間位移", "迪斯可棋盤轟炸"],
-        // Part 8 & 9 (10)
-        ["softwet", "軟又濕 (超越)", "P8", "オラオラ！奪い取る！", "#e2e8f0", "#38bdf8", "spin", "bubble", "泡泡歐拉連打", "掠奪摩擦泡泡", "爆裂肥皂泡", "超越・不存在的泡泡"],
-        ["wou", "Wonder of U", "P8", "厄災の流れは止まらない", "#4c1d95", "#dc2626", "calamity", "hat", "厄災手杖衝擊", "雨滴穿刺厄災", "追蹤反噬", "絕對厄災流星雨"],
-        ["paisley", "佩斯利公園", "P8", "引導正確的道路！", "#f472b6", "#38bdf8", "heal", "heart", "導航光束", "弱點標記暴擊", "路線治癒", "命運最佳解領域"],
-        ["speedking", "速度之王", "P8", "蓄熱300度！", "#dc2626", "#f59e0b", "fire", "spiky", "高溫連拳", "蓄熱引爆", "熱浪衝擊", "極限焚燒場"],
-        ["kingnothing", "國王虛無", "P8", "拼圖氣味追蹤！", "#eab308", "#10b981", "barrage", "grid", "拼圖連拳", "弱點嗅探", "解體衝擊", "拼圖風暴"],
-        ["vitaminc", "維他命 C", "P8", "軟化一切物質！", "#facc15", "#f43f5e", "calamity", "bubble", "指紋軟化掌", "軟化地面減速", "鈔票斬擊", "全面軟化領域"],
-        ["doctorwu", "法醫吳", "P8", "化為碎石從不失敗！", "#94a3b8", "#38bdf8", "speed", "hood", "碎石飛彈", "碎石閃避", "體內侵入", "砂石風暴"],
-        ["november", "十一月雨", "P9", "降れ、十一月の雨！", "#0284c7", "#a855f7", "calamity", "halo", "重力雨滴連擊", "局部高壓暴雨", "雨幕護盾", "極限重力豪雨"],
-        ["smooth", "調情聖手", "P9", "滑移位置！", "#14b8a6", "#fde047", "space", "bubble", "滑移連擊", "傷口位置轉移", "微型機械群", "空間錯位風暴"],
-        ["mattekudasai", "請等一下", "P9", "滿足他人願望的變形！", "#f472b6", "#a3e635", "ranged", "wings", "變形光束", "偽裝護盾", "願望複製", "萬物具現衝擊"]
-      ];
-
-      const STAND_DB = {};
-      RAW_STANDS.forEach(r => {
-        STAND_DB[r[0]] = {
-          id: r[0], name: r[1], part: r[2], cry: r[3], color: r[4], palette: r[5],
-          archetype: r[6], style: r[7], rush: r[8], s1: r[9], s2: r[10], ult: r[11],
-          s1Cd: 3.0, s2Cd: 5.0, ultCd: 13.0
-        };
-      });
-      const STAND_IDS = Object.keys(STAND_DB);
-
-      const BOSS_DB = [
-        { id: "dio", name: "DIO", standName: "世界 (THE WORLD)", standId: "world", color: "#f59f00", cry: "ザ・ワールド！無駄無駄無駄！" },
-        { id: "kira", name: "吉良吉影", standName: "殺手皇后", standId: "killer", color: "#ff1777", cry: "キラークイーン！第一の爆弾！" },
-        { id: "diavolo", name: "迪亞波羅", standName: "緋紅之王", standId: "crimson", color: "#dc2626", cry: "永遠站在頂點的就是我！" },
-        { id: "pucci", name: "恩里科·普奇", standName: "天堂製造", standId: "mih", color: "#e2e8f0", cry: "這就是『天堂』的時間加速！" },
-        { id: "valentine", name: "法尼·瓦倫泰", standName: "D4C", standId: "d4c", color: "#38bdf8", cry: "吾心吾行澄如明鏡！" },
-        { id: "tooru", name: "透龍", standName: "Wonder of U", standId: "wou", color: "#7c3aed", cry: "追逐我之人必遭厄災！" }
-      ];
-
-      const ENEMY_TYPES = [
-        { name: "屍生人", elite: false, color: "#475569", accent: "#94a3b8", standId: null },
-        { name: "吸血鬼", elite: false, color: "#7f1d1d", accent: "#ef4444", standId: null },
-        { name: "柱之男衛兵", elite: false, color: "#581c87", accent: "#c084fc", standId: null },
-        { name: "荷爾·荷斯", elite: true, color: "#b45309", accent: "#fde047", standId: "emperor" },
-        { name: "佩特夏", elite: true, color: "#0369a1", accent: "#7dd3fc", standId: "horus" },
-        { name: "音石明", elite: true, color: "#ca8a04", accent: "#fef08a", standId: "chili" },
-        { name: "里蘇特", elite: true, color: "#1e293b", accent: "#f43f5e", standId: "metallica" },
-        { name: "普羅修特", elite: true, color: "#15803d", accent: "#86efac", standId: "greenday" }
-      ];
-
-      const TAROT_CARDS = [
-        { id: "fool", title: "0. 愚者 (THE FOOL)", desc: "移動速度 +22%，完美閃避＆彈反判定更寬鬆，波紋傷害 +50%。" },
-        { id: "world_card", title: "XXI. 世界 (THE WORLD)", desc: "所有替身技能冷卻縮短 22%，時停、時刪與減速效果 +1 秒。" },
-        { id: "death13", title: "XIII. 死神 13 (DEATH 13)", desc: "資金與稀有掉落率提升，暴擊傷害 +45%，但不再自然回復生命。" }
-      ];
-
-      const STAND_UPGRADES = [
-        { id: "rushLv", name: "連打段數與拳影擴散", desc: "提升普攻連打攻速與傷害 +28%，每 2 級進化替身 ACT 階級！", base: 45, step: 35 },
-        { id: "skillLv", name: "主動必殺技質變", desc: "縮短技能冷卻 12%，並擴大技能傷害與範圍。", base: 55, step: 45 },
-        { id: "purgeLv", name: "消除替身爆破強化", desc: "擴大消除替身時的爆裂半徑 +25%，返還更多資金與回血。", base: 40, step: 30 }
-      ];
-
-      const GLOBAL_UPGRADES = [
-        { id: "maxHpLv", name: "黃金精神體魄 (Max HP)", desc: "最大生命 +35 並立即回復 45 點生命。", base: 40, step: 30 },
-        { id: "speedLv", name: "波紋疾走腳力 (Move & Magnet)", desc: "移動速度 +10%，資金與道具磁吸範圍 +25%。", base: 35, step: 25 },
-        { id: "greedLv", name: "收成者財運 (￥ Multiplier)", desc: "所有擊殺與道具獲得的資金 ￥ +22%。", base: 50, step: 40 },
-        { id: "overloadLv", name: "白蛇精神負荷上限", desc: "處刑曲持續時間 +2 秒，彈反傷害 +40%。", base: 60, step: 45 }
-      ];
-
-      let W = window.innerWidth, H = window.innerHeight;
+      let W = window.innerWidth;
+      let H = window.innerHeight;
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth; H = window.innerHeight;
-        canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
       window.addEventListener("resize", resize);
       resize();
 
-      const MAP_HALF = 2600;
+      // 5 位我方角色設定
+      const HEROES = [
+        {
+          id: "vex",
+          name: "瞬影 VEX",
+          role: "音速刺客・高機動連斬",
+          color: "#22d3ee",
+          r: 16,
+          accel: 1750,
+          weight: 0.85,
+          atkCd: 0.22,
+          specCd: 2.0,
+          dashCd: 1.0,
+          skillsText: "左鍵：疾風連斬\n右鍵：音速十字氣刃\nShift：殘影瞬間閃現"
+        },
+        {
+          id: "titan",
+          name: "泰坦 TITAN",
+          role: "鐵甲重砲・重錘轟飛",
+          color: "#fbbf24",
+          r: 21,
+          accel: 1220,
+          weight: 1.45,
+          atkCd: 0.42,
+          specCd: 2.8,
+          dashCd: 1.5,
+          skillsText: "左鍵：裂地重錘轟擊\n右鍵：霸體震盪波\nShift：重裝猛撞推開"
+        },
+        {
+          id: "flux",
+          name: "磁極 FLUX",
+          role: "重力法師・黑洞吸扯",
+          color: "#818cf8",
+          r: 17,
+          accel: 1450,
+          weight: 1.0,
+          atkCd: 0.3,
+          specCd: 3.0,
+          dashCd: 1.2,
+          skillsText: "左鍵：引力能量球\n右鍵：重力黑洞吸扯場\nShift：斥力反衝跳躍"
+        },
+        {
+          id: "blitz",
+          name: "爆炎 BLITZ",
+          role: "炸彈狂徒・連鎖爆破",
+          color: "#fb7185",
+          r: 17,
+          accel: 1500,
+          weight: 0.95,
+          atkCd: 0.34,
+          specCd: 2.6,
+          dashCd: 1.2,
+          skillsText: "左鍵：彈跳定時炸彈\n右鍵：三連扇形地雷\nShift：爆破後跳推進"
+        },
+        {
+          id: "mirage",
+          name: "鏡像 MIRAGE",
+          role: "幻影鬥士・誘餌換位",
+          color: "#34d399",
+          r: 16,
+          accel: 1620,
+          weight: 0.9,
+          atkCd: 0.26,
+          specCd: 2.4,
+          dashCd: 1.1,
+          skillsText: "左鍵：幻影突刺\n右鍵：召喚誘餌分身/換位\nShift：相位高速滑步"
+        }
+      ];
+
+      let selectedHeroIdx = 0;
+      const rosterGrid = document.getElementById("rosterGrid");
+
+      function renderRoster() {
+        rosterGrid.innerHTML = "";
+        HEROES.forEach((h, idx) => {
+          const card = document.createElement("div");
+          card.className = "char-card" + (idx === selectedHeroIdx ? " selected" : "");
+          card.innerHTML = `
+            <div class="char-head">
+              <div class="char-dot" style="background:${h.color};"></div>
+              <div class="char-name">${h.name}</div>
+            </div>
+            <div class="char-role">${h.role}</div>
+            <div class="char-skills">${h.skillsText.replace(/\n/g, "<br>")}</div>
+          `;
+          card.onclick = () => {
+            selectedHeroIdx = idx;
+            renderRoster();
+          };
+          rosterGrid.appendChild(card);
+        });
+      }
+      renderRoster();
+
+      const ARENA_R = 440;
 
       const G = {
-        running: false, paused: false, wave: 1, waveTimer: 45, totalKills: 0,
-        money: 80, hp: 150, maxHp: 150, sp: 100, maxSp: 100, combo: 0, comboTimer: 0,
-        fever: 25, feverTimer: 0,
-        tarot: null, primaryStand: null, subStand: null, fused: false, requiem: false, overHeaven: false,
-        unlockedStands: new Set(["star", "world", "killer", "gold", "crimson", "crazy", "ger", "overheaven"]),
-        corpseParts: 0, spinBalls: 1, resolveReady: true,
-        locacacaStacks: 0, stoneSlow: 0, timeErase: 0, timeStop: 0, timeStopWave: 0,
-        worldEvent: null, worldEventTimer: 0, nextEventCd: 24,
-        standUpgrades: { rushLv: 1, skillLv: 1, purgeLv: 1 },
-        globalUpgrades: { maxHpLv: 1, speedLv: 1, greedLv: 1, overloadLv: 1 },
-        cds: { s1: 0, s2: 0, ult: 0, dash: 0, pose: 0 },
-        rushCd: 0, rushAnim: 0, hitstop: 0, slowMo: 0, invuln: 0, poseTimer: 0,
-        shake: 0, colorShiftTimer: 0, rohanRules: [],
-        bounty: { text: "擊殺 25 名敵人", target: 25, progress: 0, reward: 75 },
-        player: { x: 0, y: 0, vx: 0, vy: 0, radius: 18, angle: 0, baseSpeed: 260, walkPhase: 0 },
-        mouse: { x: W / 2, y: H / 2, down: false },
+        running: false,
+        timeLeft: 90,
+        koCount: 0,
+        shake: 0,
         keys: new Set(),
-        enemies: [], pickups: [], projectiles: [], enemyProjs: [], mines: [], blackHoles: [],
-        props: [], interactables: [], zippers: [], allies: [], gravityZones: [], roadRollers: [],
-        sfxPopups: [], particles: [], afterimages: [], shockwaves: [],
-        spawnCd: 0, dropCd: 11.0, activeBoss: null
+        hero: HEROES[0],
+        player: {
+          x: 0, y: 0, vx: 0, vy: 0,
+          angle: 0, chaos: 0,
+          atkTimer: 0, specTimer: 0, dashTimer: 0,
+          superArmor: 0,
+          decoy: null
+        },
+        mimics: [],
+        projectiles: [],
+        bombs: [],
+        wells: [],
+        waves: [],
+        particles: [],
+        spawnTimer: 2.0
       };
 
-      function getStandAct() { return Math.min(4, 1 + Math.floor((G.standUpgrades.rushLv - 1) / 2)); }
-      function getStyleRank() {
-        if (G.combo >= 120) return { label: "SSS GOLDEN", mult: 1.45, color: "#ffd43b" };
-        if (G.combo >= 80) return { label: "SS", mult: 1.3, color: "#ff1777" };
-        if (G.combo >= 50) return { label: "S", mult: 1.2, color: "#f59f00" };
-        if (G.combo >= 30) return { label: "A", mult: 1.12, color: "#a855f7" };
-        if (G.combo >= 15) return { label: "B", mult: 1.06, color: "#38bdf8" };
-        if (G.combo >= 5) return { label: "C", mult: 1.0, color: "#2ee59d" };
-        return { label: "D", mult: 1.0, color: "#94a3b8" };
-      }
-
-      function triggerColorShift(sec = 1.0) {
-        G.colorShiftTimer = Math.max(G.colorShiftTimer, sec);
-        colorShiftLayer.classList.add("active");
-      }
-      function spawnShockwave(x, y, maxR, color = "#ffd43b", width = 6) {
-        G.shockwaves.push({ x, y, r: 14, maxR, color, width, life: 0.45, maxLife: 0.45 });
-      }
-      function spawnSfxText(x, y, text, color = "#ffd43b", scale = 1) {
-        G.sfxPopups.push({
-          x: x + (Math.random() - 0.5) * 28, y: y - 16 + (Math.random() - 0.5) * 16,
-          text, color, scale, rot: (Math.random() - 0.5) * 0.34, life: 0.85, maxLife: 0.85
-        });
-      }
-      function spawnParticles(x, y, color, n = 10, spd = 160) {
+      function spawnParticles(x, y, color, n = 12, spd = 210) {
         for (let i = 0; i < n; i++) {
-          const a = Math.random() * Math.PI * 2, v = (0.3 + Math.random() * 0.85) * spd;
-          G.particles.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, size: 3.2 + Math.random() * 4.5, color, life: 0.36 + Math.random() * 0.25, maxLife: 0.61 });
+          const a = Math.random() * Math.PI * 2;
+          const v = (0.35 + Math.random() * 0.85) * spd;
+          G.particles.push({
+            x, y,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v,
+            size: 3 + Math.random() * 3,
+            color,
+            life: 0.28 + Math.random() * 0.22,
+            maxLife: 0.5
+          });
         }
       }
 
-      function getStatMults() {
-        const su = G.standUpgrades, gu = G.globalUpgrades;
-        const tarotCd = G.tarot === "world_card" ? 0.78 : 1;
-        const tarotSpd = G.tarot === "fool" ? 1.22 : 1;
-        const rohanMoney = G.rohanRules.includes("撿到的錢雙倍") ? 2 : 1;
-        const locaMult = 1 + G.locacacaStacks * 0.15;
-        const corpseDmg = 1 + G.corpseParts * 0.06;
-        const actMult = 1 + (getStandAct() - 1) * 0.18;
-        const ohMult = G.overHeaven ? 2.0 : 1;
-        const rankMult = getStyleRank().mult;
-        const feverMult = G.feverTimer > 0 ? 1.75 : 1;
-        const feverSpd = G.feverTimer > 0 ? 1.35 : 1;
-        const stoneMult = G.stoneSlow > 0 ? 0.62 : 1;
-        const mihSpd = G.worldEvent === "mih" ? 1.38 : 1;
-        const eraseSpd = G.timeErase > 0 ? 1.48 : 1;
-        return {
-          rushDmg: (1 + (su.rushLv - 1) * 0.28) * (G.fused ? 1.35 : 1) * (G.requiem ? 1.55 : 1) * locaMult * corpseDmg * actMult * ohMult * rankMult * feverMult,
-          rushSpd: (1 + (su.rushLv - 1) * 0.16) * mihSpd * feverSpd,
-          skillDmg: (1 + (su.skillLv - 1) * 0.26) * (G.fused ? 1.3 : 1) * (G.requiem ? 1.5 : 1) * locaMult * corpseDmg * actMult * ohMult * rankMult * feverMult,
-          cdScale: Math.pow(0.88, su.skillLv - 1) * tarotCd * (G.feverTimer > 0 ? 0.55 : 1),
-          purgeMult: 1 + (su.purgeLv - 1) * 0.25,
-          moveSpeed: G.player.baseSpeed * (1 + (gu.speedLv - 1) * 0.1) * tarotSpd * (G.primaryStand ? 1 : 1.26) * stoneMult * eraseSpd * mihSpd * (G.feverTimer > 0 ? 1.2 : 1),
-          magnet: 84 * (1 + (gu.speedLv - 1) * 0.25),
-          moneyMult: (1 + (gu.greedLv - 1) * 0.22) * rohanMoney * (G.combo >= 50 ? 1.25 : 1)
-        };
-      }
-
-      function addMoney(baseAmt) {
-        const gain = Math.round(baseAmt * getStatMults().moneyMult);
-        G.money += gain;
-        return gain;
-      }
-
-      function initMapProps() {
-        const map = MAPS[selectedMapIdx];
-        G.props = [];
-        for (let i = 0; i < 65; i++) {
-          const x = (Math.random() * 2 - 1) * (MAP_HALF - 180);
-          const y = (Math.random() * 2 - 1) * (MAP_HALF - 180);
-          if (Math.hypot(x, y) < 280) continue;
-          G.props.push({ x, y, kind: map.props[i % map.props.length], hp: 35, radius: 22 });
+      function applyKnockback(target, fromX, fromY, power, chaosGain, weight = 1.0) {
+        if (target.superArmor && target.superArmor > 0) {
+          power *= 0.25;
+          chaosGain *= 0.4;
         }
-        // 三大地圖互動地標：露伴原稿桌、托尼歐義大利餐廳、史比特瓦根補給站
-        G.interactables = [
-          { id: "rohan", name: "岸邊露伴原稿桌", x: 380, y: -260, radius: 36, cost: 80, color: "#b45309" },
-          { id: "tonio", name: "托尼歐義大利料理店", x: -400, y: -260, radius: 42, cost: 55, color: "#dc2626" },
-          { id: "spw", name: "史比特瓦根補給站(召隊友)", x: 0, y: 400, radius: 40, cost: 90, color: "#0284c7" }
-        ];
-        G.zippers = [
-          { x: -1150, y: -1150, tx: 1150, ty: 1150, label: "西北拉鍊門" },
-          { x: 1150, y: 1150, tx: -1150, ty: -1150, label: "東南拉鍊門" },
-          { x: 1150, y: -1150, tx: -1150, ty: 1150, label: "東北拉鍊門" },
-          { x: -1150, y: 1150, tx: 1150, ty: -1150, label: "西南拉鍊門" }
-        ];
-        // C-MOON 重力異常區
-        G.gravityZones = [
-          { x: -750, y: 550, r: 170, pull: 1 },
-          { x: 780, y: -620, r: 170, pull: -1 }
-        ];
+        const dx = target.x - fromX;
+        const dy = target.y - fromY;
+        const d = Math.hypot(dx, dy) || 1;
+        target.chaos = Math.min(999, target.chaos + chaosGain);
+        const mult = (1 + target.chaos * 0.017) / weight;
+        target.vx += (dx / d) * power * mult;
+        target.vy += (dy / d) * power * mult;
+        G.shake = Math.max(G.shake, Math.min(16, power * 0.022));
       }
 
-      function spawnPickup(x, y, kind = null, standId = null) {
-        if (!kind) {
-          const r = Math.random();
-          if (r < 0.21) kind = "disc";
-          else if (r < 0.28) kind = "arrow";
-          else if (r < 0.36) kind = "locacaca";
-          else if (r < 0.44) kind = "corpse";
-          else if (r < 0.52) kind = "steelball";
-          else if (r < 0.63) kind = "bread";
-          else kind = "coin";
-        }
-        const sId = standId || STAND_IDS[Math.floor(Math.random() * STAND_IDS.length)];
-        G.pickups.push({ x, y, kind, standId: sId, bob: Math.random() * Math.PI * 2, life: 45 });
-      }
+      // 統一技能執行器（actor: 玩家或 Mimic；isMimic: 是否為擬態敵人）
+      function executeAction(actor, actionType, angle, isMimic = false) {
+        const hero = G.hero;
+        const dirX = Math.cos(angle);
+        const dirY = Math.sin(angle);
+        const fxColor = isMimic ? "#c084fc" : hero.color;
 
-      function equipStand(newId, label = "替身覺醒") {
-        G.unlockedStands.add(newId);
-        if (G.primaryStand && G.primaryStand !== newId) {
-          if (!G.subStand) G.subStand = G.primaryStand;
-          else spawnPickup(G.player.x - 38, G.player.y + 24, "disc", G.primaryStand);
-        }
-        G.primaryStand = newId; G.fused = false; G.requiem = false;
-        G.cds.s1 = 0; G.cds.s2 = 0; G.cds.ult = 0;
-        G.hitstop = 0.1; G.shake = 9; triggerColorShift(0.4);
-        const st = STAND_DB[newId];
-        spawnShockwave(G.player.x, G.player.y, 190, st.color, 7);
-        for (const e of G.enemies) {
-          const dx = e.x - G.player.x, dy = e.y - G.player.y, d = Math.hypot(dx, dy) || 1;
-          if (d < 180) { e.x += (dx / d) * 80; e.y += (dy / d) * 80; damageEnemy(e, 22, false); }
-        }
-        spawnParticles(G.player.x, G.player.y, st.color, 26, 220);
-        spawnSfxText(G.player.x, G.player.y - 26, "ドドドド", st.color, 1.3);
-        sfx(420, "triangle", 0.16, 0.1, 860);
-        showBanner(`${label}：【${st.name}】${st.cry}`);
-        updateHud();
-      }
-
-      function swapStandSlots() {
-        if (!G.subStand) { showBanner("副槽為空！再撿光碟或按 [T] 抽取即可雙槽切換"); return; }
-        const temp = G.primaryStand; G.primaryStand = G.subStand; G.subStand = temp;
-        const st = STAND_DB[G.primaryStand];
-        spawnShockwave(G.player.x, G.player.y, 130, st.color, 5);
-        sfx(540, "triangle", 0.12, 0.08, 780);
-        showBanner(`替身切換 → 【${st.name}】`);
-        updateHud();
-      }
-
-      function fuseDualStands() {
-        if (!G.primaryStand || !G.subStand) { showBanner("需要同時持有主替身與副槽替身才能共鳴！"); return; }
-        if (G.fused || G.money < 60) { showBanner("雙替身共鳴需要 ￥60！"); return; }
-        G.money -= 60; G.fused = true;
-        triggerColorShift(1.0); G.shake = 14;
-        spawnShockwave(G.player.x, G.player.y, 260, "#ff1777", 8);
-        sfx(320, "sawtooth", 0.28, 0.11, 960);
-        showBanner(`雙替身共鳴：【${STAND_DB[G.primaryStand].name}】×【${STAND_DB[G.subStand].name}】！`);
-        updateHud();
-      }
-
-      function triggerFever() {
-        if (!G.running || G.paused) return;
-        if (G.fever < 100) { showBanner(`處刑曲量表尚未滿（目前 ${Math.floor(G.fever)}%）！`); return; }
-        ensureAudio();
-        G.fever = 0; G.feverTimer = 10 + (G.globalUpgrades.overloadLv - 1) * 2;
-        G.invuln = Math.max(G.invuln, 1.5);
-        triggerColorShift(G.feverTimer); triggerImpactFrame(100); G.shake = 16;
-        spawnShockwave(G.player.x, G.player.y, 340, "#ffd43b", 10);
-        showCutIn("★ GOLDEN WIND EXECUTION THEME ★", "処刑曲・黃金精神燃燒！", 1500);
-        showBanner(`處刑曲啟動（${G.feverTimer}秒）！傷害+75%、技能冷卻減半！`);
-        updateHud();
-      }
-
-      function purgeStand() {
-        if (!G.primaryStand) { showBanner("目前為無替身「波紋疾走狀態」，撿取光碟或按 [T] 裝備替身！"); return; }
-        const oldStand = STAND_DB[G.primaryStand], m = getStatMults();
-        let perfectParry = G.enemies.some(e => Math.hypot(e.x - G.player.x, e.y - G.player.y) <= e.radius + G.player.radius + 32);
-        G.primaryStand = null; G.fused = false; G.requiem = false;
-        G.cds.s1 = 0; G.cds.s2 = 0; G.cds.dash = 0;
-        const refund = addMoney((24 + G.wave * 6) * m.purgeMult), heal = Math.round(24 * m.purgeMult);
-        G.hp = Math.min(G.maxHp, G.hp + heal);
-        G.invuln = Math.max(G.invuln, perfectParry ? 1.5 : 0.75);
-        G.shake = 14; triggerColorShift(0.5);
-        spawnShockwave(G.player.x, G.player.y, 240, "#ffd43b", 8);
-        spawnParticles(G.player.x, G.player.y, oldStand.color, 32, 290);
-        spawnSfxText(G.player.x, G.player.y - 26, perfectParry ? "メメタァ！完美解除！" : "ガオン！替身爆裂！", "#ffd43b", 1.35);
-        sfx(210, "sawtooth", 0.24, 0.12, 62);
-        const blastR = 240 * m.purgeMult, blastDmg = 70 * m.purgeMult * m.skillDmg;
-        for (const e of G.enemies) {
-          const dx = e.x - G.player.x, dy = e.y - G.player.y, d = Math.hypot(dx, dy) || 1;
-          if (d <= blastR + e.radius) { e.x += (dx / d) * 145; e.y += (dy / d) * 145; damageEnemy(e, blastDmg, true); }
-        }
-        if (perfectParry) G.slowMo = 2.0;
-        showBanner(`${perfectParry ? "完美解除（減速2s）！" : "消除替身！"}獲得 ￥${refund} 與 +${heal} HP`);
-        updateHud();
-      }
-
-      function triggerJojoPose() {
-        if (!G.running || G.paused || G.cds.pose > 0) return;
-        ensureAudio();
-        G.cds.pose = 4.5; G.poseTimer = 0.9;
-        G.sp = Math.min(G.maxSp, G.sp + 45);
-        G.fever = Math.min(100, G.fever + 18);
-        G.invuln = Math.max(G.invuln, 0.7);
-        triggerColorShift(0.55);
-        spawnShockwave(G.player.x, G.player.y, 220, "#ff1777", 6);
-        spawnSfxText(G.player.x, G.player.y - 36, "ゴゴゴゴゴ", "#ff1777", 1.5);
-        sfx(330, "triangle", 0.24, 0.09, 660);
-        for (const e of G.enemies) if (Math.hypot(e.x - G.player.x, e.y - G.player.y) < 235) e.stun = 1.6;
-        showBanner("JOJO 站姿＋波紋呼吸！震暈敵人、回復 +45 SP 與 +18% 處刑曲能量！");
-        updateHud();
-      }
-
-      function doRushAttack() {
-        if (!G.running || G.paused || G.rushCd > 0) return;
-        ensureAudio();
-        const m = getStatMults(), st = G.primaryStand ? STAND_DB[G.primaryStand] : null, p = G.player;
-        const arch = st ? st.archetype : "hamon";
-        const baseInt = arch === "speed" ? 0.095 : (arch === "time" || arch === "barrage" ? 0.125 : 0.165);
-        G.rushCd = baseInt / m.rushSpd;
-        G.rushAnim = 0.14;
-
-        const reach = !st ? 100 : (arch === "speed" || arch === "space" || arch === "ranged" ? 162 : 138);
-        const dirX = Math.cos(p.angle), dirY = Math.sin(p.angle);
-        spawnParticles(p.x + dirX * (reach * 0.68), p.y + dirY * (reach * 0.68), st ? st.color : "#ffd43b", 5, 140);
-        sfx(st ? 520 + Math.random() * 240 : 340, "square", 0.05, 0.036, 780);
-
-        if (arch === "ranged" || arch === "spin" || arch === "fire") {
-          const cnt = arch === "ranged" ? 3 : 1;
-          for (let i = 0; i < cnt; i++) {
-            const a = p.angle + (i - (cnt - 1) / 2) * 0.14;
-            G.projectiles.push({ x: p.x + Math.cos(a) * 20, y: p.y + Math.sin(a) * 20, vx: Math.cos(a) * 580, vy: Math.sin(a) * 580, r: 8, dmg: 22 * m.rushDmg, color: st.color, life: 0.85, pierce: arch === "spin" ? 4 : 2, frozen: G.timeStop > 0, kind: arch === "spin" ? "bubble" : "emerald" });
-          }
-        }
-
-        let hit = false;
-        for (const e of G.enemies) {
-          const dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
-          if (d <= reach + e.radius) {
-            let diff = Math.atan2(dy, dx) - p.angle;
-            while (diff > Math.PI) diff -= Math.PI * 2;
-            while (diff < -Math.PI) diff += Math.PI * 2;
-            if (Math.abs(diff) <= 0.82 || d < 52) {
-              hit = true;
-              // 處決終結技（殘血菁英／Boss 標記一擊漫畫處決）
-              if ((e.isElite || e.isBoss) && e.hp / e.maxHp <= 0.16) {
-                triggerImpactFrame(100);
-                spawnShockwave(e.x, e.y, 200, "#ffd43b", 8);
-                spawnSfxText(e.x, e.y - 32, "★ 處決終結 ★", "#ffd43b", 1.5);
-                damageEnemy(e, e.hp + 999, true);
-                continue;
-              }
-              if (e.isBoss && e.phase === 2 && Math.random() < 0.09) {
-                e.stun = 1.4; spawnShockwave(e.x, e.y, 180, "#ffd43b", 7);
-                spawnSfxText(e.x, e.y - 30, "オラ×無駄 對拳勝利！", "#ffd43b", 1.4);
-              }
-              const crit = G.rohanRules.includes("我的攻擊必定暴擊") || G.timeErase > 0 || Math.random() < (arch === "time" ? 0.42 : 0.24);
-              const raw = (st ? 27 : 21) * m.rushDmg * (crit ? 1.75 : 1);
-              e.x += dirX * 16; e.y += dirY * 16;
-              damageEnemy(e, raw, crit);
-            }
-          }
-        }
-        if (hit) {
-          if (arch === "heal") G.hp = Math.min(G.maxHp, G.hp + 1.6);
-          G.sp = Math.min(G.maxSp, G.sp + 2.8); G.fever = Math.min(100, G.fever + 1.5);
-          G.shake = Math.max(G.shake, 2.4);
-          if (st && Math.random() < 0.24) {
-            const word = st.id === "world" || st.id === "gold" || st.id === "ger" ? "無駄！" : (st.id === "crazy" ? "ドラァ！" : (st.id === "sticky" ? "アリ！" : "オラ！"));
-            spawnSfxText(p.x + dirX * 54, p.y + dirY * 54, word, st.color, 1.0);
-          }
-        }
-      }
-
-      function castSkill1() {
-        if (!G.running || G.paused || !G.primaryStand || G.cds.s1 > 0 || G.sp < 15) return;
-        ensureAudio();
-        const st = STAND_DB[G.primaryStand], m = getStatMults(), p = G.player;
-        G.sp -= 15; G.cds.s1 = st.s1Cd * m.cdScale;
-        const arch = st.archetype;
-
-        if (arch === "bomb") {
-          G.mines.push({ x: p.x + Math.cos(p.angle) * 48, y: p.y + Math.sin(p.angle) * 48, r: 145, dmg: 94 * m.skillDmg, life: 16 });
-        } else if (arch === "space") {
-          const tx = p.x + Math.cos(p.angle) * 200, ty = p.y + Math.sin(p.angle) * 200;
-          spawnShockwave(tx, ty, 180, st.color, 7);
-          for (const e of G.enemies) if (Math.hypot(e.x - tx, e.y - ty) <= 180) { e.x = p.x + Math.cos(p.angle) * 54; e.y = p.y + Math.sin(p.angle) * 54; damageEnemy(e, 78 * m.skillDmg, true); }
-        } else if (arch === "ranged" || arch === "time" || arch === "spin") {
-          for (let i = -3; i <= 3; i++) {
-            const a = p.angle + i * 0.13;
+        if (actionType === "attack") {
+          if (hero.id === "vex") {
+            sfx(620, "triangle", 0.07, 0.05, 980);
+            spawnParticles(actor.x + dirX * 36, actor.y + dirY * 36, fxColor, 8, 160);
+            hitNearby(actor, actor.x + dirX * 34, actor.y + dirY * 34, 66, 330, 18, isMimic);
+          } else if (hero.id === "titan") {
+            sfx(150, "sawtooth", 0.14, 0.08, 55);
+            spawnParticles(actor.x + dirX * 48, actor.y + dirY * 48, fxColor, 16, 250);
+            hitNearby(actor, actor.x + dirX * 44, actor.y + dirY * 44, 92, 620, 32, isMimic);
+          } else if (hero.id === "flux") {
+            sfx(520, "sine", 0.09, 0.06, 760);
             G.projectiles.push({
-              x: p.x + Math.cos(a) * 28, y: p.y + Math.sin(a) * 28,
-              vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, r: 9, dmg: 48 * m.skillDmg,
-              color: st.color, life: 1.4, pierce: 3, frozen: G.timeStop > 0, kind: arch === "time" ? "knife" : "emerald"
+              x: actor.x + dirX * 24, y: actor.y + dirY * 24,
+              vx: dirX * 520, vy: dirY * 520,
+              r: 9, power: 340, chaosAdd: 20, isMimic, pull: true, life: 1.1
             });
+          } else if (hero.id === "blitz") {
+            sfx(420, "triangle", 0.08, 0.06, 260);
+            G.bombs.push({
+              x: actor.x + dirX * 24, y: actor.y + dirY * 24,
+              vx: dirX * 380, vy: dirY * 380,
+              timer: 0.95, radius: 115, power: 540, chaosAdd: 28, isMimic
+            });
+          } else if (hero.id === "mirage") {
+            sfx(580, "sine", 0.08, 0.06, 890);
+            actor.vx += dirX * 340;
+            actor.vy += dirY * 340;
+            hitNearby(actor, actor.x + dirX * 38, actor.y + dirY * 38, 74, 390, 22, isMimic);
           }
-        } else {
-          spawnShockwave(p.x, p.y, 240, st.color, 7);
-          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 240) { e.stun = 1.9; damageEnemy(e, 70 * m.skillDmg, true); }
-          spawnParticles(p.x, p.y, st.color, 28, 240);
-        }
-        spawnSfxText(p.x, p.y - 24, `${st.s1}！`, st.color, 1.25);
-        sfx(620, "sawtooth", 0.14, 0.08, 260);
-        updateHud();
-      }
-
-      function castSkill2() {
-        if (!G.running || G.paused || !G.primaryStand || G.cds.s2 > 0 || G.sp < 20) return;
-        ensureAudio();
-        const st = STAND_DB[G.primaryStand], m = getStatMults(), p = G.player;
-        G.sp -= 20; G.cds.s2 = st.s2Cd * m.cdScale;
-        const arch = st.archetype;
-
-        // 世界的專屬「壓路機空降 ROAD ROLLER DA!」
-        if (st.id === "world") {
-          const tx = p.x + Math.cos(p.angle) * 165, ty = p.y + Math.sin(p.angle) * 165;
-          G.roadRollers.push({ x: tx, y: ty, z: 240, dmg: 165 * m.skillDmg, landed: false, life: 1.8 });
-          showBanner("ROAD ROLLER DA！！壓路機空降！");
-        } else if (arch === "heal") {
-          G.hp = Math.min(G.maxHp, G.hp + 42);
-          spawnShockwave(p.x, p.y, 215, "#2ee59d", 7);
-          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 215) damageEnemy(e, 68 * m.skillDmg, true);
-        } else if (arch === "bomb" || arch === "calamity") {
-          const tgt = getNearestEnemy(680);
-          const a = tgt ? Math.atan2(tgt.y - p.y, tgt.x - p.x) : p.angle;
-          G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 450, vy: Math.sin(a) * 450, r: 13, dmg: 112 * m.skillDmg, color: st.color, life: 2.3, pierce: 1, homing: true, boom: 165, kind: "tank" });
-        } else {
-          G.afterimages.push({ x: p.x, y: p.y, angle: p.angle, color: st.color, life: 0.45 });
-          p.x += Math.cos(p.angle) * 155; p.y += Math.sin(p.angle) * 155;
-          G.invuln = Math.max(G.invuln, 0.72);
-          spawnShockwave(p.x, p.y, 215, st.palette, 7);
-          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 215) damageEnemy(e, 84 * m.skillDmg, true);
-        }
-        spawnSfxText(p.x, p.y - 24, `${st.s2}！`, st.palette, 1.25);
-        sfx(480, "triangle", 0.16, 0.08, 920);
-        updateHud();
-      }
-
-      function castUlt() {
-        if (!G.running || G.paused || !G.primaryStand || G.cds.ult > 0 || G.sp < 35) return;
-        ensureAudio();
-        const st = STAND_DB[G.primaryStand], m = getStatMults(), p = G.player;
-        G.sp -= 35; G.cds.ult = st.ultCd * m.cdScale;
-        triggerColorShift(1.9); triggerImpactFrame(110); G.shake = 20;
-        const extra = G.tarot === "world_card" ? 1.0 : 0;
-        showCutIn(`★ ${st.name} ULTIMATE ★`, st.cry, 1500);
-
-        if (st.id === "crimson") {
-          G.timeErase = 3.6 + extra; G.invuln = Math.max(G.invuln, G.timeErase);
-          sfx(110, "sawtooth", 0.4, 0.14, 42);
-          showBanner(`【${st.name}】時間刪除（${G.timeErase.toFixed(1)}s）無敵必暴擊！`);
-        } else if (st.archetype === "time") {
-          G.timeStop = 3.6 + extra; G.timeStopWave = 10;
-          playTimeStopBass();
-          showBanner(`【${st.name}】時間停止（${G.timeStop.toFixed(1)}s）！時停飛刀將在解凍時齊射！`);
-        } else if (st.archetype === "space") {
-          G.blackHoles.push({ x: p.x + Math.cos(p.angle) * 130, y: p.y + Math.sin(p.angle) * 130, r: 275, life: 4.5 });
-          sfx(140, "sawtooth", 0.35, 0.13, 55);
-          showBanner(`【${st.name}】${st.ult} 展開！`);
-        } else if (st.archetype === "ranged" || st.archetype === "speed" || st.archetype === "spin") {
-          for (let i = 0; i < 24; i++) {
-            const a = (Math.PI * 2 * i) / 24;
-            G.projectiles.push({ x: p.x, y: p.y, vx: Math.cos(a) * 660, vy: Math.sin(a) * 660, r: 10, dmg: 90 * m.skillDmg, color: st.color, life: 0.95, pierce: 99, kind: "rapier" });
-          }
-          sfx(420, "sawtooth", 0.3, 0.12, 880);
-          showBanner(`【${st.name}】${st.ult} 全方位爆發！`);
-        } else {
-          if (st.archetype === "heal") { G.hp = Math.min(G.maxHp, G.hp + 55); G.invuln = Math.max(G.invuln, 2.5); }
-          spawnShockwave(p.x, p.y, 390, st.color, 12);
-          for (const e of G.enemies) if (Math.hypot(e.x - p.x, e.y - p.y) <= 390) { e.stun = 2.4; damageEnemy(e, 160 * m.skillDmg, true); }
-          spawnParticles(p.x, p.y, st.color, 46, 350);
-          sfx(130, "sawtooth", 0.4, 0.14, 48);
-          showBanner(`【${st.name}】${st.ult}！`);
-        }
-        spawnSfxText(p.x, p.y - 34, st.cry, st.color, 1.5);
-        updateHud();
-      }
-
-      // 完美閃避「子彈時間」＋ 替身彈反敵方彈幕！
-      function castDash() {
-        if (!G.running || G.paused || G.cds.dash > 0) return;
-        ensureAudio();
-        const p = G.player, parryR = G.tarot === "fool" ? 95 : 75;
-        let parried = 0;
-        for (let i = G.enemyProjs.length - 1; i >= 0; i--) {
-          const ep = G.enemyProjs[i];
-          if (Math.hypot(ep.x - p.x, ep.y - p.y) <= parryR) {
-            parried++;
-            G.projectiles.push({ x: ep.x, y: ep.y, vx: -ep.vx * 1.8, vy: -ep.vy * 1.8, r: ep.r + 3, dmg: ep.dmg * 3.5 * (1 + (G.globalUpgrades.overloadLv - 1) * 0.4), color: "#00e5ff", life: 1.5, pierce: 3, kind: "emerald" });
-            G.enemyProjs.splice(i, 1);
-          }
-        }
-        const nearDanger = parried > 0 || G.enemies.some(e => Math.hypot(e.x - p.x, e.y - p.y) < e.radius + p.radius + (G.tarot === "fool" ? 68 : 48));
-
-        G.afterimages.push({ x: p.x, y: p.y, angle: p.angle, color: G.primaryStand ? STAND_DB[G.primaryStand].color : "#ffd43b", life: 0.4 });
-        G.cds.dash = 1.15 * getStatMults().cdScale;
-        G.invuln = Math.max(G.invuln, nearDanger ? 0.95 : 0.42);
-        p.x += Math.cos(p.angle) * 155; p.y += Math.sin(p.angle) * 155;
-        spawnParticles(p.x, p.y, G.primaryStand ? STAND_DB[G.primaryStand].color : "#ffd43b", 14, 170);
-        sfx(620, "sine", 0.08, 0.06, 940);
-
-        if (nearDanger) {
-          G.slowMo = 1.25; G.sp = Math.min(G.maxSp, G.sp + 30); G.fever = Math.min(100, G.fever + 18);
-          spawnShockwave(p.x, p.y, 160, "#00e5ff", 6);
-          spawnSfxText(p.x, p.y - 26, parried > 0 ? `彈反×${parried}！` : "ズキュゥゥン！完美閃避！", "#00e5ff", 1.35);
-          sfx(980, "triangle", 0.14, 0.09, 1480);
-        }
-      }
-
-      function detonateMine(mine) {
-        spawnShockwave(mine.x, mine.y, mine.r, "#ff1777", 9);
-        spawnParticles(mine.x, mine.y, "#ff1777", 26, 260);
-        spawnSfxText(mine.x, mine.y, "ドゴォォン！", "#ff1777", 1.3);
-        sfx(110, "sawtooth", 0.25, 0.12, 38);
-        for (const e of G.enemies) if (Math.hypot(e.x - mine.x, e.y - mine.y) <= mine.r + e.radius) damageEnemy(e, mine.dmg, true);
-      }
-
-      function handleInteract(autoOnly = false) {
-        const p = G.player, mag = autoOnly ? getStatMults().magnet : 98;
-        if (!autoOnly) {
-          for (const zp of G.zippers) {
-            if (Math.hypot(zp.x - p.x, zp.y - p.y) <= 68) {
-              p.x = zp.tx; p.y = zp.ty; G.invuln = Math.max(G.invuln, 1.0);
-              spawnShockwave(p.x, p.y, 160, "#38bdf8", 7); sfx(520, "triangle", 0.14, 0.08, 880);
-              showBanner("拉鍊空間傳送完成！"); return;
-            }
-          }
-          for (const inter of G.interactables) {
-            if (Math.hypot(inter.x - p.x, inter.y - p.y) <= inter.radius + 42) {
-              if (inter.id === "rohan") {
-                if (G.rohanRules.length >= 3) { showBanner("已寫滿 3 條天堂之門規則！"); return; }
-                if (G.money < inter.cost) { showBanner(`岸邊露伴需要 ￥${inter.cost}！`); return; }
-                const pool = ["我不會被擊退", "我的攻擊必定暴擊", "撿到的錢雙倍"].filter(r => !G.rohanRules.includes(r));
-                if (pool.length > 0) { G.money -= inter.cost; const rule = pool[0]; G.rohanRules.push(rule); triggerColorShift(0.7); showBanner(`天堂之門寫入永久規則：「${rule}」！`); updateHud(); return; }
-              } else if (inter.id === "tonio") {
-                if (G.money < inter.cost) { showBanner(`托尼歐料理需要 ￥${inter.cost}！`); return; }
-                G.money -= inter.cost; G.maxHp += 20; G.hp = G.maxHp; G.sp = G.maxSp;
-                spawnShockwave(p.x, p.y, 180, "#2ee59d", 7); sfx(720, "sine", 0.2, 0.09, 1180);
-                showBanner("托尼歐「珍珠果醬義大利麵」：全狀態回復＋最大生命永久 +20！"); updateHud(); return;
-              } else if (inter.id === "spw") {
-                if (G.allies.length >= 2) { showBanner("最多同時召喚 2 名 AI 隊友！"); return; }
-                if (G.money < inter.cost) { showBanner(`史比特瓦根補給站召喚隊友需要 ￥${inter.cost}！`); return; }
-                G.money -= inter.cost;
-                const allyPool = [
-                  { name: "伊奇【愚者】", color: "#d97706", cd: 0 },
-                  { name: "廣瀨康一【回音】", color: "#22c55e", cd: 0 }
-                ];
-                const pick = allyPool[G.allies.length % allyPool.length];
-                G.allies.push({ x: p.x + 40, y: p.y, name: pick.name, color: pick.color, cd: 0 });
-                spawnShockwave(p.x, p.y, 180, "#38bdf8", 7); sfx(640, "triangle", 0.2, 0.09, 1020);
-                showBanner(`史比特瓦根財團支援：AI 隊友【${pick.name}】加入戰場！`); updateHud(); return;
+        } else if (actionType === "special") {
+          if (hero.id === "vex") {
+            sfx(780, "sawtooth", 0.12, 0.07, 1180);
+            G.projectiles.push({
+              x: actor.x + dirX * 24, y: actor.y + dirY * 24,
+              vx: dirX * 680, vy: dirY * 680,
+              r: 14, power: 520, chaosAdd: 26, isMimic, pull: false, life: 0.9
+            });
+          } else if (hero.id === "titan") {
+            sfx(130, "square", 0.18, 0.08, 50);
+            actor.superArmor = 0.8;
+            G.waves.push({ x: actor.x, y: actor.y, r: 22, maxR: 175, alpha: 0.95, color: fxColor });
+            hitNearby(actor, actor.x, actor.y, 175, 580, 26, isMimic);
+          } else if (hero.id === "flux") {
+            sfx(280, "sine", 0.22, 0.08, 140);
+            G.wells.push({
+              x: actor.x + dirX * 130, y: actor.y + dirY * 130,
+              r: 150, timer: 2.2, isMimic
+            });
+          } else if (hero.id === "blitz") {
+            sfx(360, "sawtooth", 0.12, 0.07, 190);
+            [-0.36, 0, 0.36].forEach(offset => {
+              const a = angle + offset;
+              G.bombs.push({
+                x: actor.x + Math.cos(a) * 24, y: actor.y + Math.sin(a) * 24,
+                vx: Math.cos(a) * 320, vy: Math.sin(a) * 320,
+                timer: 1.15, radius: 105, power: 480, chaosAdd: 24, isMimic
+              });
+            });
+          } else if (hero.id === "mirage") {
+            sfx(660, "triangle", 0.11, 0.07, 990);
+            if (!isMimic) {
+              if (G.player.decoy) {
+                const tx = G.player.x, ty = G.player.y;
+                G.player.x = G.player.decoy.x;
+                G.player.y = G.player.decoy.y;
+                G.player.decoy = null;
+                spawnParticles(tx, ty, "#34d399", 14, 200);
+                spawnParticles(G.player.x, G.player.y, "#34d399", 14, 200);
+                showToast("與幻影分身互換位置！");
+              } else {
+                G.player.decoy = { x: actor.x, y: actor.y, timer: 4.5 };
+                showToast("召喚誘餌分身！再按一次特技可瞬移換位");
               }
+            } else {
+              // Mimic 模仿分身時向側邊閃現迷惑玩家
+              actor.x += Math.cos(angle + Math.PI / 2) * 75;
+              actor.y += Math.sin(angle + Math.PI / 2) * 75;
+              spawnParticles(actor.x, actor.y, "#c084fc", 12, 180);
             }
+          }
+        } else if (actionType === "dash") {
+          sfx(540, "sine", 0.08, 0.06, 900);
+          if (hero.id === "vex") {
+            actor.x += dirX * 115;
+            actor.y += dirY * 115;
+            spawnParticles(actor.x, actor.y, fxColor, 12, 180);
+          } else if (hero.id === "titan") {
+            actor.vx += dirX * 640;
+            actor.vy += dirY * 640;
+            hitNearby(actor, actor.x + dirX * 26, actor.y + dirY * 26, 70, 440, 18, isMimic);
+          } else if (hero.id === "flux") {
+            actor.vx -= dirX * 520;
+            actor.vy -= dirY * 520;
+            G.waves.push({ x: actor.x, y: actor.y, r: 16, maxR: 120, alpha: 0.85, color: fxColor });
+            hitNearby(actor, actor.x, actor.y, 120, 400, 14, isMimic);
+          } else if (hero.id === "blitz") {
+            G.bombs.push({
+              x: actor.x, y: actor.y, vx: 0, vy: 0,
+              timer: 0.75, radius: 95, power: 460, chaosAdd: 22, isMimic
+            });
+            actor.vx -= dirX * 540;
+            actor.vy -= dirY * 540;
+          } else if (hero.id === "mirage") {
+            actor.vx += dirX * 660;
+            actor.vy += dirY * 660;
+            spawnParticles(actor.x, actor.y, fxColor, 14, 170);
           }
         }
 
-        for (let i = G.pickups.length - 1; i >= 0; i--) {
-          const it = G.pickups[i], d = Math.hypot(it.x - p.x, it.y - p.y);
-          const isAuto = it.kind === "coin" || it.kind === "bread";
-          if (autoOnly && !isAuto && d > 36) continue;
-          if (d <= (isAuto ? mag : 62)) {
-            if (it.kind === "coin") {
-              const g = addMoney(16 + G.wave * 3); spawnSfxText(it.x, it.y, `+￥${g}`, "#d97706", 0.88);
-              sfx(960, "sine", 0.05, 0.04, 1320); G.pickups.splice(i, 1);
-            } else if (it.kind === "bread") {
-              G.hp = Math.min(G.maxHp, G.hp + 38); G.sp = Math.min(G.maxSp, G.sp + 25);
-              spawnSfxText(it.x, it.y, "黃金麵包 +38HP", "#10b981", 0.95); G.pickups.splice(i, 1);
-            } else if (it.kind === "locacaca") {
-              G.hp = G.maxHp; G.sp = G.maxSp; G.locacacaStacks++; G.stoneSlow = 2.2;
-              const fee = Math.floor(G.money * 0.2); G.money = Math.max(0, G.money - fee);
-              G.shake = 12; triggerColorShift(0.95); spawnShockwave(p.x, p.y, 180, "#db2777", 7);
-              showBanner(`羅卡卡卡等價交換：滿血＋永久傷害+15%！代價：石化2.2s＆￥${fee}`); G.pickups.splice(i, 1);
-            } else if (it.kind === "corpse") {
-              G.corpseParts = Math.min(9, G.corpseParts + 1);
-              spawnShockwave(p.x, p.y, 180, "#ffd43b", 7);
-              showBanner(`獲得聖人遺體 (${G.corpseParts}/9)！全傷+6%${G.corpseParts >= 3 ? "，愛之列車光壁啟動！" : ""}`); G.pickups.splice(i, 1);
-            } else if (it.kind === "steelball") {
-              G.spinBalls = Math.min(4, G.spinBalls + 1);
-              showBanner(`獲得黃金迴轉鐵球（目前 ${G.spinBalls} 顆環繞破甲）！`); G.pickups.splice(i, 1);
-            } else if (it.kind === "disc") {
-              G.pickups.splice(i, 1); equipStand(it.standId, "拾取替身光碟");
-            } else if (it.kind === "arrow") {
-              G.pickups.splice(i, 1);
-              if (G.corpseParts >= 9 && !G.overHeaven) {
-                G.overHeaven = true; triggerColorShift(2.0); triggerImpactFrame(120);
-                showCutIn("★ OVER HEAVEN ASCENSION ★", "超越天堂飛昇・真實覆寫！", 1800);
-                showBanner("集齊 9 件聖人遺體＋箭矢！飛昇【超越天堂】（全傷害×2）！");
-              } else if (G.primaryStand && !G.requiem) {
-                G.requiem = true; triggerColorShift(1.6);
-                showCutIn("★ REQUIEM AWAKENING ★", `${STAND_DB[G.primaryStand].name}・鎮魂曲！`, 1600);
-              } else equipStand(STAND_IDS[Math.floor(Math.random() * STAND_IDS.length)], "替身之箭穿刺");
+        // 若是玩家出招，排程讓所有已擬態的 Mimic 在 0.55 秒後模仿這一招！
+        if (!isMimic) {
+          for (const m of G.mimics) {
+            if (m.morphed) {
+              m.echoQueue.push({
+                delay: 0.55,
+                actionType,
+                aimAtPlayer: true
+              });
             }
-            updateHud();
           }
         }
       }
 
-      function triggerWorldEvent() {
-        const events = [
-          { id: "weather", msg: "世界事件【狂風暴雨・毒蛙雨】：全場敵人大幅減速並受落雷！" },
-          { id: "mih", msg: "世界事件【天堂製造】：全場移速與攻速極限加速！" },
-          { id: "greenday", msg: "世界事件【青春歲月】：場上敵人持續受到黴菌腐蝕！" },
-          { id: "spw", msg: "世界事件【史比特瓦根財團空投】：周圍空投聖人遺體與替身光碟！" }
-        ];
-        const ev = events[Math.floor(Math.random() * events.length)];
-        G.worldEvent = ev.id; G.worldEventTimer = 14;
-        triggerColorShift(0.7); showBanner(ev.msg);
-        if (ev.id === "spw") {
-          spawnPickup(G.player.x + 90, G.player.y - 70, "corpse");
-          spawnPickup(G.player.x - 90, G.player.y + 70, "steelball");
-          spawnPickup(G.player.x + 110, G.player.y + 50, "disc");
+      function hitNearby(actor, cx, cy, radius, power, chaosAdd, isMimic) {
+        if (!isMimic) {
+          for (const m of G.mimics) {
+            if (Math.hypot(m.x - cx, m.y - cy) <= radius + m.r) {
+              applyKnockback(m, actor.x, actor.y, power, chaosAdd, m.morphed ? G.hero.weight : 1.0);
+              spawnParticles(m.x, m.y, "#c084fc", 10, 210);
+            }
+          }
+        } else {
+          const p = G.player;
+          if (Math.hypot(p.x - cx, p.y - cy) <= radius + G.hero.r) {
+            applyKnockback(p, actor.x, actor.y, power * 0.85, chaosAdd * 0.85, G.hero.weight);
+            spawnParticles(p.x, p.y, G.hero.color, 10, 210);
+          }
         }
       }
 
-      function spawnBoss() {
-        const bossInfo = BOSS_DB[(Math.floor(G.wave / 3) - 1) % BOSS_DB.length];
+      function spawnMimic(id) {
         const ang = Math.random() * Math.PI * 2;
-        const x = Math.max(-MAP_HALF + 80, Math.min(MAP_HALF - 80, G.player.x + Math.cos(ang) * 440));
-        const y = Math.max(-MAP_HALF + 80, Math.min(MAP_HALF - 80, G.player.y + Math.sin(ang) * 440));
-        const scale = 1 + (G.wave - 1) * 0.28;
-        const boss = {
-          x, y, radius: 34, hp: 740 * scale, maxHp: 740 * scale,
-          speed: 98, dmg: 24, color: bossInfo.color, accent: "#ffd43b",
-          reward: 190, isBoss: true, isElite: true, phase: 1,
-          name: bossInfo.name, standId: bossInfo.standId, standName: bossInfo.standName,
-          skillCd: 3.3, stun: 0, flash: 0, walkPhase: 0
-        };
-        G.enemies.push(boss); G.activeBoss = boss;
-        showCutIn("★ STAND USER BOSS APPROACHES ★", `${bossInfo.name} ＆ ${bossInfo.standName}`, 2000);
-        triggerColorShift(1.1); triggerImpactFrame(100); sfx(150, "sawtooth", 0.35, 0.12, 60);
-        showBanner(`BOSS 關卡：${bossInfo.name}【${bossInfo.standName}】登場！`);
-      }
-
-      function spawnEnemy() {
-        const ang = Math.random() * Math.PI * 2, dist = Math.max(W, H) * 0.56 + 80;
-        const x = Math.max(-MAP_HALF + 40, Math.min(MAP_HALF - 40, G.player.x + Math.cos(ang) * dist));
-        const y = Math.max(-MAP_HALF + 40, Math.min(MAP_HALF - 40, G.player.y + Math.sin(ang) * dist));
-        const scale = 1 + (G.wave - 1) * 0.24;
-        const isElite = G.wave >= 2 && Math.random() < 0.23;
-        const pool = ENEMY_TYPES.filter(t => t.elite === isElite);
-        const tpl = pool[Math.floor(Math.random() * pool.length)];
-        G.enemies.push({
-          x, y, radius: isElite ? 22 : 16,
-          hp: (isElite ? 120 : 40) * scale, maxHp: (isElite ? 120 : 40) * scale,
-          speed: isElite ? 104 : 96 + G.wave * 3,
-          dmg: isElite ? 15 : 9 + G.wave * 1.4,
-          color: tpl.color, accent: tpl.accent, name: tpl.name, standId: tpl.standId,
-          reward: isElite ? 32 : 11, isBoss: false, isElite, skillCd: 3.2 + Math.random() * 2, stun: 0, flash: 0, walkPhase: Math.random() * 6
+        const dist = 190 + Math.random() * 170;
+        G.mimics.push({
+          id,
+          x: Math.cos(ang) * dist,
+          y: Math.sin(ang) * dist,
+          vx: 0, vy: 0,
+          r: 17,
+          chaos: 10,
+          morphed: false,
+          morphTimer: 1.1,
+          angle: 0,
+          echoQueue: [],
+          aiMoveTimer: 0.4
         });
       }
 
-      function damageEnemy(e, dmg, isCrit = false) {
-        const hamonBonus = !G.primaryStand && (e.isElite || e.isBoss) ? 1.35 : 1;
-        e.hp -= dmg * hamonBonus; e.flash = 0.1;
-        G.combo++; G.comboTimer = 3.0;
+      function startGame() {
+        G.hero = HEROES[selectedHeroIdx];
+        G.running = true;
+        G.timeLeft = 90;
+        G.koCount = 0;
+        G.shake = 0;
+        G.player = {
+          x: 0, y: 0, vx: 0, vy: 0,
+          angle: 0, chaos: 0,
+          atkTimer: 0, specTimer: 0, dashTimer: 0,
+          superArmor: 0,
+          decoy: null
+        };
+        G.mimics = [];
+        G.projectiles = [];
+        G.bombs = [];
+        G.wells = [];
+        G.waves = [];
+        G.particles = [];
+        G.spawnTimer = 2.5;
 
-        if (e.isBoss && e.phase === 1 && e.hp <= e.maxHp * 0.5) {
-          e.phase = 2; e.speed *= 1.25; triggerColorShift(0.9); triggerImpactFrame(90);
-          spawnShockwave(e.x, e.y, 260, "#ff1777", 9);
-          showBanner(`BOSS ${e.name} 二階段覺醒！迎面連打可觸發對拳破防！`);
-        }
-
-        if (e.hp <= 0) {
-          const idx = G.enemies.indexOf(e);
-          if (idx !== -1) G.enemies.splice(idx, 1);
-          if (G.activeBoss === e) G.activeBoss = null;
-          G.totalKills++; G.bounty.progress++;
-          if (G.bounty.progress >= G.bounty.target) {
-            const bGain = addMoney(G.bounty.reward);
-            showBanner(`賞金達成！獲得 ￥${bGain}！`);
-            G.bounty.target += 15; G.bounty.progress = 0; G.bounty.reward += 35;
-          }
-          const gain = addMoney(e.reward);
-          spawnParticles(e.x, e.y, e.color, e.isBoss ? 44 : 8, e.isBoss ? 320 : 135);
-          spawnSfxText(e.x, e.y, `+￥${gain}`, "#d97706", e.isBoss ? 1.35 : 0.85);
-          if (e.isBoss) {
-            triggerColorShift(1.5); spawnShockwave(e.x, e.y, 340, "#ffd43b", 12);
-            spawnPickup(e.x, e.y, "arrow"); spawnPickup(e.x + 42, e.y, "corpse");
-            if (e.standId) { G.unlockedStands.add(e.standId); showBanner(`擊破 ${e.name}！解鎖【${STAND_DB[e.standId].name}】！`); }
-          } else if (G.pickups.length < 11 && Math.random() < (G.tarot === "death13" ? 0.18 : 0.11)) {
-            spawnPickup(e.x, e.y);
-          }
-        }
-      }
-
-      function getNearestEnemy(maxR, fromX = G.player.x, fromY = G.player.y) {
-        let best = null, bestD = maxR;
-        for (const e of G.enemies) { const d = Math.hypot(e.x - fromX, e.y - fromY); if (d < bestD) { bestD = d; best = e; } }
-        return best;
+        spawnMimic(1);
+        spawnMimic(2);
+        spawnMimic(3);
+        updateHud();
+        showToast(`以【${G.hero.name}】出戰！小心 Mimic 變身模仿你的招式！`);
       }
 
       function updateHud() {
-        document.getElementById("mapHud").textContent = MAPS[selectedMapIdx].name.split("・")[0];
-        document.getElementById("waveHud").textContent = `WAVE ${G.wave} (${Math.ceil(G.waveTimer)}s)`;
-        document.getElementById("moneyHud").textContent = `￥${G.money}`;
-        document.getElementById("killHud").textContent = `擊破 ${G.totalKills}`;
-        document.getElementById("corpseHud").textContent = `遺體 ${G.corpseParts}/9`;
-        document.getElementById("actHud").textContent = G.overHeaven ? "OVER HEAVEN" : `ACT ${getStandAct()}`;
-        document.getElementById("allyHud").textContent = G.allies.length > 0 ? `隊友×${G.allies.length}` : "";
-
-        document.getElementById("hpFill").style.width = `${Math.max(0, (G.hp / G.maxHp) * 100)}%`;
-        document.getElementById("spFill").style.width = `${Math.max(0, (G.sp / G.maxSp) * 100)}%`;
-        document.getElementById("feverFill").style.width = `${G.feverTimer > 0 ? 100 : G.fever}%`;
-        document.getElementById("vitalText").textContent = `HP ${Math.ceil(G.hp)}/${G.maxHp} ・ SP ${Math.floor(G.sp)}/${G.maxSp} ・ 處刑曲 ${G.feverTimer > 0 ? G.feverTimer.toFixed(1) + "s" : Math.floor(G.fever) + "%"}`;
-        document.getElementById("vitalBox").classList.toggle("danger-pulse", G.hp / G.maxHp < 0.22);
-
-        const actFever = document.getElementById("actFever");
-        actFever.classList.toggle("fever-ready", G.fever >= 100 && G.feverTimer <= 0);
-        document.getElementById("cdFever").textContent = G.feverTimer > 0 ? `${G.feverTimer.toFixed(1)}s` : `${Math.floor(G.fever)}%`;
-
-        const bossWrap = document.getElementById("bossBarWrap");
-        if (G.activeBoss) {
-          bossWrap.style.display = "block";
-          document.getElementById("bossNameHud").textContent = `★ BOSS：${G.activeBoss.name}【${G.activeBoss.standName}】`;
-          document.getElementById("bossPhaseHud").textContent = `PHASE ${G.activeBoss.phase}`;
-          document.getElementById("bossHpFill").style.width = `${Math.max(0, (G.activeBoss.hp / G.activeBoss.maxHp) * 100)}%`;
-        } else bossWrap.style.display = "none";
-
-        const pChip = document.getElementById("slotPrimaryChip"), sChip = document.getElementById("slotSubChip");
-        if (G.primaryStand) {
-          const st = STAND_DB[G.primaryStand];
-          pChip.textContent = `主：${st.name}${G.requiem ? "・鎮魂曲" : ""}`;
-          pChip.style.borderColor = st.color; pChip.style.color = st.color;
-          document.getElementById("nameRush").textContent = st.rush;
-          document.getElementById("nameS1").textContent = st.s1;
-          document.getElementById("nameS2").textContent = st.s2;
-          document.getElementById("nameUlt").textContent = st.ult;
-        } else {
-          pChip.textContent = "主：無（波紋疾走）"; pChip.style.borderColor = "#ffd43b"; pChip.style.color = "#ffd43b";
-          document.getElementById("nameRush").textContent = "波紋疾走掌";
-          document.getElementById("nameS1").textContent = "需裝備替身";
-          document.getElementById("nameS2").textContent = "需裝備替身";
-          document.getElementById("nameUlt").textContent = "需裝備替身";
-        }
-        if (G.subStand) { sChip.textContent = `副：${STAND_DB[G.subStand].name}`; sChip.style.color = STAND_DB[G.subStand].color; }
-        else { sChip.textContent = "副槽：空"; sChip.style.color = "#94a3b8"; }
-
-        document.getElementById("cdS1").textContent = G.cds.s1 > 0 ? `${G.cds.s1.toFixed(1)}s` : "就緒(15SP)";
-        document.getElementById("cdS2").textContent = G.cds.s2 > 0 ? `${G.cds.s2.toFixed(1)}s` : "就緒(20SP)";
-        document.getElementById("cdUlt").textContent = G.timeStop > 0 ? `時停 ${G.timeStop.toFixed(1)}s` : (G.timeErase > 0 ? `時刪 ${G.timeErase.toFixed(1)}s` : (G.cds.ult > 0 ? `${G.cds.ult.toFixed(1)}s` : "就緒(35SP)"));
-        document.getElementById("cdPose").textContent = G.cds.pose > 0 ? `${G.cds.pose.toFixed(1)}s` : "回SP＋威壓";
-        document.getElementById("cdDash").textContent = G.cds.dash > 0 ? `${G.cds.dash.toFixed(1)}s` : "閃避／彈反";
-
-        const rk = getStyleRank();
-        const rkEl = document.getElementById("styleRankHud");
-        rkEl.textContent = rk.label; rkEl.style.color = rk.color;
-        document.getElementById("comboNum").textContent = `${G.combo} HITS`;
-        const evNames = { weather: "狂風暴雨（減速）", mih: "天堂製造（加速）", greenday: "青春歲月（毒霧）", spw: "財團空投" };
-        document.getElementById("eventHud").textContent = G.worldEvent ? `事件：${evNames[G.worldEvent]} (${Math.ceil(G.worldEventTimer)}s)` : "世界狀態：平靜";
-        document.getElementById("bountyHud").textContent = `賞金：${G.bounty.text} (${G.bounty.progress}/${G.bounty.target})`;
+        document.getElementById("timerHud").textContent = `${Math.max(0, G.timeLeft).toFixed(1)}s`;
+        document.getElementById("koHud").textContent = `KO：${G.koCount}`;
+        document.getElementById("chaosHud").textContent = `混亂值：${Math.floor(G.player.chaos)}%`;
+        document.getElementById("charHud").textContent = `出戰角色：${G.hero.name}（${G.hero.role}）`;
       }
-
-      const shopModal = document.getElementById("shopModal"), codexModal = document.getElementById("codexModal");
-      function openShop() { if (!G.running) return; G.paused = true; renderShop(); shopModal.classList.add("open"); }
-      function closeShop() { G.paused = false; shopModal.classList.remove("open"); }
-      function openCodex() { if (!G.running) return; G.paused = true; renderCodex(); codexModal.classList.add("open"); }
-      function closeCodex() { G.paused = false; codexModal.classList.remove("open"); }
-
-      function renderCodex() {
-        document.getElementById("codexCount").textContent = G.unlockedStands.size;
-        const grid = document.getElementById("codexGrid"); grid.innerHTML = "";
-        for (const id of STAND_IDS) {
-          const st = STAND_DB[id], unlocked = G.unlockedStands.has(id);
-          const el = document.createElement("div"); el.className = "card-disc";
-          el.style.borderColor = unlocked ? st.color : "#334155";
-          el.innerHTML = `
-            <div>
-              <div style="font-size:0.64rem; color:var(--gold); font-weight:900;">${st.part} ・ ${st.archetype.toUpperCase()}</div>
-              <h3 style="color:${unlocked ? st.color : "#64748b"}; margin-top:2px;">${unlocked ? st.name : "？？？ (未解鎖)"}</h3>
-              <p style="margin-top:3px; font-size:0.69rem;">${unlocked ? `${st.s1} / ${st.ult}` : "拾取光碟或抽取解鎖"}</p>
-            </div>
-            <button class="btn-jojo ${unlocked ? "gold" : ""}" ${!unlocked ? "disabled" : ""}>${G.primaryStand === id ? "裝備中" : (unlocked ? "立即裝備" : "未擁有")}</button>
-          `;
-          if (unlocked) el.querySelector("button").onclick = () => { equipStand(id, "圖鑑切換"); closeCodex(); };
-          grid.appendChild(el);
-        }
-      }
-
-      document.getElementById("btnGachaStand").onclick = () => {
-        if (G.money < 50) { showBanner("抽取替身光碟需要 ￥50！"); return; }
-        const locked = STAND_IDS.filter(id => !G.unlockedStands.has(id));
-        if (locked.length === 0) { showBanner("已集齊全部 72 位替身！"); return; }
-        G.money -= 50;
-        const pick = locked[Math.floor(Math.random() * locked.length)];
-        G.unlockedStands.add(pick); equipStand(pick, "白蛇光碟抽取"); renderCodex();
-      };
-
-      function renderShop() {
-        document.getElementById("shopMoneyLabel").textContent = `持有資金：￥${G.money}`;
-        const sGrid = document.getElementById("standUpgradeGrid"), gGrid = document.getElementById("globalUpgradeGrid");
-        sGrid.innerHTML = ""; gGrid.innerHTML = "";
-        for (const u of STAND_UPGRADES) {
-          const lv = G.standUpgrades[u.id], cost = u.base + (lv - 1) * u.step;
-          const el = document.createElement("div"); el.className = "card-disc";
-          el.innerHTML = `<div><h3>${u.name} <span style="color:var(--gold);">Lv.${lv}</span></h3><p style="margin-top:4px;">${u.desc}</p></div><button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>強化（￥${cost}）</button>`;
-          el.querySelector("button").onclick = () => { if (G.money < cost) return; G.money -= cost; G.standUpgrades[u.id]++; sfx(760, "triangle", 0.12, 0.08, 1120); updateHud(); renderShop(); };
-          sGrid.appendChild(el);
-        }
-        for (const u of GLOBAL_UPGRADES) {
-          const lv = G.globalUpgrades[u.id], cost = u.base + (lv - 1) * u.step;
-          const el = document.createElement("div"); el.className = "card-disc";
-          el.innerHTML = `<div><h3 style="color:var(--gold);">${u.name} <span style="color:var(--cyan);">Lv.${lv}</span></h3><p style="margin-top:4px;">${u.desc}</p></div><button class="btn-jojo gold" ${G.money < cost ? "disabled" : ""}>銘刻（￥${cost}）</button>`;
-          el.querySelector("button").onclick = () => {
-            if (G.money < cost) return; G.money -= cost; G.globalUpgrades[u.id]++;
-            if (u.id === "maxHpLv") { G.maxHp += 35; G.hp = Math.min(G.maxHp, G.hp + 45); }
-            sfx(760, "triangle", 0.12, 0.08, 1120); updateHud(); renderShop();
-          };
-          gGrid.appendChild(el);
-        }
-      }
-
-      const mapRow = document.getElementById("mapSelectRow");
-      MAPS.forEach((m, idx) => {
-        const b = document.createElement("button");
-        b.className = "map-pill" + (idx === 0 ? " selected" : "");
-        b.textContent = m.name;
-        b.onclick = () => { selectedMapIdx = idx; document.querySelectorAll(".map-pill").forEach((el, i) => el.classList.toggle("selected", i === idx)); };
-        mapRow.appendChild(b);
-      });
-
-      function openTarotSelect() {
-        const modal = document.getElementById("tarotModal"), grid = document.getElementById("tarotGrid");
-        grid.innerHTML = "";
-        for (const card of TAROT_CARDS) {
-          const div = document.createElement("div"); div.className = "tarot-card";
-          div.innerHTML = `<div style="font-size:1.02rem; font-weight:900; color:var(--gold); margin-bottom:7px;">${card.title}</div><div style="font-size:0.78rem; color:#e2e8f0; line-height:1.55;">${card.desc}</div>`;
-          div.onclick = () => { G.tarot = card.id; modal.classList.remove("open"); startMatch(); };
-          grid.appendChild(div);
-        }
-        modal.classList.add("open");
-      }
-
-      function startMatch() {
-        G.running = true; G.paused = false; G.wave = 1; G.waveTimer = 45; G.totalKills = 0;
-        G.money = 80; G.maxHp = 150; G.hp = 150; G.sp = 100; G.combo = 0; G.fever = 25; G.feverTimer = 0;
-        G.primaryStand = null; G.subStand = null; G.fused = false; G.requiem = false; G.overHeaven = false;
-        G.corpseParts = 0; G.spinBalls = 1; G.resolveReady = true;
-        G.locacacaStacks = 0; G.stoneSlow = 0; G.timeErase = 0; G.timeStop = 0; G.rohanRules = [];
-        G.worldEvent = null; G.worldEventTimer = 0; G.nextEventCd = 24; G.activeBoss = null;
-        G.standUpgrades = { rushLv: 1, skillLv: 1, purgeLv: 1 };
-        G.globalUpgrades = { maxHpLv: 1, speedLv: 1, greedLv: 1, overloadLv: 1 };
-        G.player.x = 0; G.player.y = 0;
-        G.enemies = []; G.pickups = []; G.projectiles = []; G.enemyProjs = []; G.mines = []; G.blackHoles = [];
-        G.allies = []; G.roadRollers = []; G.sfxPopups = []; G.particles = []; G.afterimages = []; G.shockwaves = [];
-        initMapProps();
-
-        spawnPickup(120, 0, "disc", "star");
-        spawnPickup(-120, 20, "disc", "world");
-        spawnPickup(0, -135, "locacaca");
-        spawnPickup(0, 145, "corpse");
-
-        for (let i = 0; i < 8; i++) spawnEnemy();
-        updateHud();
-        showBanner(`抵達【${MAPS[selectedMapIdx].name}】！技能欄已移至右側，按 [T] 暢玩 72 位替身！`);
-      }
-
-      document.getElementById("btnStart").onclick = () => { ensureAudio(); document.getElementById("startOverlay").classList.add("hidden"); openTarotSelect(); };
-      document.getElementById("btnRestart").onclick = () => { ensureAudio(); document.getElementById("endOverlay").classList.add("hidden"); openTarotSelect(); };
-      document.getElementById("btnSwap").onclick = swapStandSlots;
-      document.getElementById("btnFuse").onclick = fuseDualStands;
-      document.getElementById("btnPurge").onclick = purgeStand;
-      document.getElementById("btnShop").onclick = openShop;
-      document.getElementById("btnCodex").onclick = openCodex;
-      document.getElementById("closeShopBtn").onclick = closeShop;
-      document.getElementById("closeCodexBtn").onclick = closeCodex;
-      document.getElementById("actRush").onclick = doRushAttack;
-      document.getElementById("actS1").onclick = castSkill1;
-      document.getElementById("actS2").onclick = castSkill2;
-      document.getElementById("actUlt").onclick = castUlt;
-      document.getElementById("actFever").onclick = triggerFever;
-      document.getElementById("actPose").onclick = triggerJojoPose;
-      document.getElementById("actDash").onclick = castDash;
 
       window.addEventListener("keydown", (e) => {
-        const k = e.key.toLowerCase(); G.keys.add(k);
-        if (k === "escape") {
-          if (shopModal.classList.contains("open")) { closeShop(); return; }
-          if (codexModal.classList.contains("open")) { closeCodex(); return; }
+        const k = e.key.toLowerCase();
+        G.keys.add(k);
+        if (!G.running) return;
+        const p = G.player;
+        if (k === "j" && p.atkTimer <= 0) {
+          p.atkTimer = G.hero.atkCd;
+          executeAction(p, "attack", p.angle, false);
+        } else if ((k === "k" || k === " " || e.code === "Space") && p.specTimer <= 0) {
+          e.preventDefault();
+          p.specTimer = G.hero.specCd;
+          executeAction(p, "special", p.angle, false);
+        } else if (k === "shift" && p.dashTimer <= 0) {
+          p.dashTimer = G.hero.dashCd;
+          executeAction(p, "dash", p.angle, false);
+        } else if (k === "r") {
+          G.running = false;
+          document.getElementById("selectOverlay").classList.remove("hidden");
         }
-        if (!G.running || G.paused) return;
-        if (k === " " || e.code === "Space") { e.preventDefault(); doRushAttack(); }
-        else if (k === "1") castSkill1();
-        else if (k === "2") castSkill2();
-        else if (k === "3" || k === "r") castUlt();
-        else if (k === "e") triggerFever();
-        else if (k === "q") swapStandSlots();
-        else if (k === "c") fuseDualStands();
-        else if (k === "x") purgeStand();
-        else if (k === "g") triggerJojoPose();
-        else if (k === "shift") castDash();
-        else if (k === "f") handleInteract(false);
-        else if (k === "u") openShop();
-        else if (k === "t") openCodex();
       });
+
       window.addEventListener("keyup", (e) => G.keys.delete(e.key.toLowerCase()));
+
       window.addEventListener("mousemove", (e) => {
-        G.mouse.x = e.clientX; G.mouse.y = e.clientY;
-        if (G.running && !G.paused) G.player.angle = Math.atan2(e.clientY - H / 2, e.clientX - W / 2);
-      });
-      window.addEventListener("mousedown", (e) => {
-        if (e.target.closest("button") || e.target.closest(".skill-btn") || e.target.closest(".manga-modal")) return;
-        G.mouse.down = true;
-        if (G.running && !G.paused) doRushAttack();
-      });
-      window.addEventListener("mouseup", () => { G.mouse.down = false; });
-
-      function damagePlayer(rawDmg) {
-        if (G.invuln > 0) return;
-        const dmg = G.corpseParts >= 3 ? rawDmg * 0.65 : rawDmg;
-        G.hp -= dmg; G.invuln = 0.65; G.shake = 10;
-        sfx(120, "sawtooth", 0.16, 0.09, 60);
-        spawnSfxText(G.player.x, G.player.y - 20, `-${Math.round(dmg)}`, "#ff2a55", 1.05);
-
-        if (G.hp <= 0) {
-          if (G.resolveReady) {
-            G.resolveReady = false; G.hp = Math.round(G.maxHp * 0.45); G.invuln = 2.6;
-            triggerColorShift(1.4); triggerImpactFrame(120); G.shake = 18;
-            spawnShockwave(G.player.x, G.player.y, 300, "#ffd43b", 12);
-            showCutIn("★ GOLDEN SPIRIT RESOLVE ★", "黃金精神・覺悟復活！", 1500);
-            for (const e of G.enemies) {
-              const dx = e.x - G.player.x, dy = e.y - G.player.y, d = Math.hypot(dx, dy) || 1;
-              if (d < 290) { e.x += (dx / d) * 185; e.y += (dy / d) * 185; damageEnemy(e, 95, true); }
-            }
-            return;
-          }
-          G.hp = 0; G.running = false;
-          document.getElementById("endHeader").textContent = "RETIRED";
-          document.getElementById("endStats").textContent = `在【${MAPS[selectedMapIdx].name}】第 ${G.wave} 波倒下・擊破 ${G.totalKills} 敵・已解鎖 ${G.unlockedStands.size}/72 替身・持有 ￥${G.money}`;
-          document.getElementById("endOverlay").classList.remove("hidden");
+        if (G.running) {
+          G.player.angle = Math.atan2(e.clientY - H / 2, e.clientX - W / 2);
         }
-      }
+      });
+
+      window.addEventListener("mousedown", (e) => {
+        if (e.target.closest("button") || !G.running) return;
+        const p = G.player;
+        if (e.button === 0 && p.atkTimer <= 0) {
+          p.atkTimer = G.hero.atkCd;
+          executeAction(p, "attack", p.angle, false);
+        } else if (e.button === 2 && p.specTimer <= 0) {
+          p.specTimer = G.hero.specCd;
+          executeAction(p, "special", p.angle, false);
+        }
+      });
+      window.addEventListener("contextmenu", (e) => e.preventDefault());
+
+      document.getElementById("btnStart").onclick = () => {
+        ensureAudio();
+        document.getElementById("selectOverlay").classList.add("hidden");
+        startGame();
+      };
+      document.getElementById("btnAgain").onclick = () => {
+        document.getElementById("endOverlay").classList.add("hidden");
+        document.getElementById("selectOverlay").classList.remove("hidden");
+      };
+      document.getElementById("btnSwitch").onclick = () => {
+        G.running = false;
+        document.getElementById("selectOverlay").classList.remove("hidden");
+      };
 
       function update(dt) {
-        if (!G.running || G.paused) return;
-        if (G.hitstop > 0) { G.hitstop -= dt; return; }
-        if (G.colorShiftTimer > 0) { G.colorShiftTimer -= dt; if (G.colorShiftTimer <= 0) colorShiftLayer.classList.remove("active"); }
+        if (!G.running) return;
 
-        tickFeverMusic(dt);
-        if (G.feverTimer > 0) G.feverTimer = Math.max(0, G.feverTimer - dt);
+        G.timeLeft -= dt;
+        G.shake = Math.max(0, G.shake - dt * 26);
 
-        G.cds.s1 = Math.max(0, G.cds.s1 - dt); G.cds.s2 = Math.max(0, G.cds.s2 - dt);
-        G.cds.ult = Math.max(0, G.cds.ult - dt); G.cds.dash = Math.max(0, G.cds.dash - dt); G.cds.pose = Math.max(0, G.cds.pose - dt);
-        G.rushCd = Math.max(0, G.rushCd - dt); G.rushAnim = Math.max(0, G.rushAnim - dt);
-
-        const wasTimeStop = G.timeStop > 0;
-        G.timeStop = Math.max(0, G.timeStop - dt);
-        if (wasTimeStop && G.timeStop <= 0) {
-          for (const pr of G.projectiles) pr.frozen = false;
-          spawnShockwave(G.player.x, G.player.y, 320, "#ffd43b", 10);
-        }
-        if (G.timeStop > 0 && G.timeStopWave < Math.max(W, H) * 1.2) G.timeStopWave += dt * 1600;
-        else if (G.timeStop <= 0) G.timeStopWave = 0;
-
-        G.timeErase = Math.max(0, G.timeErase - dt);
-        G.slowMo = Math.max(0, G.slowMo - dt); G.invuln = Math.max(0, G.invuln - dt);
-        G.poseTimer = Math.max(0, G.poseTimer - dt); G.stoneSlow = Math.max(0, G.stoneSlow - dt);
-        G.shake = Math.max(0, G.shake - dt * 30);
-
-        if (G.comboTimer > 0) { G.comboTimer -= dt; if (G.comboTimer <= 0) G.combo = 0; }
-        G.sp = Math.min(G.maxSp, G.sp + 7.5 * dt);
-        if (G.tarot !== "death13") G.hp = Math.min(G.maxHp, G.hp + 1.2 * dt);
-
-        // 壓路機更新
-        for (let i = G.roadRollers.length - 1; i >= 0; i--) {
-          const rr = G.roadRollers[i];
-          if (!rr.landed) {
-            rr.z -= dt * 760;
-            if (rr.z <= 0) {
-              rr.z = 0; rr.landed = true; G.shake = 22; triggerImpactFrame(100);
-              spawnShockwave(rr.x, rr.y, 230, "#ffd43b", 12);
-              sfx(85, "sawtooth", 0.4, 0.16, 30);
-              for (const e of G.enemies) if (Math.hypot(e.x - rr.x, e.y - rr.y) <= 220) { e.stun = 2.0; damageEnemy(e, rr.dmg, true); }
-            }
-          } else { rr.life -= dt; if (rr.life <= 0) G.roadRollers.splice(i, 1); }
+        if (G.timeLeft <= 0) {
+          G.running = false;
+          document.getElementById("endDesc").textContent =
+            `你操控【${G.hero.name}】在擬態大亂鬥中擊飛了 ${G.koCount} 名 Mimic，最終混亂值 ${Math.floor(G.player.chaos)}%。`;
+          document.getElementById("endOverlay").classList.remove("hidden");
+          return;
         }
 
-        // AI 隊友更新
-        for (const al of G.allies) {
-          const dx = G.player.x + 55 - al.x, dy = G.player.y + 45 - al.y;
-          al.x += dx * 2.5 * dt; al.y += dy * 2.5 * dt;
-          al.cd -= dt;
-          if (al.cd <= 0) {
-            const tgt = getNearestEnemy(380, al.x, al.y);
-            if (tgt) {
-              al.cd = 0.85;
-              const a = Math.atan2(tgt.y - al.y, tgt.x - al.x);
-              G.projectiles.push({ x: al.x, y: al.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, r: 8, dmg: 35, color: al.color, life: 0.9, pierce: 2, kind: "emerald" });
-            }
-          }
-        }
+        const p = G.player;
+        p.atkTimer = Math.max(0, p.atkTimer - dt);
+        p.specTimer = Math.max(0, p.specTimer - dt);
+        p.dashTimer = Math.max(0, p.dashTimer - dt);
+        p.superArmor = Math.max(0, p.superArmor - dt);
 
-        if (G.worldEvent) {
-          G.worldEventTimer -= dt;
-          if (G.worldEvent === "greenday") for (const e of G.enemies) e.hp -= 12 * dt;
-          if (G.worldEventTimer <= 0) G.worldEvent = null;
-        } else {
-          G.nextEventCd -= dt;
-          if (G.nextEventCd <= 0) { G.nextEventCd = 30; triggerWorldEvent(); }
+        if (p.decoy) {
+          p.decoy.timer -= dt;
+          if (p.decoy.timer <= 0) p.decoy = null;
         }
-
-        G.waveTimer -= dt;
-        if (G.waveTimer <= 0) {
-          G.wave++; G.waveTimer = 46;
-          const waveBonus = addMoney(40 + G.wave * 14);
-          tbcBanner.classList.add("show"); setTimeout(() => tbcBanner.classList.remove("show"), 2500);
-          sfx(660, "triangle", 0.25, 0.09, 990);
-          if (G.wave % 3 === 0) spawnBoss();
-          else {
-            spawnPickup(G.player.x + 90, G.player.y - 60, G.wave % 2 === 0 ? "locacaca" : "disc");
-            showBanner(`WAVE ${G.wave} 來襲！波次結算 +￥${waveBonus}！`);
-          }
-        }
-
-        if (G.mouse.down) doRushAttack();
 
         let mx = 0, my = 0;
         if (G.keys.has("w") || G.keys.has("arrowup")) my -= 1;
         if (G.keys.has("s") || G.keys.has("arrowdown")) my += 1;
         if (G.keys.has("a") || G.keys.has("arrowleft")) mx -= 1;
         if (G.keys.has("d") || G.keys.has("arrowright")) mx += 1;
-        const mLen = Math.hypot(mx, my);
-        if (mLen > 0) {
-          const spd = getStatMults().moveSpeed;
-          G.player.x += (mx / mLen) * spd * dt; G.player.y += (my / mLen) * spd * dt;
-          G.player.walkPhase += dt * 12;
+        const len = Math.hypot(mx, my);
+        if (len > 0) {
+          p.vx += (mx / len) * G.hero.accel * dt;
+          p.vy += (my / len) * G.hero.accel * dt;
         }
-        G.player.x = Math.max(-MAP_HALF + 30, Math.min(MAP_HALF - 30, G.player.x));
-        G.player.y = Math.max(-MAP_HALF + 30, Math.min(MAP_HALF - 30, G.player.y));
+        p.vx *= Math.pow(0.04, dt);
+        p.vy *= Math.pow(0.04, dt);
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
 
-        handleInteract(true);
+        // 玩家出界重生
+        if (Math.hypot(p.x, p.y) > ARENA_R + 25) {
+          p.x = 0; p.y = 0; p.vx = 0; p.vy = 0;
+          p.chaos = Math.min(300, p.chaos + 35);
+          G.shake = 14;
+          sfx(110, "sawtooth", 0.22, 0.1, 45);
+          showToast("被轟出擂台！回到中心（混亂值 +35%）");
+        }
 
-        if (G.spinBalls > 0) {
-          const t = performance.now() * 0.005;
-          for (let b = 0; b < G.spinBalls; b++) {
-            const a = t + (b * Math.PI * 2) / G.spinBalls;
-            const bx = G.player.x + Math.cos(a) * 68, by = G.player.y + Math.sin(a) * 68;
-            for (const e of G.enemies) if (Math.hypot(e.x - bx, e.y - by) <= e.radius + 12) damageEnemy(e, 48 * dt, false);
+        // 補充 Mimic
+        G.spawnTimer -= dt;
+        if (G.spawnTimer <= 0 && G.mimics.length < 5) {
+          G.spawnTimer = 4.2;
+          spawnMimic(Math.floor(Math.random() * 900) + 10);
+        }
+
+        // Mimic 更新：擬態變身 + 延遲模仿招式
+        for (let i = G.mimics.length - 1; i >= 0; i--) {
+          const m = G.mimics[i];
+          const targetObj = p.decoy ? p.decoy : p;
+
+          if (!m.morphed) {
+            m.morphTimer -= dt;
+            if (m.morphTimer <= 0) {
+              m.morphed = true;
+              m.r = G.hero.r;
+              G.waves.push({ x: m.x, y: m.y, r: 10, maxR: 75, alpha: 0.85, color: "#c084fc" });
+              sfx(480, "sine", 0.12, 0.05, 820);
+            }
+          }
+
+          m.angle = Math.atan2(targetObj.y - m.y, targetObj.x - m.x);
+
+          // 執行延遲模仿佇列
+          for (let q = m.echoQueue.length - 1; q >= 0; q--) {
+            const item = m.echoQueue[q];
+            item.delay -= dt;
+            if (item.delay <= 0) {
+              m.echoQueue.splice(q, 1);
+              executeAction(m, item.actionType, m.angle, true);
+            }
+          }
+
+          // 維持中距離走位與追擊
+          const dToTarget = Math.hypot(targetObj.x - m.x, targetObj.y - m.y);
+          const chaseSign = dToTarget > 135 ? 1 : (dToTarget < 75 ? -0.6 : 0.15);
+          const moveSpd = (m.morphed ? G.hero.accel * 0.62 : 760);
+          m.vx += Math.cos(m.angle) * moveSpd * chaseSign * dt;
+          m.vy += Math.sin(m.angle) * moveSpd * chaseSign * dt;
+
+          m.vx *= Math.pow(0.05, dt);
+          m.vy *= Math.pow(0.05, dt);
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+
+          // 飛出擂台 KO
+          if (Math.hypot(m.x, m.y) > ARENA_R + 22) {
+            spawnParticles(m.x, m.y, "#c084fc", 22, 270);
+            sfx(440, "triangle", 0.15, 0.09, 920);
+            G.koCount++;
+            showToast(`擊飛擬態者！累計 ${G.koCount} KO`);
+            G.mimics.splice(i, 1);
           }
         }
 
-        G.spawnCd -= dt;
-        const cap = Math.min(90, 18 + G.wave * 5);
-        if (G.spawnCd <= 0 && G.enemies.length < cap) { G.spawnCd = Math.max(0.24, 0.92 - G.wave * 0.05); spawnEnemy(); }
-
-        G.dropCd -= dt;
-        if (G.dropCd <= 0 && G.pickups.length < 10) {
-          G.dropCd = 11.5;
-          const a = Math.random() * Math.PI * 2, d = 190 + Math.random() * 380;
-          spawnPickup(G.player.x + Math.cos(a) * d, G.player.y + Math.sin(a) * d);
-        }
-
-        for (let i = G.blackHoles.length - 1; i >= 0; i--) {
-          const bh = G.blackHoles[i]; bh.life -= dt;
-          for (const e of G.enemies) {
-            const dx = bh.x - e.x, dy = bh.y - e.y, d = Math.hypot(dx, dy) || 1;
-            if (d <= bh.r) { e.x += (dx / d) * 190 * dt; e.y += (dy / d) * 190 * dt; damageEnemy(e, 42 * dt, false); }
-          }
-          if (bh.life <= 0) G.blackHoles.splice(i, 1);
-        }
-
-        const weatherSlow = G.worldEvent === "weather" ? 0.52 : (G.worldEvent === "mih" ? 1.35 : 1);
-        const timeFactor = (G.timeStop > 0 ? 0 : (G.slowMo > 0 || G.timeErase > 0 ? 0.32 : 1)) * weatherSlow;
-
-        for (const e of G.enemies) {
-          e.flash = Math.max(0, e.flash - dt);
-          if (e.stun > 0) { e.stun -= dt; continue; }
-          const dx = G.player.x - e.x, dy = G.player.y - e.y, d = Math.hypot(dx, dy) || 1;
-          e.x += (dx / d) * e.speed * timeFactor * dt; e.y += (dy / d) * e.speed * timeFactor * dt;
-          e.walkPhase += dt * 8 * timeFactor;
-
-          // C-MOON 重力異常區牽引
-          for (const gz of G.gravityZones) {
-            const gd = Math.hypot(gz.x - e.x, gz.y - e.y) || 1;
-            if (gd < gz.r) { e.x += ((gz.x - e.x) / gd) * 85 * gz.pull * dt; e.y += ((gz.y - e.y) / gd) * 85 * gz.pull * dt; }
-          }
-
-          if (e.standId && timeFactor > 0) {
-            e.skillCd -= dt;
-            if (e.skillCd <= 0 && d < 560) {
-              e.skillCd = e.isBoss ? (e.phase === 2 ? 1.8 : 2.8) : 3.6;
-              const baseA = Math.atan2(dy, dx), shots = e.isBoss ? (e.phase === 2 ? 5 : 3) : 1;
-              for (let s = 0; s < shots; s++) {
-                const a = baseA + (s - (shots - 1) / 2) * 0.22;
-                G.enemyProjs.push({ x: e.x, y: e.y, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, r: e.isBoss ? 9 : 6, dmg: e.isBoss ? 16 : 10, color: STAND_DB[e.standId].color, life: 2.2 });
+        // 重力黑洞場更新（牽引範圍內角色）
+        for (let i = G.wells.length - 1; i >= 0; i--) {
+          const w = G.wells[i];
+          w.timer -= dt;
+          if (!w.isMimic) {
+            for (const m of G.mimics) {
+              const dx = w.x - m.x, dy = w.y - m.y;
+              const d = Math.hypot(dx, dy);
+              if (d < w.r && d > 8) {
+                m.vx += (dx / d) * 980 * dt;
+                m.vy += (dy / d) * 980 * dt;
               }
             }
-          }
-
-          for (let mIdx = G.mines.length - 1; mIdx >= 0; mIdx--) {
-            const mine = G.mines[mIdx];
-            if (Math.hypot(e.x - mine.x, e.y - mine.y) <= e.radius + 24) { detonateMine(mine); G.mines.splice(mIdx, 1); break; }
-          }
-
-          if (timeFactor > 0 && d < e.radius + G.player.radius) damagePlayer(e.dmg);
-        }
-
-        for (let i = G.enemyProjs.length - 1; i >= 0; i--) {
-          const ep = G.enemyProjs[i]; ep.life -= dt;
-          ep.x += ep.vx * timeFactor * dt; ep.y += ep.vy * timeFactor * dt;
-          if (Math.hypot(ep.x - G.player.x, ep.y - G.player.y) <= ep.r + G.player.radius) {
-            damagePlayer(ep.dmg); G.enemyProjs.splice(i, 1); continue;
-          }
-          if (ep.life <= 0) G.enemyProjs.splice(i, 1);
-        }
-
-        for (let i = G.projectiles.length - 1; i >= 0; i--) {
-          const pr = G.projectiles[i];
-          if (pr.frozen) continue;
-          pr.life -= dt;
-          if (pr.homing) {
-            const tgt = getNearestEnemy(650);
-            if (tgt) { const a = Math.atan2(tgt.y - pr.y, tgt.x - pr.x); pr.vx = Math.cos(a) * 450; pr.vy = Math.sin(a) * 450; }
-          }
-          pr.x += pr.vx * dt; pr.y += pr.vy * dt;
-          for (let j = G.enemies.length - 1; j >= 0; j--) {
-            const e = G.enemies[j];
-            if (Math.hypot(e.x - pr.x, e.y - pr.y) <= e.radius + pr.r) {
-              if (pr.boom) {
-                spawnShockwave(pr.x, pr.y, pr.boom, pr.color, 9);
-                spawnParticles(pr.x, pr.y, pr.color, 20, 230);
-                for (const other of G.enemies) if (Math.hypot(other.x - pr.x, other.y - pr.y) <= pr.boom + other.radius) damageEnemy(other, pr.dmg, true);
-              } else damageEnemy(e, pr.dmg, false);
-              pr.pierce--; if (pr.pierce <= 0) break;
+          } else {
+            const dx = w.x - p.x, dy = w.y - p.y;
+            const d = Math.hypot(dx, dy);
+            if (d < w.r && d > 8) {
+              p.vx += (dx / d) * 840 * dt;
+              p.vy += (dy / d) * 840 * dt;
             }
           }
-          if (pr.life <= 0 || pr.pierce <= 0) G.projectiles.splice(i, 1);
+          if (w.timer <= 0) G.wells.splice(i, 1);
         }
 
-        for (let i = G.shockwaves.length - 1; i >= 0; i--) {
-          const sw = G.shockwaves[i]; sw.life -= dt; sw.r = sw.maxR * (1 - sw.life / sw.maxLife);
-          if (sw.life <= 0) G.shockwaves.splice(i, 1);
+        // 炸彈更新與引爆
+        for (let i = G.bombs.length - 1; i >= 0; i--) {
+          const b = G.bombs[i];
+          b.timer -= dt;
+          b.vx *= Math.pow(0.15, dt);
+          b.vy *= Math.pow(0.15, dt);
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+
+          if (b.timer <= 0) {
+            sfx(120, "sawtooth", 0.2, 0.09, 42);
+            G.waves.push({ x: b.x, y: b.y, r: 16, maxR: b.radius, alpha: 0.95, color: b.isMimic ? "#c084fc" : "#fb7185" });
+            spawnParticles(b.x, b.y, b.isMimic ? "#c084fc" : "#fbbf24", 18, 260);
+            if (!b.isMimic) {
+              for (const m of G.mimics) {
+                if (Math.hypot(m.x - b.x, m.y - b.y) <= b.radius + m.r) {
+                  applyKnockback(m, b.x, b.y, b.power, b.chaosAdd, m.morphed ? G.hero.weight : 1.0);
+                }
+              }
+            } else {
+              if (Math.hypot(p.x - b.x, p.y - b.y) <= b.radius + G.hero.r) {
+                applyKnockback(p, b.x, b.y, b.power * 0.85, b.chaosAdd * 0.85, G.hero.weight);
+              }
+            }
+            G.bombs.splice(i, 1);
+          }
         }
-        for (let i = G.afterimages.length - 1; i >= 0; i--) { G.afterimages[i].life -= dt; if (G.afterimages[i].life <= 0) G.afterimages.splice(i, 1); }
-        for (let i = G.particles.length - 1; i >= 0; i--) { const pt = G.particles[i]; pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; if (pt.life <= 0) G.particles.splice(i, 1); }
-        for (let i = G.sfxPopups.length - 1; i >= 0; i--) { const sp = G.sfxPopups[i]; sp.life -= dt; sp.y -= 34 * dt; if (sp.life <= 0) G.sfxPopups.splice(i, 1); }
-        for (const it of G.pickups) { it.bob += dt * 4; it.life -= dt; }
-        G.pickups = G.pickups.filter(it => it.life > 0);
+
+        // 投射物更新
+        for (let i = G.projectiles.length - 1; i >= 0; i--) {
+          const pr = G.projectiles[i];
+          pr.life -= dt;
+          pr.x += pr.vx * dt;
+          pr.y += pr.vy * dt;
+
+          if (!pr.isMimic) {
+            for (const m of G.mimics) {
+              if (Math.hypot(m.x - pr.x, m.y - pr.y) <= m.r + pr.r) {
+                applyKnockback(m, pr.x - pr.vx * 0.02, pr.y - pr.vy * 0.02, pr.power, pr.chaosAdd, m.morphed ? G.hero.weight : 1.0);
+                pr.life = 0;
+                break;
+              }
+            }
+          } else {
+            if (Math.hypot(p.x - pr.x, p.y - pr.y) <= G.hero.r + pr.r) {
+              applyKnockback(p, pr.x - pr.vx * 0.02, pr.y - pr.vy * 0.02, pr.power * 0.85, pr.chaosAdd * 0.85, G.hero.weight);
+              pr.life = 0;
+            }
+          }
+          if (pr.life <= 0) G.projectiles.splice(i, 1);
+        }
+
+        for (let i = G.waves.length - 1; i >= 0; i--) {
+          const wv = G.waves[i];
+          wv.r += 540 * dt;
+          wv.alpha = Math.max(0, 1 - wv.r / wv.maxR);
+          if (wv.r >= wv.maxR) G.waves.splice(i, 1);
+        }
+
+        for (let i = G.particles.length - 1; i >= 0; i--) {
+          const pt = G.particles[i];
+          pt.life -= dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          if (pt.life <= 0) G.particles.splice(i, 1);
+        }
+
         updateHud();
       }
 
-      // ============================================================
-      // 荒木動畫級人形立繪渲染引擎（告別幾何色塊！）
-      // ============================================================
-      function drawStar5(cx, cy, outerR, innerR, rot = -Math.PI / 2) {
-        ctx.beginPath();
-        for (let i = 0; i < 10; i++) {
-          const r = i % 2 === 0 ? outerR : innerR, a = rot + (i * Math.PI) / 5;
-          if (i === 0) ctx.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-          else ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-        }
-        ctx.closePath();
-      }
-
-      function drawComicLabel(text, x, y, fill = "#fffdf2", size = 11) {
-        ctx.save(); ctx.font = `900 ${size}px "Noto Sans TC", sans-serif`; ctx.textAlign = "center"; ctx.lineJoin = "round";
-        ctx.lineWidth = 4.2; ctx.strokeStyle = "#07040c"; ctx.strokeText(text, x, y);
-        ctx.fillStyle = fill; ctx.fillText(text, x, y); ctx.restore();
-      }
-
-      // 精細動畫人形角色繪製（主角＆反派共通骨架，具備腿部跨步、長大衣擺動、肌肉鎖骨、稜角臉型、銳利眼睛）
-      function drawAnimeHumanoid(x, y, angle, opts) {
-        const { coatColor, accentColor, skinColor, hairColor, scale = 1, walkPhase = 0, isPlayer = false, isBoss = false, flash = false } = opts;
-        const t = performance.now() * 0.008;
-        const flip = Math.cos(angle) < 0 ? -1 : 1;
-        const stride = Math.sin(walkPhase) * 6;
-        const sway = Math.sin(t * 1.3 + walkPhase) * 3.5;
-
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.scale(scale, scale);
-
-        // 地面透視陰影
-        ctx.fillStyle = "rgba(12, 6, 22, 0.34)";
-        ctx.beginPath(); ctx.ellipse(0, 18, 17, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-        ctx.save();
-        ctx.scale(flip, 1);
-        ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2.4; ctx.lineJoin = "round"; ctx.lineCap = "round";
-
-        // 1. 動態長大衣後擺（多段貝茲曲線）
-        ctx.fillStyle = flash ? "#ffffff" : coatColor;
-        ctx.beginPath();
-        ctx.moveTo(-9, -6);
-        ctx.quadraticCurveTo(-18 - sway, 8, -15 - sway * 1.4, 20);
-        ctx.lineTo(12 - sway * 0.6, 18);
-        ctx.quadraticCurveTo(13, 6, 9, -6);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // 2. 跨步雙腿與靴子
-        ctx.fillStyle = "#111827";
-        ctx.beginPath(); ctx.moveTo(-5, 6); ctx.lineTo(-7 + stride, 19); ctx.lineTo(-1 + stride, 19); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(3, 6); ctx.lineTo(5 - stride, 19); ctx.lineTo(11 - stride, 19); ctx.lineTo(8, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        // 3. 倒三角形 JOJO 肌肉軀幹與高領大衣
-        ctx.fillStyle = flash ? "#ffffff" : coatColor;
-        ctx.beginPath();
-        ctx.moveTo(-12, -10); ctx.lineTo(12, -10); ctx.lineTo(8, 8); ctx.lineTo(-8, 8); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // 胸口內搭＋荒木漫畫排線陰影
-        ctx.fillStyle = accentColor;
-        ctx.beginPath(); ctx.moveTo(-4, -10); ctx.lineTo(4, -10); ctx.lineTo(2, 6); ctx.lineTo(-2, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-        // 金色領鍊（承太郎標誌）
-        if (isPlayer) {
-          ctx.strokeStyle = "#ffd43b"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(-6, -9); ctx.quadraticCurveTo(0, -3, 6, -9); ctx.stroke();
-          ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2.4;
-        }
-
-        // 4. 揮拳手臂
-        ctx.fillStyle = flash ? "#ffffff" : coatColor;
-        ctx.beginPath(); ctx.moveTo(8, -8); ctx.lineTo(17, -2); ctx.lineTo(14, 3); ctx.lineTo(6, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        // 5. 稜角動畫頭部（下顎線＋耳）
-        ctx.fillStyle = flash ? "#ffffff" : skinColor;
-        ctx.beginPath();
-        ctx.moveTo(-7, -24); ctx.lineTo(7, -24); ctx.lineTo(8, -15); ctx.lineTo(2, -10); ctx.lineTo(-5, -14); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        // 荒木銳利眉眼與陰影
-        ctx.fillStyle = "#07040c";
-        ctx.fillRect(1, -20, 5, 2.2);
-        ctx.fillStyle = isBoss ? "#ff2a55" : "#2ee59d";
-        ctx.fillRect(3, -18, 2.6, 2);
-
-        // 6. 雕塑髮型／承太郎破帽
-        ctx.fillStyle = flash ? "#ffffff" : hairColor;
-        if (isPlayer) {
-          // 承太郎帽簷與融合破帽
-          ctx.beginPath();
-          ctx.moveTo(-10, -22); ctx.lineTo(13, -22); ctx.lineTo(9, -26);
-          ctx.lineTo(6, -32); ctx.lineTo(-3, -30); ctx.lineTo(-12, -32); ctx.lineTo(-10, -26);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ffd43b"; ctx.fillRect(2, -28, 4.5, 4);
-        } else {
-          // 反派狂野刺蝟長髮
-          ctx.beginPath();
-          ctx.moveTo(-9, -20); ctx.lineTo(-15, -28); ctx.lineTo(-7, -33); ctx.lineTo(0, -35);
-          ctx.lineTo(8, -32); ctx.lineTo(12, -24); ctx.lineTo(6, -22); ctx.lineTo(-6, -22);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-        ctx.restore();
-        ctx.restore();
-      }
-
-      // 精細浮空替身立繪渲染（燃燒火焰靈氣＋肌肉上半身＋雙臂連打拳雨＋專屬頭盔）
-      function drawAnimeStand(st, x, y, angle, scale = 1, isPlayerStand = true) {
-        const t = performance.now() * 0.009;
-        const flip = Math.cos(angle) < 0 ? -1 : 1;
-        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-
-        // 上升靈氣火焰（3 層動態貝茲火焰）
-        const auraR = (isPlayerStand && (G.requiem || G.overHeaven || G.feverTimer > 0)) ? 48 : 34;
-        const aura = ctx.createRadialGradient(0, -6, 4, 0, -6, auraR);
-        aura.addColorStop(0, st.color + "cc"); aura.addColorStop(0.55, st.palette + "44"); aura.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(0, -6, auraR, 0, Math.PI * 2); ctx.fill();
-
-        // 動畫級歐拉／木大連打錐形拳影風暴
-        if (isPlayerStand && G.rushAnim > 0) {
-          ctx.save(); ctx.rotate(angle);
-          const pProg = Math.sin((G.rushAnim / 0.14) * Math.PI);
-          for (let i = 0; i < 9; i++) {
-            const side = i % 2 === 0 ? -1 : 1, ext = 20 + pProg * (40 + (i % 3) * 18), spread = side * (5 + i * 3);
-            ctx.globalAlpha = 0.9 - i * 0.085;
-            ctx.strokeStyle = i % 2 === 0 ? st.color : "#fff6c5"; ctx.lineWidth = 3.2;
-            ctx.beginPath(); ctx.moveTo(8, spread * 0.4); ctx.lineTo(ext - 5, spread); ctx.stroke();
-            ctx.fillStyle = i < 2 ? "#fffdf5" : st.color; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(ext + 7, spread - 3); ctx.lineTo(ext + 7, spread + 3); ctx.lineTo(ext - 2, spread + 5); ctx.lineTo(ext - 2, spread - 5); ctx.closePath();
-            ctx.fill(); ctx.stroke();
-          }
-          ctx.restore();
-        }
-
-        ctx.save(); ctx.scale(flip, 1);
-        ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2.4; ctx.lineJoin = "round";
-
-        // 替身半透明飄散下身靈氣
-        ctx.fillStyle = st.color + "99";
-        ctx.beginPath(); ctx.moveTo(-10, 4); ctx.quadraticCurveTo(0, 22 + Math.sin(t) * 4, 10, 4); ctx.closePath(); ctx.fill();
-
-        // 倒三角肌肉上半身與裝甲肩甲
-        ctx.fillStyle = st.color;
-        ctx.beginPath(); ctx.moveTo(-14, -12); ctx.lineTo(14, -12); ctx.lineTo(8, 6); ctx.lineTo(-8, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = st.palette;
-        ctx.beginPath(); ctx.moveTo(-17, -14); ctx.lineTo(-8, -16); ctx.lineTo(-7, -7); ctx.lineTo(-15, -6); ctx.closePath();
-        ctx.moveTo(17, -14); ctx.lineTo(8, -16); ctx.lineTo(7, -7); ctx.lineTo(15, -6); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        // 替身頭部與專屬特徵
-        ctx.fillStyle = st.color;
-        ctx.beginPath(); ctx.moveTo(-7, -26); ctx.lineTo(7, -26); ctx.lineTo(8, -16); ctx.lineTo(0, -11); ctx.lineTo(-7, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        if (st.style === "spiky") {
-          ctx.fillStyle = "#111827";
-          ctx.beginPath(); ctx.moveTo(-8, -24); ctx.lineTo(-16, -34); ctx.lineTo(-4, -36); ctx.lineTo(4, -38); ctx.lineTo(11, -30); ctx.lineTo(8, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#ffd43b"; ctx.fillRect(-7, -26, 15, 3.5);
-        } else if (st.style === "pharaoh") {
-          ctx.fillStyle = "#ffd43b";
-          ctx.beginPath(); ctx.moveTo(-12, -16); ctx.lineTo(-9, -31); ctx.lineTo(0, -35); ctx.lineTo(9, -31); ctx.lineTo(12, -16); ctx.lineTo(6, -24); ctx.lineTo(-6, -24); ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else if (st.style === "cat") {
-          ctx.fillStyle = st.color;
-          ctx.beginPath(); ctx.moveTo(-7, -25); ctx.lineTo(-11, -36); ctx.lineTo(-2, -27); ctx.closePath();
-          ctx.moveTo(7, -25); ctx.lineTo(11, -36); ctx.lineTo(2, -27); ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else if (st.style === "halo") {
-          ctx.strokeStyle = "#ffd43b"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(0, -34, 12, 4, 0, 0, Math.PI * 2); ctx.stroke();
-        } else if (st.style === "hat") {
-          ctx.fillStyle = "#1e1b4b"; ctx.fillRect(-13, -27, 26, 4); ctx.fillRect(-8, -36, 16, 9); ctx.strokeRect(-8, -36, 16, 9);
-        }
-
-        // 發光金瞳
-        ctx.fillStyle = "#ffd43b"; ctx.fillRect(-4, -21, 3, 2); ctx.fillRect(2, -21, 3, 2);
-        ctx.restore(); ctx.restore();
-      }
-
-      function drawPickupShape(it) {
-        const by = Math.sin(it.bob) * 4.5;
-        ctx.save(); ctx.translate(it.x, it.y);
-        ctx.fillStyle = "rgba(12, 6, 22, 0.28)"; ctx.beginPath(); ctx.ellipse(0, 12, 13, 5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.translate(0, by); ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2.3; ctx.lineJoin = "round";
-
-        if (it.kind === "disc") {
-          const st = STAND_DB[it.standId];
-          ctx.fillStyle = st.color; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#fffdf5"; ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          drawComicLabel(`DISC:${st.name.slice(0, 4)}`, 0, -20, st.color, 10);
-        } else if (it.kind === "locacaca") {
-          ctx.fillStyle = "#16a34a"; ctx.beginPath(); ctx.ellipse(0, -12, 9, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#db2777"; ctx.beginPath(); ctx.arc(0, 2, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          drawComicLabel("★ 羅卡卡卡 ★", 0, -22, "#f472b6", 11);
-        } else if (it.kind === "corpse") {
-          ctx.fillStyle = "#ffd43b"; drawStar5(0, 0, 15, 7); ctx.fill(); ctx.stroke();
-          drawComicLabel("★ 聖人遺體 ★", 0, -22, "#fde047", 11);
-        } else if (it.kind === "steelball") {
-          ctx.fillStyle = "#84cc16"; ctx.beginPath(); ctx.arc(0, 0, 11.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          drawComicLabel("黃金鐵球", 0, -19, "#a3e635", 10);
-        } else if (it.kind === "arrow") {
-          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(11, -2); ctx.lineTo(4, -5); ctx.lineTo(3, 16); ctx.lineTo(-3, 16); ctx.lineTo(-4, -5); ctx.lineTo(-11, -2); ctx.closePath(); ctx.fill(); ctx.stroke();
-          drawComicLabel("★ 替身之箭 ★", 0, -24, "#ffd43b", 11);
-        } else if (it.kind === "bread") {
-          ctx.fillStyle = "#f59f00"; ctx.beginPath(); ctx.ellipse(0, 0, 12, 7.5, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        } else {
-          ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = "#07040c"; ctx.font = "900 10px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("￥", 0, 0.5);
-        }
-        ctx.restore();
-      }
-
-      function drawMinimap() {
-        mmCtx.clearRect(0, 0, 132, 132);
-        mmCtx.fillStyle = "rgba(14, 10, 26, 0.92)"; mmCtx.fillRect(0, 0, 132, 132);
-        const toMM = v => ((v + MAP_HALF) / (MAP_HALF * 2)) * 132;
-        mmCtx.fillStyle = "#38bdf8"; for (const z of G.zippers) mmCtx.fillRect(toMM(z.x) - 2.5, toMM(z.y) - 2.5, 5, 5);
-        mmCtx.fillStyle = "#2ee59d"; for (const inter of G.interactables) mmCtx.fillRect(toMM(inter.x) - 3, toMM(inter.y) - 3, 6, 6);
-        mmCtx.fillStyle = "#ffd43b"; for (const it of G.pickups) if (it.kind !== "coin") mmCtx.fillRect(toMM(it.x) - 1.5, toMM(it.y) - 1.5, 3, 3);
-        for (const e of G.enemies) {
-          mmCtx.fillStyle = e.isBoss ? "#ff1777" : "#ef4444";
-          const sz = e.isBoss ? 6 : 2.2; mmCtx.fillRect(toMM(e.x) - sz / 2, toMM(e.y) - sz / 2, sz, sz);
-        }
-        mmCtx.fillStyle = "#ffffff"; mmCtx.beginPath(); mmCtx.arc(toMM(G.player.x), toMM(G.player.y), 3.5, 0, Math.PI * 2); mmCtx.fill();
-      }
-
       function draw() {
-        const now = performance.now(), map = MAPS[selectedMapIdx];
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = G.timeErase > 0 ? "#2d0b14" : (G.timeStop > 0 ? "#dce3ec" : map.bg);
+        ctx.fillStyle = "#080a12";
         ctx.fillRect(0, 0, W, H);
 
-        const sx = (Math.random() - 0.5) * G.shake, sy = (Math.random() - 0.5) * G.shake;
-        ctx.save(); ctx.translate(W / 2 - G.player.x + sx, H / 2 - G.player.y + sy);
+        const scale = Math.min(W / (ARENA_R * 2.32), (H - 80) / (ARENA_R * 2.32));
+        const ox = W / 2 + (Math.random() - 0.5) * G.shake;
+        const oy = H / 2 + 16 + (Math.random() - 0.5) * G.shake;
 
-        const tile = 95;
-        const x0 = Math.floor((G.player.x - W / 2) / tile) * tile, x1 = G.player.x + W / 2 + tile;
-        const y0 = Math.floor((G.player.y - H / 2) / tile) * tile, y1 = G.player.y + H / 2 + tile;
+        ctx.save();
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
 
-        for (let x = x0; x <= x1; x += tile) {
-          for (let y = y0; y <= y1; y += tile) {
-            if (((Math.floor(x / tile) + Math.floor(y / tile)) & 1) === 0) {
-              ctx.fillStyle = G.timeErase > 0 ? "rgba(220, 38, 38, 0.2)" : (G.timeStop > 0 ? "rgba(148, 163, 184, 0.24)" : map.alt);
-              ctx.fillRect(x, y, tile, tile);
-            }
-          }
+        // 懸浮競技場
+        ctx.fillStyle = "#111629";
+        ctx.beginPath();
+        ctx.arc(0, 0, ARENA_R, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "#c084fc";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, 0, ARENA_R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 重力黑洞場
+        for (const w of G.wells) {
+          ctx.fillStyle = w.isMimic ? "rgba(192, 132, 252, 0.16)" : "rgba(129, 140, 248, 0.18)";
+          ctx.beginPath();
+          ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = w.isMimic ? "#c084fc" : "#818cf8";
+          ctx.lineWidth = 2;
+          ctx.stroke();
         }
-        ctx.strokeStyle = map.grid; ctx.lineWidth = 1.5;
-        for (let x = x0; x <= x1; x += tile) { ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke(); }
-        for (let y = y0; y <= y1; y += tile) { ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke(); }
 
-        ctx.save(); ctx.strokeStyle = map.accent + "66"; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.arc(0, 0, 195, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = map.accent + "22"; drawStar5(0, 0, 134, 56); ctx.fill(); ctx.stroke(); ctx.restore();
+        // 炸彈
+        for (const b of G.bombs) {
+          ctx.fillStyle = b.isMimic ? "#c084fc" : "#fb7185";
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 10, 0, Math.PI * 2);
+          ctx.fill();
+        }
 
-        // C-MOON 重力異常區
-        for (const gz of G.gravityZones) {
-          ctx.save(); ctx.translate(gz.x, gz.y);
-          ctx.strokeStyle = gz.pull > 0 ? "rgba(168, 85, 247, 0.55)" : "rgba(34, 197, 94, 0.55)";
-          ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
-          ctx.beginPath(); ctx.arc(0, 0, gz.r, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-          drawComicLabel(gz.pull > 0 ? "C-MOON 引力區" : "C-MOON 斥力區", 0, 0, "#a855f7", 11);
+        // 震盪波
+        for (const wv of G.waves) {
+          ctx.strokeStyle = wv.color || "#22d3ee";
+          ctx.globalAlpha = wv.alpha;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(wv.x, wv.y, wv.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // 幻影誘餌分身
+        if (G.player.decoy) {
+          const d = G.player.decoy;
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = G.hero.color;
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, G.hero.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // 擬態者 Mimic
+        for (const m of G.mimics) {
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.angle);
+
+          // 變身後顏色與玩家相同，但外框帶紫色擬態能量環
+          ctx.fillStyle = m.morphed ? G.hero.color : "#6b21a8";
+          ctx.beginPath();
+          ctx.arc(0, 0, m.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = "#d8b4fe";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.fillStyle = "#080a12";
+          ctx.beginPath();
+          ctx.moveTo(m.r + 8, 0);
+          ctx.lineTo(m.r - 2, -5);
+          ctx.lineTo(m.r - 2, 5);
+          ctx.closePath();
+          ctx.fill();
           ctx.restore();
+
+          ctx.fillStyle = "#e9d5ff";
+          ctx.font = "bold 11px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(
+            `${m.morphed ? "MIMIC" : "擬態中..."} ${Math.floor(m.chaos)}%`,
+            m.x,
+            m.y - m.r - 9
+          );
         }
 
-        ctx.strokeStyle = "#07040c"; ctx.lineWidth = 10; ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
-        ctx.strokeStyle = "#ffd43b"; ctx.lineWidth = 4; ctx.strokeRect(-MAP_HALF, -MAP_HALF, MAP_HALF * 2, MAP_HALF * 2);
+        // 玩家
+        const p = G.player;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = G.hero.color;
+        ctx.beginPath();
+        ctx.arc(0, 0, G.hero.r, 0, Math.PI * 2);
+        ctx.fill();
 
-        for (const zp of G.zippers) {
-          ctx.save(); ctx.translate(zp.x, zp.y);
-          ctx.fillStyle = "#0f172a"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.ellipse(0, 0, 26, 40, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = "#ffd43b"; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(0, 34); ctx.stroke(); ctx.setLineDash([]);
-          drawComicLabel(`${zp.label} [F]`, 0, -48, "#38bdf8", 11); ctx.restore();
+        if (p.superArmor > 0) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 4;
+          ctx.stroke();
         }
 
-        // 三大地圖互動地標建築
-        for (const inter of G.interactables) {
-          ctx.save(); ctx.translate(inter.x, inter.y);
-          ctx.fillStyle = "rgba(12, 6, 22, 0.3)"; ctx.beginPath(); ctx.ellipse(0, 18, 38, 14, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = inter.color; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 3;
-          ctx.fillRect(-30, -20, 60, 38); ctx.strokeRect(-30, -20, 60, 38);
-          ctx.fillStyle = "#fffdf5"; ctx.fillRect(-24, -14, 48, 12); ctx.strokeRect(-24, -14, 48, 12);
-          drawComicLabel(`${inter.name} [F ￥${inter.cost}]`, 0, -28, "#ffd43b", 11); ctx.restore();
-        }
+        ctx.fillStyle = "#080a12";
+        ctx.beginPath();
+        ctx.moveTo(G.hero.r + 10, 0);
+        ctx.lineTo(G.hero.r - 2, -6);
+        ctx.lineTo(G.hero.r - 2, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
 
-        for (const bh of G.blackHoles) {
-          ctx.save(); ctx.translate(bh.x, bh.y);
-          const bg = ctx.createRadialGradient(0, 0, 8, 0, 0, bh.r);
-          bg.addColorStop(0, "rgba(10, 7, 15, 0.94)"); bg.addColorStop(0.6, "rgba(0, 229, 255, 0.3)"); bg.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, bh.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-        }
-
-        for (const mine of G.mines) {
-          ctx.save(); ctx.translate(mine.x, mine.y);
-          ctx.fillStyle = "#ff1777"; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(0, 0, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-        }
-
-        for (const pr of G.props) {
-          if (Math.abs(pr.x - G.player.x) > W * 0.65 || Math.abs(pr.y - G.player.y) > H * 0.65) continue;
-          ctx.save(); ctx.translate(pr.x, pr.y);
-          ctx.fillStyle = "rgba(12, 6, 22, 0.25)"; ctx.beginPath(); ctx.ellipse(4, 12, 18, 8, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#64748b"; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2.5;
-          ctx.fillRect(-14, -18, 28, 30); ctx.strokeRect(-14, -18, 28, 30);
-          drawComicLabel(pr.kind, 0, -24, "#fffdf5", 9); ctx.restore();
-        }
-
-        for (const it of G.pickups) {
-          if (Math.abs(it.x - G.player.x) > W * 0.65 || Math.abs(it.y - G.player.y) > H * 0.65) continue;
-          drawPickupShape(it);
-        }
-
-        for (const sw of G.shockwaves) {
-          ctx.save(); ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife);
-          ctx.strokeStyle = sw.color; ctx.lineWidth = sw.width;
-          ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        }
-
-        // AI 隊友繪製
-        for (const al of G.allies) {
-          drawAnimeHumanoid(al.x, al.y, 0, { coatColor: al.color, accentColor: "#ffd43b", skinColor: "#fde68a", hairColor: "#111827", scale: 0.82, walkPhase: now * 0.01 });
-          drawComicLabel(al.name, al.x, al.y - 34, "#38bdf8", 10);
-        }
-
-        // 敵人＆反派替身繪製
-        for (const e of G.enemies) {
-          if (Math.abs(e.x - G.player.x) > W * 0.7 || Math.abs(e.y - G.player.y) > H * 0.7) continue;
-          const ang = Math.atan2(G.player.y - e.y, G.player.x - e.x);
-          drawAnimeHumanoid(e.x, e.y, ang, {
-            coatColor: e.color, accentColor: e.accent, skinColor: "#e2e8f0", hairColor: e.isBoss ? "#ffd43b" : "#1e293b",
-            scale: e.isBoss ? 1.55 : (e.isElite ? 1.15 : 0.92), walkPhase: e.walkPhase, isBoss: e.isBoss, flash: e.flash > 0
-          });
-          if (e.standId && STAND_DB[e.standId]) {
-            drawAnimeStand(STAND_DB[e.standId], e.x - Math.cos(ang) * 34, e.y - 26 + Math.sin(now * 0.007) * 5, ang, e.isBoss ? 1.15 : 0.8, false);
-          }
-          // 血條與處決標記
-          const bw = e.radius * 2.5, bh = e.isBoss ? 8 : 5, bx = e.x - bw / 2, by = e.y - (e.isBoss ? 56 : 38);
-          ctx.fillStyle = "#07040c"; ctx.fillRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
-          ctx.fillStyle = "#261e38"; ctx.fillRect(bx, by, bw, bh);
-          ctx.fillStyle = e.isBoss ? "#ff1777" : (e.isElite ? "#f59f00" : "#ff2a55");
-          ctx.fillRect(bx, by, bw * Math.max(0, e.hp / e.maxHp), bh);
-          if ((e.isElite || e.isBoss) && e.hp / e.maxHp <= 0.16) drawComicLabel("☠ 可處決！", e.x, by - 16, "#ffd43b", 12);
-          else if (e.isBoss || e.isElite) drawComicLabel(e.name, e.x, by - 5, e.isBoss ? "#ffd43b" : "#f8fafc", e.isBoss ? 12 : 10);
-        }
-
-        // 壓路機繪製
-        for (const rr of G.roadRollers) {
-          ctx.save(); ctx.translate(rr.x, rr.y - rr.z);
-          ctx.fillStyle = "#f59f00"; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 3.5;
-          ctx.fillRect(-52, -26, 104, 46); ctx.strokeRect(-52, -26, 104, 46);
-          ctx.fillStyle = "#475569"; ctx.fillRect(-58, 12, 34, 20); ctx.strokeRect(-58, 12, 34, 20);
-          ctx.fillRect(24, 12, 34, 20); ctx.strokeRect(24, 12, 34, 20);
-          drawComicLabel("ROAD ROLLER DA!", 0, -34, "#ffd43b", 13);
-          ctx.restore();
-        }
-
+        // 投射物
         for (const pr of G.projectiles) {
-          ctx.save(); ctx.translate(pr.x, pr.y); ctx.rotate(Math.atan2(pr.vy, pr.vx));
-          ctx.fillStyle = pr.frozen ? "#fff6c5" : pr.color; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2.2;
-          if (pr.kind === "knife" || pr.kind === "rapier") {
-            ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-8, -4.5); ctx.lineTo(-8, 4.5); ctx.closePath(); ctx.fill(); ctx.stroke();
-          } else { ctx.beginPath(); ctx.arc(0, 0, pr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
-          ctx.restore();
-        }
-        for (const ep of G.enemyProjs) {
-          ctx.save(); ctx.translate(ep.x, ep.y); ctx.fillStyle = ep.color; ctx.strokeStyle = "#fffdf5"; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(0, 0, ep.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+          ctx.fillStyle = pr.isMimic ? "#c084fc" : G.hero.color;
+          ctx.beginPath();
+          ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
+          ctx.fill();
         }
 
-        // 主角光環（愛之列車／處刑曲／黃金鐵球）＋ 主角人形立繪 ＋ 主替身立繪
-        if (G.corpseParts >= 3) {
-          ctx.save(); ctx.strokeStyle = "rgba(255, 212, 59, 0.8)"; ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.arc(G.player.x, G.player.y, 40 + Math.sin(now * 0.01) * 3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        }
-        if (G.spinBalls > 0) {
-          for (let b = 0; b < G.spinBalls; b++) {
-            const a = now * 0.005 + (b * Math.PI * 2) / G.spinBalls;
-            ctx.fillStyle = "#84cc16"; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(G.player.x + Math.cos(a) * 68, G.player.y + Math.sin(a) * 68, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          }
-        }
-
-        drawAnimeHumanoid(G.player.x, G.player.y, G.player.angle, {
-          coatColor: G.stoneSlow > 0 ? "#64748b" : (G.primaryStand ? "#2e1065" : "#92400e"),
-          accentColor: "#2ee59d", skinColor: "#fde68a", hairColor: "#111827",
-          scale: G.poseTimer > 0 ? 1.25 : 1.08, walkPhase: G.player.walkPhase, isPlayer: true, flash: G.invuln > 0 && Math.floor(now / 60) % 2 === 0
-        });
-
-        if (G.primaryStand) {
-          const st = STAND_DB[G.primaryStand];
-          const sxPos = G.player.x - Math.cos(G.player.angle) * 28 + Math.cos(G.player.angle + 1.2) * 22;
-          const syPos = G.player.y - 26 + Math.sin(now * 0.006) * 5;
-          drawAnimeStand(st, sxPos, syPos, G.player.angle, 1.05, true);
-        }
-
+        // 粒子
         for (const pt of G.particles) {
-          ctx.save(); ctx.translate(pt.x, pt.y); ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-          ctx.fillStyle = pt.color; ctx.strokeStyle = "#07040c"; ctx.lineWidth = 1.4;
-          ctx.beginPath(); ctx.moveTo(0, -pt.size); ctx.lineTo(pt.size, 0); ctx.lineTo(0, pt.size); ctx.lineTo(-pt.size, 0); ctx.closePath();
-          ctx.fill(); ctx.stroke(); ctx.restore();
-        }
-        for (const sp of G.sfxPopups) {
-          ctx.save(); ctx.translate(sp.x, sp.y); ctx.rotate(sp.rot); ctx.transform(1, 0, -0.18, 1, 0, 0); ctx.scale(sp.scale, sp.scale);
-          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
-          ctx.font = '900 17px "Noto Serif TC", sans-serif'; ctx.textAlign = "center"; ctx.lineJoin = "round";
-          ctx.lineWidth = 5; ctx.strokeStyle = "#07040c"; ctx.strokeText(sp.text, 0, 0);
-          ctx.fillStyle = sp.color; ctx.fillText(sp.text, 0, 0); ctx.restore();
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
         }
 
         ctx.restore();
-
-        if (G.timeStop > 0) {
-          ctx.save(); ctx.strokeStyle = "rgba(255, 212, 59, 0.78)"; ctx.lineWidth = 12;
-          ctx.beginPath(); ctx.arc(W / 2, H / 2, G.timeStopWave, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-        }
-        if (G.running) drawMinimap();
       }
 
       let last = performance.now();
       function loop(now) {
-        const dt = Math.min(0.05, (now - last) / 1000); last = now;
-        update(dt); draw();
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        update(dt);
+        draw();
         requestAnimationFrame(loop);
       }
       requestAnimationFrame(loop);
