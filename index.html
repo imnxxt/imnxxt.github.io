@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MIMIC BRAWL // 擬態大亂鬥</title>
+  <title>MIMIC BRAWL // 平台大亂鬥</title>
   <style>
     :root {
-      --bg: #080a12;
-      --panel: rgba(15, 20, 36, 0.92);
-      --border: rgba(168, 85, 247, 0.38);
+      --bg: #070a14;
+      --panel: rgba(13, 18, 34, 0.9);
+      --border: rgba(255, 255, 255, 0.14);
+      --gold: #fbbf24;
       --purple: #c084fc;
       --cyan: #22d3ee;
-      --gold: #fbbf24;
       --rose: #fb7185;
       --emerald: #34d399;
       --text: #f8fafc;
@@ -45,116 +45,138 @@
       touch-action: none;
     }
 
-    /* HUD */
-    .hud {
+    /* 頂部簡潔資訊與控制 */
+    .top-bar {
       position: fixed;
-      top: 14px;
+      top: 12px;
       left: 16px;
       right: 16px;
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 12px;
       pointer-events: none;
       z-index: 15;
     }
 
-    .card {
+    .top-pill {
       pointer-events: auto;
       background: var(--panel);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 10px 15px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-    }
-
-    .hud-top-row {
+      padding: 8px 14px;
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 14px;
-      flex-wrap: wrap;
+      font-size: 0.8rem;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
 
-    .timer-txt {
-      font-family: "JetBrains Mono", Consolas, monospace;
-      font-size: 1.45rem;
-      font-weight: 900;
-      color: var(--gold);
-    }
-
-    .ko-txt {
-      font-size: 1rem;
-      font-weight: 900;
-      color: var(--cyan);
-    }
-
-    .chaos-txt {
-      font-size: 0.92rem;
-      font-weight: 900;
-      color: var(--rose);
-    }
-
-    .char-badge {
-      margin-top: 5px;
-      font-size: 0.76rem;
-      color: var(--muted);
-      font-weight: 700;
-    }
-
-    .hint-box {
-      font-size: 0.74rem;
-      color: var(--muted);
-      line-height: 1.65;
-      text-align: right;
-    }
-    .hint-box strong {
-      color: #fff;
-    }
-
-    .btn-mini {
+    .btn-top {
       pointer-events: auto;
-      margin-top: 6px;
-      background: rgba(192, 132, 252, 0.16);
+      background: rgba(192, 132, 252, 0.18);
       border: 1px solid rgba(192, 132, 252, 0.45);
-      color: #e9d5ff;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 0.74rem;
+      color: #f3e8ff;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-mini:hover {
-      background: rgba(192, 132, 252, 0.3);
+    .btn-top:hover {
+      background: rgba(192, 132, 252, 0.32);
     }
 
-    .toast {
+    /* 底部大亂鬥風格角色 % 狀態列 */
+    .smash-hud {
       position: fixed;
-      top: 94px;
+      bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 20, 36, 0.94);
-      border: 1px solid rgba(192, 132, 252, 0.55);
-      color: #f3e8ff;
-      padding: 7px 18px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 900;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.18s ease;
-      z-index: 20;
-      white-space: nowrap;
-    }
-    .toast.show {
-      opacity: 1;
+      z-index: 15;
+      max-width: 96vw;
+      overflow-x: auto;
+      padding: 4px;
     }
 
-    /* 選角與開始畫面 */
+    .fighter-slot {
+      min-width: 148px;
+      background: linear-gradient(180deg, rgba(22, 29, 52, 0.94), rgba(10, 14, 26, 0.96));
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 8px 12px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+    .fighter-slot.player-slot {
+      border-width: 2.5px;
+    }
+
+    .slot-accent {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .slot-name {
+      font-size: 0.74rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    .slot-pct {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-size: 1.55rem;
+      font-weight: 900;
+      line-height: 1.08;
+      margin-top: 2px;
+      transition: transform 0.12s ease;
+    }
+
+    .slot-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .banner-pop {
+      position: fixed;
+      top: 22%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      font-size: clamp(1.6rem, 4.5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #fff;
+      text-shadow: 0 0 24px rgba(192, 132, 252, 0.85), 0 4px 0 #090d16;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 22;
+      white-space: nowrap;
+    }
+    .banner-pop.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    /* 選角覆蓋層 */
     .overlay {
       position: fixed;
       inset: 0;
-      background: radial-gradient(circle at 50% 28%, rgba(168, 85, 247, 0.2), rgba(8, 10, 18, 0.97) 74%);
+      background: radial-gradient(circle at 50% 25%, rgba(192, 132, 252, 0.22), rgba(7, 10, 20, 0.97) 75%);
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -168,25 +190,25 @@
       display: none;
     }
 
-    .title {
-      font-size: clamp(1.9rem, 5vw, 3.2rem);
+    .hero-title {
+      font-size: clamp(2rem, 5.2vw, 3.4rem);
       font-weight: 900;
       letter-spacing: 0.1em;
-      background: linear-gradient(135deg, #f8fafc, #c084fc, #22d3ee);
+      background: linear-gradient(135deg, #fef08a, #c084fc, #22d3ee);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 8px;
     }
 
-    .subtitle {
-      max-width: 640px;
+    .hero-sub {
+      max-width: 660px;
       font-size: 0.88rem;
       color: #cbd5e1;
-      line-height: 1.7;
+      line-height: 1.72;
       margin-bottom: 18px;
     }
 
-    .roster-grid {
+    .roster {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 10px;
@@ -195,57 +217,53 @@
       margin-bottom: 20px;
     }
 
-    .char-card {
-      background: rgba(20, 26, 46, 0.88);
+    .card-pick {
+      background: rgba(18, 24, 44, 0.9);
       border: 2px solid rgba(255, 255, 255, 0.12);
       border-radius: 14px;
       padding: 12px;
       text-align: left;
       cursor: pointer;
-      transition: all 0.16s ease;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .char-card:hover {
+    .card-pick:hover {
       transform: translateY(-3px);
       border-color: rgba(255, 255, 255, 0.35);
     }
-    .char-card.selected {
+    .card-pick.active {
       border-color: var(--gold);
       background: rgba(34, 42, 72, 0.96);
-      box-shadow: 0 0 22px rgba(251, 191, 36, 0.25);
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.25);
     }
 
-    .char-head {
+    .pick-head {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-bottom: 6px;
-    }
-    .char-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-    .char-name {
-      font-size: 0.95rem;
       font-weight: 900;
-      color: #fff;
+      font-size: 0.95rem;
+      margin-bottom: 4px;
     }
-    .char-role {
+    .pick-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+    }
+    .pick-role {
       font-size: 0.72rem;
       color: var(--gold);
       font-weight: 800;
       margin-bottom: 6px;
     }
-    .char-skills {
+    .pick-desc {
       font-size: 0.72rem;
       color: #cbd5e1;
       line-height: 1.55;
     }
 
     .cta {
-      background: linear-gradient(135deg, #c084fc, #7e22ce);
-      color: #fff;
+      background: linear-gradient(135deg, #fbbf24, #f97316);
+      color: #090d16;
       border: none;
       padding: 13px 38px;
       border-radius: 999px;
@@ -253,7 +271,7 @@
       font-weight: 900;
       letter-spacing: 0.1em;
       cursor: pointer;
-      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.38);
+      box-shadow: 0 12px 30px rgba(251, 191, 36, 0.35);
     }
     .cta:hover {
       transform: scale(1.04);
@@ -262,59 +280,50 @@
 </head>
 <body>
   <canvas id="gameCanvas"></canvas>
-  <div class="toast" id="toast"></div>
+  <div class="banner-pop" id="bannerPop">KO!</div>
 
-  <div class="hud">
-    <div class="card">
-      <div class="hud-top-row">
-        <div class="timer-txt" id="timerHud">90.0s</div>
-        <div class="ko-txt" id="koHud">KO：0</div>
-        <div class="chaos-txt" id="chaosHud">混亂值：0%</div>
-      </div>
-      <div class="char-badge" id="charHud">出戰角色：瞬影 VEX</div>
+  <div class="top-bar">
+    <div class="top-pill">
+      <span id="timeTxt" style="color:var(--gold); font-family:monospace; font-size:1rem;">90.0s</span>
+      <span id="koTxt" style="color:var(--cyan);">KO：0</span>
+      <span style="color:var(--muted); font-size:0.74rem;">A/D 移動・W 跳躍(二段跳)・S 穿跳台・左鍵 普攻・右鍵 特技・Shift 衝刺</span>
     </div>
-
-    <div class="card">
-      <div class="hint-box" id="skillHintBox">
-        <div><strong>WASD</strong> 移動 ・ <strong>Shift</strong> 位移技</div>
-        <div><strong>左鍵 / J</strong> 普攻 ・ <strong>右鍵 / K / 空白</strong> 招牌特技</div>
-        <div><strong>R</strong> 換角重開 ・ 慎防 <strong>Mimic</strong> 延遲模仿你的招式！</div>
-      </div>
-      <div style="text-align:right;">
-        <button class="btn-mini" id="btnSwitch">換角色 / 重開 [R]</button>
-      </div>
-    </div>
+    <button class="btn-top" id="btnMenu">換角色 [R]</button>
   </div>
 
-  <!-- 選角與開始介面 -->
+  <!-- 底部大亂鬥風格 % 狀態列 -->
+  <div class="smash-hud" id="smashHud"></div>
+
+  <!-- 選角畫面 -->
   <div class="overlay" id="selectOverlay">
-    <div class="title">MIMIC BRAWL</div>
-    <p class="subtitle">
-      選擇你的鬥士進入懸浮擂台！場上的<strong>擬態者（Mimic）</strong>會變身成你的模樣，並在 0.55 秒後<strong>模仿你剛使出的每一招</strong>——利用這點騙招並把他們全數轟出界外！
+    <div class="hero-title">MIMIC BRAWL</div>
+    <p class="hero-sub">
+      橫向平台大亂鬥！把對手轟出畫面上下左右邊界即可<strong>爆飛 KO</strong>。場上的 <strong>MIMIC</strong> 會變身成你的樣子並<strong>延遲 0.52 秒模仿你剛放出的招式</strong>——騙招、救回擂台，把他們全數送出界！
     </p>
-    <div class="roster-grid" id="rosterGrid"></div>
-    <button class="cta" id="btnStart">選擇此角色開戰</button>
+    <div class="roster" id="roster"></div>
+    <button class="cta" id="btnStart">READY TO BRAWL!</button>
   </div>
 
-  <!-- 結算介面 -->
+  <!-- 結算畫面 -->
   <div class="overlay hidden" id="endOverlay">
-    <div class="title">BRAWL COMPLETE</div>
-    <p class="subtitle" id="endDesc"></p>
-    <button class="cta" id="btnAgain">再戰一局 / 換角色</button>
+    <div class="hero-title">GAME SET!</div>
+    <p class="hero-sub" id="endSummary"></p>
+    <button class="cta" id="btnRetry">再打一局</button>
   </div>
 
   <script>
     (() => {
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
-      const toastEl = document.getElementById("toast");
+      const bannerEl = document.getElementById("bannerPop");
+      const smashHudEl = document.getElementById("smashHud");
 
-      let toastTimer = null;
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1700);
+      let bannerTimer = null;
+      function popBanner(text) {
+        bannerEl.textContent = text;
+        bannerEl.classList.add("show");
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => bannerEl.classList.remove("show"), 950);
       }
 
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -323,7 +332,7 @@
         if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       }
-      function sfx(freq, type = "sawtooth", dur = 0.09, vol = 0.06, slide = null) {
+      function sfx(freq, type = "sawtooth", dur = 0.08, vol = 0.055, slide = null) {
         if (!audioCtx) return;
         const t = audioCtx.currentTime;
         const osc = audioCtx.createOscillator();
@@ -352,126 +361,163 @@
       window.addEventListener("resize", resize);
       resize();
 
-      // 5 位我方角色設定
+      // 5 位角色設定
       const HEROES = [
         {
           id: "vex",
           name: "瞬影 VEX",
           role: "音速刺客・高機動連斬",
           color: "#22d3ee",
-          r: 16,
-          accel: 1750,
+          w: 32, h: 42,
+          speed: 370,
+          jump: 640,
           weight: 0.85,
           atkCd: 0.22,
           specCd: 2.0,
-          dashCd: 1.0,
-          skillsText: "左鍵：疾風連斬\n右鍵：音速十字氣刃\nShift：殘影瞬間閃現"
+          dashCd: 0.95,
+          desc: "普攻：疾風斬<br>特技：十字氣刃<br>位移：空中/地面瞬移"
         },
         {
           id: "titan",
           name: "泰坦 TITAN",
           role: "鐵甲重砲・重錘轟飛",
           color: "#fbbf24",
-          r: 21,
-          accel: 1220,
+          w: 42, h: 48,
+          speed: 275,
+          jump: 590,
           weight: 1.45,
           atkCd: 0.42,
           specCd: 2.8,
-          dashCd: 1.5,
-          skillsText: "左鍵：裂地重錘轟擊\n右鍵：霸體震盪波\nShift：重裝猛撞推開"
+          dashCd: 1.4,
+          desc: "普攻：裂地重錘<br>特技：霸體震盪波<br>位移：重裝猛撞"
         },
         {
           id: "flux",
           name: "磁極 FLUX",
           role: "重力法師・黑洞吸扯",
           color: "#818cf8",
-          r: 17,
-          accel: 1450,
+          w: 34, h: 44,
+          speed: 320,
+          jump: 620,
           weight: 1.0,
           atkCd: 0.3,
           specCd: 3.0,
-          dashCd: 1.2,
-          skillsText: "左鍵：引力能量球\n右鍵：重力黑洞吸扯場\nShift：斥力反衝跳躍"
+          dashCd: 1.15,
+          desc: "普攻：引力彈<br>特技：黑洞吸扯場<br>位移：斥力反彈跳"
         },
         {
           id: "blitz",
           name: "爆炎 BLITZ",
           role: "炸彈狂徒・連鎖爆破",
           color: "#fb7185",
-          r: 17,
-          accel: 1500,
+          w: 34, h: 44,
+          speed: 330,
+          jump: 625,
           weight: 0.95,
           atkCd: 0.34,
           specCd: 2.6,
-          dashCd: 1.2,
-          skillsText: "左鍵：彈跳定時炸彈\n右鍵：三連扇形地雷\nShift：爆破後跳推進"
+          dashCd: 1.15,
+          desc: "普攻：彈跳炸彈<br>特技：三連地雷<br>位移：爆破後跳推進"
         },
         {
           id: "mirage",
           name: "鏡像 MIRAGE",
           role: "幻影鬥士・誘餌換位",
           color: "#34d399",
-          r: 16,
-          accel: 1620,
+          w: 32, h: 42,
+          speed: 350,
+          jump: 645,
           weight: 0.9,
           atkCd: 0.26,
           specCd: 2.4,
-          dashCd: 1.1,
-          skillsText: "左鍵：幻影突刺\n右鍵：召喚誘餌分身/換位\nShift：相位高速滑步"
+          dashCd: 1.05,
+          desc: "普攻：幻影突刺<br>特技：誘餌分身/換位<br>位移：相位滑步"
         }
       ];
 
-      let selectedHeroIdx = 0;
-      const rosterGrid = document.getElementById("rosterGrid");
-
+      let selectedIdx = 0;
+      const rosterEl = document.getElementById("roster");
       function renderRoster() {
-        rosterGrid.innerHTML = "";
+        rosterEl.innerHTML = "";
         HEROES.forEach((h, idx) => {
-          const card = document.createElement("div");
-          card.className = "char-card" + (idx === selectedHeroIdx ? " selected" : "");
-          card.innerHTML = `
-            <div class="char-head">
-              <div class="char-dot" style="background:${h.color};"></div>
-              <div class="char-name">${h.name}</div>
-            </div>
-            <div class="char-role">${h.role}</div>
-            <div class="char-skills">${h.skillsText.replace(/\n/g, "<br>")}</div>
+          const el = document.createElement("div");
+          el.className = "card-pick" + (idx === selectedIdx ? " active" : "");
+          el.innerHTML = `
+            <div class="pick-head"><span class="pick-dot" style="background:${h.color};"></span>${h.name}</div>
+            <div class="pick-role">${h.role}</div>
+            <div class="pick-desc">${h.desc}</div>
           `;
-          card.onclick = () => {
-            selectedHeroIdx = idx;
+          el.onclick = () => {
+            selectedIdx = idx;
             renderRoster();
           };
-          rosterGrid.appendChild(card);
+          rosterEl.appendChild(el);
         });
       }
       renderRoster();
 
-      const ARENA_R = 440;
+      // 大亂鬥舞台（世界座標以中心 (0, 0) 為基準）
+      const PLATFORMS = [
+        // 主擂台（實體平台）
+        { x: -340, y: 120, w: 680, h: 36, oneWay: false },
+        // 左右與上方單向跳台（可從下方跳上，按 S 穿下）
+        { x: -460, y: -10, w: 180, h: 16, oneWay: true },
+        { x: 280, y: -10, w: 180, h: 16, oneWay: true },
+        { x: -120, y: -135, w: 240, h: 16, oneWay: true }
+      ];
+
+      // 爆飛邊界（超出即 KO）
+      const BLAST = { left: -920, right: 920, top: -640, bottom: 520 };
 
       const G = {
         running: false,
         timeLeft: 90,
         koCount: 0,
+        hitstop: 0,
         shake: 0,
         keys: new Set(),
         hero: HEROES[0],
-        player: {
-          x: 0, y: 0, vx: 0, vy: 0,
-          angle: 0, chaos: 0,
-          atkTimer: 0, specTimer: 0, dashTimer: 0,
-          superArmor: 0,
-          decoy: null
-        },
+        cam: { x: 0, y: -40, zoom: 0.92 },
+        player: null,
         mimics: [],
         projectiles: [],
         bombs: [],
         wells: [],
         waves: [],
         particles: [],
-        spawnTimer: 2.0
+        spawnCd: 2.2
       };
 
-      function spawnParticles(x, y, color, n = 12, spd = 210) {
+      function createFighterEntity(isPlayer, id) {
+        const h = G.hero;
+        return {
+          id,
+          isPlayer,
+          x: isPlayer ? 0 : (Math.random() < 0.5 ? -220 : 220),
+          y: isPlayer ? 40 : -40,
+          vx: 0,
+          vy: 0,
+          w: isPlayer ? h.w : 34,
+          h: isPlayer ? h.h : 44,
+          facing: isPlayer ? 1 : -1,
+          aimAngle: 0,
+          jumpsLeft: 2,
+          dropThroughTimer: 0,
+          pct: isPlayer ? 0 : 12,
+          atkCd: 0,
+          specCd: 0,
+          dashCd: 0,
+          superArmor: 0,
+          decoy: null,
+          morphed: false,
+          morphTimer: 1.0,
+          echoQueue: [],
+          aiDir: Math.random() < 0.5 ? -1 : 1,
+          aiTimer: 0.5
+        };
+      }
+
+      function spawnParticles(x, y, color, n = 12, spd = 240) {
         for (let i = 0; i < n; i++) {
           const a = Math.random() * Math.PI * 2;
           const v = (0.35 + Math.random() * 0.85) * spd;
@@ -479,7 +525,7 @@
             x, y,
             vx: Math.cos(a) * v,
             vy: Math.sin(a) * v,
-            size: 3 + Math.random() * 3,
+            size: 3 + Math.random() * 3.5,
             color,
             life: 0.28 + Math.random() * 0.22,
             maxLife: 0.5
@@ -487,219 +533,254 @@
         }
       }
 
-      function applyKnockback(target, fromX, fromY, power, chaosGain, weight = 1.0) {
-        if (target.superArmor && target.superArmor > 0) {
-          power *= 0.25;
-          chaosGain *= 0.4;
+      function applySmashKnockback(target, fromX, fromY, baseKb, pctGain, weight = 1.0) {
+        if (target.superArmor > 0) {
+          baseKb *= 0.25;
+          pctGain *= 0.4;
         }
+        target.pct = Math.min(999, target.pct + pctGain);
         const dx = target.x - fromX;
         const dy = target.y - fromY;
-        const d = Math.hypot(dx, dy) || 1;
-        target.chaos = Math.min(999, target.chaos + chaosGain);
-        const mult = (1 + target.chaos * 0.017) / weight;
-        target.vx += (dx / d) * power * mult;
-        target.vy += (dy / d) * power * mult;
-        G.shake = Math.max(G.shake, Math.min(16, power * 0.022));
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = dx / len;
+        // 向上帶一點挑飛角度，大亂鬥味更濃
+        const ny = Math.min(-0.28, dy / len - 0.22);
+        const nLen = Math.hypot(nx, ny) || 1;
+
+        const scale = (1 + target.pct * 0.022) / weight;
+        target.vx += (nx / nLen) * baseKb * scale;
+        target.vy += (ny / nLen) * baseKb * scale;
+
+        G.hitstop = Math.min(0.065, 0.015 + baseKb * 0.00007);
+        G.shake = Math.max(G.shake, Math.min(18, baseKb * 0.024));
       }
 
-      // 統一技能執行器（actor: 玩家或 Mimic；isMimic: 是否為擬態敵人）
-      function executeAction(actor, actionType, angle, isMimic = false) {
-        const hero = G.hero;
+      function performMove(actor, moveType, angle, isMimic = false) {
+        const h = G.hero;
         const dirX = Math.cos(angle);
         const dirY = Math.sin(angle);
-        const fxColor = isMimic ? "#c084fc" : hero.color;
+        const fxColor = isMimic ? "#c084fc" : h.color;
 
-        if (actionType === "attack") {
-          if (hero.id === "vex") {
-            sfx(620, "triangle", 0.07, 0.05, 980);
-            spawnParticles(actor.x + dirX * 36, actor.y + dirY * 36, fxColor, 8, 160);
-            hitNearby(actor, actor.x + dirX * 34, actor.y + dirY * 34, 66, 330, 18, isMimic);
-          } else if (hero.id === "titan") {
-            sfx(150, "sawtooth", 0.14, 0.08, 55);
-            spawnParticles(actor.x + dirX * 48, actor.y + dirY * 48, fxColor, 16, 250);
-            hitNearby(actor, actor.x + dirX * 44, actor.y + dirY * 44, 92, 620, 32, isMimic);
-          } else if (hero.id === "flux") {
-            sfx(520, "sine", 0.09, 0.06, 760);
+        if (moveType === "attack") {
+          if (h.id === "vex") {
+            sfx(640, "triangle", 0.07, 0.05, 980);
+            spawnParticles(actor.x + dirX * 36, actor.y + dirY * 24, fxColor, 8, 180);
+            hitCheck(actor, actor.x + dirX * 34, actor.y + dirY * 20, 62, 260, 14, isMimic);
+          } else if (h.id === "titan") {
+            sfx(145, "sawtooth", 0.13, 0.07, 52);
+            spawnParticles(actor.x + dirX * 44, actor.y + dirY * 24, fxColor, 15, 250);
+            hitCheck(actor, actor.x + dirX * 40, actor.y + dirY * 20, 84, 470, 26, isMimic);
+          } else if (h.id === "flux") {
+            sfx(520, "sine", 0.08, 0.055, 760);
             G.projectiles.push({
-              x: actor.x + dirX * 24, y: actor.y + dirY * 24,
-              vx: dirX * 520, vy: dirY * 520,
-              r: 9, power: 340, chaosAdd: 20, isMimic, pull: true, life: 1.1
+              x: actor.x + dirX * 24, y: actor.y + dirY * 18,
+              vx: dirX * 540, vy: dirY * 540,
+              r: 9, kb: 270, pct: 15, isMimic, life: 1.0
             });
-          } else if (hero.id === "blitz") {
-            sfx(420, "triangle", 0.08, 0.06, 260);
+          } else if (h.id === "blitz") {
+            sfx(420, "triangle", 0.08, 0.055, 260);
             G.bombs.push({
-              x: actor.x + dirX * 24, y: actor.y + dirY * 24,
-              vx: dirX * 380, vy: dirY * 380,
-              timer: 0.95, radius: 115, power: 540, chaosAdd: 28, isMimic
+              x: actor.x + dirX * 24, y: actor.y + dirY * 16,
+              vx: dirX * 360, vy: dirY * 320 - 140,
+              timer: 0.9, radius: 110, kb: 430, pct: 22, isMimic
             });
-          } else if (hero.id === "mirage") {
-            sfx(580, "sine", 0.08, 0.06, 890);
+          } else if (h.id === "mirage") {
+            sfx(580, "sine", 0.08, 0.055, 890);
             actor.vx += dirX * 340;
-            actor.vy += dirY * 340;
-            hitNearby(actor, actor.x + dirX * 38, actor.y + dirY * 38, 74, 390, 22, isMimic);
+            actor.vy += dirY * 260;
+            hitCheck(actor, actor.x + dirX * 36, actor.y + dirY * 20, 68, 310, 17, isMimic);
           }
-        } else if (actionType === "special") {
-          if (hero.id === "vex") {
-            sfx(780, "sawtooth", 0.12, 0.07, 1180);
+        } else if (moveType === "special") {
+          if (h.id === "vex") {
+            sfx(780, "sawtooth", 0.11, 0.065, 1180);
             G.projectiles.push({
-              x: actor.x + dirX * 24, y: actor.y + dirY * 24,
+              x: actor.x + dirX * 24, y: actor.y + dirY * 18,
               vx: dirX * 680, vy: dirY * 680,
-              r: 14, power: 520, chaosAdd: 26, isMimic, pull: false, life: 0.9
+              r: 14, kb: 410, pct: 21, isMimic, life: 0.85
             });
-          } else if (hero.id === "titan") {
-            sfx(130, "square", 0.18, 0.08, 50);
-            actor.superArmor = 0.8;
-            G.waves.push({ x: actor.x, y: actor.y, r: 22, maxR: 175, alpha: 0.95, color: fxColor });
-            hitNearby(actor, actor.x, actor.y, 175, 580, 26, isMimic);
-          } else if (hero.id === "flux") {
-            sfx(280, "sine", 0.22, 0.08, 140);
+          } else if (h.id === "titan") {
+            sfx(130, "square", 0.16, 0.07, 48);
+            actor.superArmor = 0.75;
+            G.waves.push({ x: actor.x, y: actor.y, r: 20, maxR: 165, alpha: 0.95, color: fxColor });
+            hitCheck(actor, actor.x, actor.y, 165, 450, 21, isMimic);
+          } else if (h.id === "flux") {
+            sfx(280, "sine", 0.2, 0.07, 140);
             G.wells.push({
-              x: actor.x + dirX * 130, y: actor.y + dirY * 130,
-              r: 150, timer: 2.2, isMimic
+              x: actor.x + dirX * 120, y: actor.y + dirY * 90,
+              r: 145, timer: 2.0, isMimic
             });
-          } else if (hero.id === "blitz") {
-            sfx(360, "sawtooth", 0.12, 0.07, 190);
-            [-0.36, 0, 0.36].forEach(offset => {
-              const a = angle + offset;
+          } else if (h.id === "blitz") {
+            sfx(360, "sawtooth", 0.11, 0.06, 190);
+            [-0.35, 0, 0.35].forEach(off => {
+              const a = angle + off;
               G.bombs.push({
-                x: actor.x + Math.cos(a) * 24, y: actor.y + Math.sin(a) * 24,
-                vx: Math.cos(a) * 320, vy: Math.sin(a) * 320,
-                timer: 1.15, radius: 105, power: 480, chaosAdd: 24, isMimic
+                x: actor.x + Math.cos(a) * 24, y: actor.y + Math.sin(a) * 16,
+                vx: Math.cos(a) * 330, vy: Math.sin(a) * 300 - 150,
+                timer: 1.05, radius: 100, kb: 390, pct: 19, isMimic
               });
             });
-          } else if (hero.id === "mirage") {
-            sfx(660, "triangle", 0.11, 0.07, 990);
+          } else if (h.id === "mirage") {
+            sfx(660, "triangle", 0.1, 0.06, 990);
             if (!isMimic) {
               if (G.player.decoy) {
                 const tx = G.player.x, ty = G.player.y;
                 G.player.x = G.player.decoy.x;
                 G.player.y = G.player.decoy.y;
+                G.player.vx = 0; G.player.vy = 0;
                 G.player.decoy = null;
-                spawnParticles(tx, ty, "#34d399", 14, 200);
-                spawnParticles(G.player.x, G.player.y, "#34d399", 14, 200);
-                showToast("與幻影分身互換位置！");
+                spawnParticles(tx, ty, "#34d399", 14, 210);
+                spawnParticles(G.player.x, G.player.y, "#34d399", 14, 210);
               } else {
                 G.player.decoy = { x: actor.x, y: actor.y, timer: 4.5 };
-                showToast("召喚誘餌分身！再按一次特技可瞬移換位");
               }
             } else {
-              // Mimic 模仿分身時向側邊閃現迷惑玩家
-              actor.x += Math.cos(angle + Math.PI / 2) * 75;
-              actor.y += Math.sin(angle + Math.PI / 2) * 75;
+              actor.x += Math.cos(angle + Math.PI / 2) * 70;
+              actor.y -= 35;
               spawnParticles(actor.x, actor.y, "#c084fc", 12, 180);
             }
           }
-        } else if (actionType === "dash") {
-          sfx(540, "sine", 0.08, 0.06, 900);
-          if (hero.id === "vex") {
-            actor.x += dirX * 115;
-            actor.y += dirY * 115;
+        } else if (moveType === "dash") {
+          sfx(540, "sine", 0.08, 0.055, 920);
+          if (h.id === "vex") {
+            actor.x += dirX * 110;
+            actor.y += dirY * 80;
+            actor.vy = Math.min(actor.vy, -120);
             spawnParticles(actor.x, actor.y, fxColor, 12, 180);
-          } else if (hero.id === "titan") {
-            actor.vx += dirX * 640;
-            actor.vy += dirY * 640;
-            hitNearby(actor, actor.x + dirX * 26, actor.y + dirY * 26, 70, 440, 18, isMimic);
-          } else if (hero.id === "flux") {
-            actor.vx -= dirX * 520;
-            actor.vy -= dirY * 520;
-            G.waves.push({ x: actor.x, y: actor.y, r: 16, maxR: 120, alpha: 0.85, color: fxColor });
-            hitNearby(actor, actor.x, actor.y, 120, 400, 14, isMimic);
-          } else if (hero.id === "blitz") {
+          } else if (h.id === "titan") {
+            actor.vx += dirX * 560;
+            actor.vy = Math.min(actor.vy, -240) + dirY * 220;
+            hitCheck(actor, actor.x + dirX * 24, actor.y + dirY * 18, 66, 350, 14, isMimic);
+          } else if (h.id === "flux") {
+            actor.vx -= dirX * 440;
+            actor.vy = -480;
+            G.waves.push({ x: actor.x, y: actor.y, r: 16, maxR: 110, alpha: 0.85, color: fxColor });
+            hitCheck(actor, actor.x, actor.y, 110, 320, 12, isMimic);
+          } else if (h.id === "blitz") {
             G.bombs.push({
-              x: actor.x, y: actor.y, vx: 0, vy: 0,
-              timer: 0.75, radius: 95, power: 460, chaosAdd: 22, isMimic
+              x: actor.x, y: actor.y + 10, vx: 0, vy: 0,
+              timer: 0.72, radius: 92, kb: 370, pct: 18, isMimic
             });
-            actor.vx -= dirX * 540;
-            actor.vy -= dirY * 540;
-          } else if (hero.id === "mirage") {
-            actor.vx += dirX * 660;
-            actor.vy += dirY * 660;
+            actor.vx -= dirX * 480;
+            actor.vy = -470;
+          } else if (h.id === "mirage") {
+            actor.vx += dirX * 560;
+            actor.vy = Math.min(actor.vy, -260);
             spawnParticles(actor.x, actor.y, fxColor, 14, 170);
           }
         }
 
-        // 若是玩家出招，排程讓所有已擬態的 Mimic 在 0.55 秒後模仿這一招！
         if (!isMimic) {
           for (const m of G.mimics) {
             if (m.morphed) {
-              m.echoQueue.push({
-                delay: 0.55,
-                actionType,
-                aimAtPlayer: true
-              });
+              m.echoQueue.push({ delay: 0.52, moveType });
             }
           }
         }
       }
 
-      function hitNearby(actor, cx, cy, radius, power, chaosAdd, isMimic) {
+      function hitCheck(actor, cx, cy, radius, kb, pctGain, isMimic) {
         if (!isMimic) {
           for (const m of G.mimics) {
-            if (Math.hypot(m.x - cx, m.y - cy) <= radius + m.r) {
-              applyKnockback(m, actor.x, actor.y, power, chaosAdd, m.morphed ? G.hero.weight : 1.0);
-              spawnParticles(m.x, m.y, "#c084fc", 10, 210);
+            if (Math.hypot(m.x - cx, m.y - cy) <= radius + Math.max(m.w, m.h) * 0.55) {
+              applySmashKnockback(m, actor.x, actor.y, kb, pctGain, m.morphed ? G.hero.weight : 1.0);
+              spawnParticles(m.x, m.y, "#c084fc", 10, 220);
             }
           }
         } else {
           const p = G.player;
-          if (Math.hypot(p.x - cx, p.y - cy) <= radius + G.hero.r) {
-            applyKnockback(p, actor.x, actor.y, power * 0.85, chaosAdd * 0.85, G.hero.weight);
-            spawnParticles(p.x, p.y, G.hero.color, 10, 210);
+          if (Math.hypot(p.x - cx, p.y - cy) <= radius + Math.max(p.w, p.h) * 0.55) {
+            applySmashKnockback(p, actor.x, actor.y, kb * 0.85, pctGain * 0.85, G.hero.weight);
+            spawnParticles(p.x, p.y, G.hero.color, 10, 220);
           }
         }
       }
 
-      function spawnMimic(id) {
-        const ang = Math.random() * Math.PI * 2;
-        const dist = 190 + Math.random() * 170;
-        G.mimics.push({
-          id,
-          x: Math.cos(ang) * dist,
-          y: Math.sin(ang) * dist,
-          vx: 0, vy: 0,
-          r: 17,
-          chaos: 10,
-          morphed: false,
-          morphTimer: 1.1,
-          angle: 0,
-          echoQueue: [],
-          aiMoveTimer: 0.4
-        });
-      }
-
-      function startGame() {
-        G.hero = HEROES[selectedHeroIdx];
+      function startMatch() {
+        G.hero = HEROES[selectedIdx];
         G.running = true;
         G.timeLeft = 90;
         G.koCount = 0;
+        G.hitstop = 0;
         G.shake = 0;
-        G.player = {
-          x: 0, y: 0, vx: 0, vy: 0,
-          angle: 0, chaos: 0,
-          atkTimer: 0, specTimer: 0, dashTimer: 0,
-          superArmor: 0,
-          decoy: null
-        };
-        G.mimics = [];
+        G.cam = { x: 0, y: -40, zoom: 0.92 };
+        G.player = createFighterEntity(true, 0);
+        G.mimics = [
+          createFighterEntity(false, 1),
+          createFighterEntity(false, 2)
+        ];
         G.projectiles = [];
         G.bombs = [];
         G.wells = [];
         G.waves = [];
         G.particles = [];
-        G.spawnTimer = 2.5;
-
-        spawnMimic(1);
-        spawnMimic(2);
-        spawnMimic(3);
-        updateHud();
-        showToast(`以【${G.hero.name}】出戰！小心 Mimic 變身模仿你的招式！`);
+        G.spawnCd = 3.5;
+        popBanner("BRAWL!");
+        updateSmashHud();
       }
 
-      function updateHud() {
-        document.getElementById("timerHud").textContent = `${Math.max(0, G.timeLeft).toFixed(1)}s`;
-        document.getElementById("koHud").textContent = `KO：${G.koCount}`;
-        document.getElementById("chaosHud").textContent = `混亂值：${Math.floor(G.player.chaos)}%`;
-        document.getElementById("charHud").textContent = `出戰角色：${G.hero.name}（${G.hero.role}）`;
+      function pctColor(pct) {
+        if (pct < 40) return "#f8fafc";
+        if (pct < 85) return "#fbbf24";
+        if (pct < 140) return "#fb923c";
+        return "#fb7185";
+      }
+
+      function updateSmashHud() {
+        document.getElementById("timeTxt").textContent = `${Math.max(0, G.timeLeft).toFixed(1)}s`;
+        document.getElementById("koTxt").textContent = `KO：${G.koCount}`;
+
+        let html = "";
+        if (G.player) {
+          const p = G.player;
+          html += `
+            <div class="fighter-slot player-slot" style="border-color:${G.hero.color};">
+              <div class="slot-accent" style="background:${G.hero.color};"></div>
+              <div class="slot-name">P1・${G.hero.name}</div>
+              <div class="slot-pct" style="color:${pctColor(p.pct)};">${Math.floor(p.pct)}%</div>
+              <div class="slot-sub">跳躍：${p.jumpsLeft}/2</div>
+            </div>
+          `;
+        }
+        G.mimics.forEach((m, i) => {
+          html += `
+            <div class="fighter-slot" style="border-color:rgba(192,132,252,0.45);">
+              <div class="slot-accent" style="background:#c084fc;"></div>
+              <div class="slot-name">${m.morphed ? "MIMIC・" + G.hero.name.split(" ")[0] : "MIMIC #" + (i + 1)}</div>
+              <div class="slot-pct" style="color:${pctColor(m.pct)};">${Math.floor(m.pct)}%</div>
+              <div class="slot-sub">${m.morphed ? "模仿就緒" : "擬態中..."}</div>
+            </div>
+          `;
+        });
+        smashHudEl.innerHTML = html;
+      }
+
+      function stepPhysics(ent, dt) {
+        const prevY = ent.y;
+        ent.dropThroughTimer = Math.max(0, ent.dropThroughTimer - dt);
+        ent.superArmor = Math.max(0, ent.superArmor - dt);
+
+        // 重力（受擊飛時橫向阻尼較小，讓爆飛更有感）
+        ent.vy += 1550 * dt;
+        ent.vx *= Math.pow(0.08, dt);
+
+        ent.x += ent.vx * dt;
+        ent.y += ent.vy * dt;
+
+        // 平台碰撞（僅當往下掉且腳底原本在平台上緣或上方時著陸）
+        if (ent.vy >= 0) {
+          const halfH = ent.h / 2;
+          const prevBottom = prevY + halfH;
+          const currBottom = ent.y + halfH;
+          for (const pl of PLATFORMS) {
+            if (pl.oneWay && ent.dropThroughTimer > 0) continue;
+            const withinX = ent.x + ent.w * 0.42 > pl.x && ent.x - ent.w * 0.42 < pl.x + pl.w;
+            if (withinX && prevBottom <= pl.y + 10 && currBottom >= pl.y) {
+              ent.y = pl.y - halfH;
+              ent.vy = 0;
+              ent.jumpsLeft = 2;
+            }
+          }
+        }
       }
 
       window.addEventListener("keydown", (e) => {
@@ -707,16 +788,30 @@
         G.keys.add(k);
         if (!G.running) return;
         const p = G.player;
-        if (k === "j" && p.atkTimer <= 0) {
-          p.atkTimer = G.hero.atkCd;
-          executeAction(p, "attack", p.angle, false);
-        } else if ((k === "k" || k === " " || e.code === "Space") && p.specTimer <= 0) {
+
+        if (k === "w" || k === "arrowup") {
+          if (p.jumpsLeft > 0) {
+            ensureAudio();
+            p.vy = -G.hero.jump;
+            p.jumpsLeft--;
+            sfx(420 + (2 - p.jumpsLeft) * 140, "sine", 0.08, 0.05, 760);
+            spawnParticles(p.x, p.y + p.h * 0.4, G.hero.color, 7, 130);
+          }
+        } else if (k === "s" || k === "arrowdown") {
+          p.dropThroughTimer = 0.22;
+        } else if (k === "j" && p.atkCd <= 0) {
+          ensureAudio();
+          p.atkCd = G.hero.atkCd;
+          performMove(p, "attack", p.aimAngle, false);
+        } else if (k === "k" && p.specCd <= 0) {
+          ensureAudio();
+          p.specCd = G.hero.specCd;
+          performMove(p, "special", p.aimAngle, false);
+        } else if ((k === "shift" || k === " " || e.code === "Space") && p.dashCd <= 0) {
           e.preventDefault();
-          p.specTimer = G.hero.specCd;
-          executeAction(p, "special", p.angle, false);
-        } else if (k === "shift" && p.dashTimer <= 0) {
-          p.dashTimer = G.hero.dashCd;
-          executeAction(p, "dash", p.angle, false);
+          ensureAudio();
+          p.dashCd = G.hero.dashCd;
+          performMove(p, "dash", p.aimAngle, false);
         } else if (k === "r") {
           G.running = false;
           document.getElementById("selectOverlay").classList.remove("hidden");
@@ -726,20 +821,23 @@
       window.addEventListener("keyup", (e) => G.keys.delete(e.key.toLowerCase()));
 
       window.addEventListener("mousemove", (e) => {
-        if (G.running) {
-          G.player.angle = Math.atan2(e.clientY - H / 2, e.clientX - W / 2);
-        }
+        if (!G.running || !G.player) return;
+        const pScreenX = W / 2 + (G.player.x - G.cam.x) * G.cam.zoom;
+        const pScreenY = H / 2 + (G.player.y - G.cam.y) * G.cam.zoom;
+        G.player.aimAngle = Math.atan2(e.clientY - pScreenY, e.clientX - pScreenX);
+        G.player.facing = Math.cos(G.player.aimAngle) >= 0 ? 1 : -1;
       });
 
       window.addEventListener("mousedown", (e) => {
         if (e.target.closest("button") || !G.running) return;
+        ensureAudio();
         const p = G.player;
-        if (e.button === 0 && p.atkTimer <= 0) {
-          p.atkTimer = G.hero.atkCd;
-          executeAction(p, "attack", p.angle, false);
-        } else if (e.button === 2 && p.specTimer <= 0) {
-          p.specTimer = G.hero.specCd;
-          executeAction(p, "special", p.angle, false);
+        if (e.button === 0 && p.atkCd <= 0) {
+          p.atkCd = G.hero.atkCd;
+          performMove(p, "attack", p.aimAngle, false);
+        } else if (e.button === 2 && p.specCd <= 0) {
+          p.specCd = G.hero.specCd;
+          performMove(p, "special", p.aimAngle, false);
         }
       });
       window.addEventListener("contextmenu", (e) => e.preventDefault());
@@ -747,205 +845,214 @@
       document.getElementById("btnStart").onclick = () => {
         ensureAudio();
         document.getElementById("selectOverlay").classList.add("hidden");
-        startGame();
+        startMatch();
       };
-      document.getElementById("btnAgain").onclick = () => {
+      document.getElementById("btnRetry").onclick = () => {
         document.getElementById("endOverlay").classList.add("hidden");
         document.getElementById("selectOverlay").classList.remove("hidden");
       };
-      document.getElementById("btnSwitch").onclick = () => {
+      document.getElementById("btnMenu").onclick = () => {
         G.running = false;
         document.getElementById("selectOverlay").classList.remove("hidden");
       };
+
+      function outOfBlastZone(ent) {
+        return ent.x < BLAST.left || ent.x > BLAST.right || ent.y < BLAST.top || ent.y > BLAST.bottom;
+      }
 
       function update(dt) {
         if (!G.running) return;
 
         G.timeLeft -= dt;
-        G.shake = Math.max(0, G.shake - dt * 26);
+        G.shake = Math.max(0, G.shake - dt * 28);
 
         if (G.timeLeft <= 0) {
           G.running = false;
-          document.getElementById("endDesc").textContent =
-            `你操控【${G.hero.name}】在擬態大亂鬥中擊飛了 ${G.koCount} 名 Mimic，最終混亂值 ${Math.floor(G.player.chaos)}%。`;
+          document.getElementById("endSummary").textContent =
+            `你使用【${G.hero.name}】在平台大亂鬥中完成 ${G.koCount} 次爆飛 KO，最終 % 數為 ${Math.floor(G.player.pct)}%。`;
           document.getElementById("endOverlay").classList.remove("hidden");
           return;
         }
 
-        const p = G.player;
-        p.atkTimer = Math.max(0, p.atkTimer - dt);
-        p.specTimer = Math.max(0, p.specTimer - dt);
-        p.dashTimer = Math.max(0, p.dashTimer - dt);
-        p.superArmor = Math.max(0, p.superArmor - dt);
+        if (G.hitstop > 0) {
+          G.hitstop = Math.max(0, G.hitstop - dt);
+          return;
+        }
 
+        const p = G.player;
+        p.atkCd = Math.max(0, p.atkCd - dt);
+        p.specCd = Math.max(0, p.specCd - dt);
+        p.dashCd = Math.max(0, p.dashCd - dt);
         if (p.decoy) {
           p.decoy.timer -= dt;
           if (p.decoy.timer <= 0) p.decoy = null;
         }
 
-        let mx = 0, my = 0;
-        if (G.keys.has("w") || G.keys.has("arrowup")) my -= 1;
-        if (G.keys.has("s") || G.keys.has("arrowdown")) my += 1;
-        if (G.keys.has("a") || G.keys.has("arrowleft")) mx -= 1;
-        if (G.keys.has("d") || G.keys.has("arrowright")) mx += 1;
-        const len = Math.hypot(mx, my);
-        if (len > 0) {
-          p.vx += (mx / len) * G.hero.accel * dt;
-          p.vy += (my / len) * G.hero.accel * dt;
+        let moveX = 0;
+        if (G.keys.has("a") || G.keys.has("arrowleft")) moveX -= 1;
+        if (G.keys.has("d") || G.keys.has("arrowright")) moveX += 1;
+        if (moveX !== 0) {
+          p.vx += moveX * G.hero.speed * 4.2 * dt;
+          if (Math.abs(p.vx) > G.hero.speed && Math.abs(p.vx) < G.hero.speed * 1.4) {
+            p.vx = Math.sign(p.vx) * G.hero.speed;
+          }
         }
-        p.vx *= Math.pow(0.04, dt);
-        p.vy *= Math.pow(0.04, dt);
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
 
-        // 玩家出界重生
-        if (Math.hypot(p.x, p.y) > ARENA_R + 25) {
-          p.x = 0; p.y = 0; p.vx = 0; p.vy = 0;
-          p.chaos = Math.min(300, p.chaos + 35);
-          G.shake = 14;
-          sfx(110, "sawtooth", 0.22, 0.1, 45);
-          showToast("被轟出擂台！回到中心（混亂值 +35%）");
+        stepPhysics(p, dt);
+
+        // 玩家出爆飛區：在主擂台上空重生並重置 % 數
+        if (outOfBlastZone(p)) {
+          sfx(115, "sawtooth", 0.24, 0.08, 42);
+          spawnParticles(
+            Math.max(BLAST.left + 40, Math.min(BLAST.right - 40, p.x)),
+            Math.max(BLAST.top + 40, Math.min(BLAST.bottom - 40, p.y)),
+            G.hero.color, 26, 320
+          );
+          popBanner("MISS!");
+          p.x = 0; p.y = -180; p.vx = 0; p.vy = 0; p.pct = 0; p.jumpsLeft = 2;
         }
 
         // 補充 Mimic
-        G.spawnTimer -= dt;
-        if (G.spawnTimer <= 0 && G.mimics.length < 5) {
-          G.spawnTimer = 4.2;
-          spawnMimic(Math.floor(Math.random() * 900) + 10);
+        G.spawnCd -= dt;
+        if (G.spawnCd <= 0 && G.mimics.length < 3) {
+          G.spawnCd = 4.5;
+          G.mimics.push(createFighterEntity(false, Date.now() % 999));
         }
 
-        // Mimic 更新：擬態變身 + 延遲模仿招式
+        // 更新 Mimic
         for (let i = G.mimics.length - 1; i >= 0; i--) {
           const m = G.mimics[i];
-          const targetObj = p.decoy ? p.decoy : p;
-
           if (!m.morphed) {
             m.morphTimer -= dt;
             if (m.morphTimer <= 0) {
               m.morphed = true;
-              m.r = G.hero.r;
-              G.waves.push({ x: m.x, y: m.y, r: 10, maxR: 75, alpha: 0.85, color: "#c084fc" });
-              sfx(480, "sine", 0.12, 0.05, 820);
+              m.w = G.hero.w;
+              m.h = G.hero.h;
+              G.waves.push({ x: m.x, y: m.y, r: 12, maxR: 70, alpha: 0.85, color: "#c084fc" });
             }
           }
 
-          m.angle = Math.atan2(targetObj.y - m.y, targetObj.x - m.x);
+          const target = p.decoy ? p.decoy : p;
+          m.aimAngle = Math.atan2(target.y - m.y, target.x - m.x);
+          m.facing = target.x >= m.x ? 1 : -1;
 
-          // 執行延遲模仿佇列
+          // 延遲模仿佇列
           for (let q = m.echoQueue.length - 1; q >= 0; q--) {
-            const item = m.echoQueue[q];
-            item.delay -= dt;
-            if (item.delay <= 0) {
-              m.echoQueue.splice(q, 1);
-              executeAction(m, item.actionType, m.angle, true);
+            m.echoQueue[q].delay -= dt;
+            if (m.echoQueue[q].delay <= 0) {
+              const item = m.echoQueue.splice(q, 1)[0];
+              performMove(m, item.moveType, m.aimAngle, true);
             }
           }
 
-          // 維持中距離走位與追擊
-          const dToTarget = Math.hypot(targetObj.x - m.x, targetObj.y - m.y);
-          const chaseSign = dToTarget > 135 ? 1 : (dToTarget < 75 ? -0.6 : 0.15);
-          const moveSpd = (m.morphed ? G.hero.accel * 0.62 : 760);
-          m.vx += Math.cos(m.angle) * moveSpd * chaseSign * dt;
-          m.vy += Math.sin(m.angle) * moveSpd * chaseSign * dt;
+          // AI 走位與跳躍回擂台
+          m.aiTimer -= dt;
+          if (m.aiTimer <= 0) {
+            m.aiTimer = 0.45 + Math.random() * 0.5;
+            if (m.y > 140) {
+              m.aiDir = m.x < 0 ? 1 : -1;
+              if (m.jumpsLeft > 0 && m.vy > -120) {
+                m.vy = -G.hero.jump * 0.92;
+                m.jumpsLeft--;
+              }
+            } else {
+              m.aiDir = target.x > m.x + 35 ? 1 : (target.x < m.x - 35 ? -1 : 0);
+            }
+          }
+          if (m.aiDir !== 0) {
+            m.vx += m.aiDir * G.hero.speed * 3.1 * dt;
+          }
 
-          m.vx *= Math.pow(0.05, dt);
-          m.vy *= Math.pow(0.05, dt);
-          m.x += m.vx * dt;
-          m.y += m.vy * dt;
+          stepPhysics(m, dt);
 
-          // 飛出擂台 KO
-          if (Math.hypot(m.x, m.y) > ARENA_R + 22) {
-            spawnParticles(m.x, m.y, "#c084fc", 22, 270);
-            sfx(440, "triangle", 0.15, 0.09, 920);
+          // 飛出爆飛區 KO
+          if (outOfBlastZone(m)) {
+            sfx(460, "triangle", 0.16, 0.08, 960);
+            spawnParticles(
+              Math.max(BLAST.left + 40, Math.min(BLAST.right - 40, m.x)),
+              Math.max(BLAST.top + 40, Math.min(BLAST.bottom - 40, m.y)),
+              "#c084fc", 28, 340
+            );
             G.koCount++;
-            showToast(`擊飛擬態者！累計 ${G.koCount} KO`);
+            popBanner(`KO! ×${G.koCount}`);
             G.mimics.splice(i, 1);
           }
         }
 
-        // 重力黑洞場更新（牽引範圍內角色）
+        // 重力黑洞
         for (let i = G.wells.length - 1; i >= 0; i--) {
           const w = G.wells[i];
           w.timer -= dt;
           if (!w.isMimic) {
             for (const m of G.mimics) {
-              const dx = w.x - m.x, dy = w.y - m.y;
-              const d = Math.hypot(dx, dy);
+              const dx = w.x - m.x, dy = w.y - m.y, d = Math.hypot(dx, dy);
               if (d < w.r && d > 8) {
-                m.vx += (dx / d) * 980 * dt;
-                m.vy += (dy / d) * 980 * dt;
+                m.vx += (dx / d) * 920 * dt;
+                m.vy += (dy / d) * 920 * dt;
               }
             }
           } else {
-            const dx = w.x - p.x, dy = w.y - p.y;
-            const d = Math.hypot(dx, dy);
+            const dx = w.x - p.x, dy = w.y - p.y, d = Math.hypot(dx, dy);
             if (d < w.r && d > 8) {
-              p.vx += (dx / d) * 840 * dt;
-              p.vy += (dy / d) * 840 * dt;
+              p.vx += (dx / d) * 780 * dt;
+              p.vy += (dy / d) * 780 * dt;
             }
           }
           if (w.timer <= 0) G.wells.splice(i, 1);
         }
 
-        // 炸彈更新與引爆
+        // 炸彈
         for (let i = G.bombs.length - 1; i >= 0; i--) {
           const b = G.bombs[i];
           b.timer -= dt;
-          b.vx *= Math.pow(0.15, dt);
-          b.vy *= Math.pow(0.15, dt);
+          b.vy += 980 * dt;
           b.x += b.vx * dt;
           b.y += b.vy * dt;
-
           if (b.timer <= 0) {
-            sfx(120, "sawtooth", 0.2, 0.09, 42);
-            G.waves.push({ x: b.x, y: b.y, r: 16, maxR: b.radius, alpha: 0.95, color: b.isMimic ? "#c084fc" : "#fb7185" });
-            spawnParticles(b.x, b.y, b.isMimic ? "#c084fc" : "#fbbf24", 18, 260);
+            sfx(125, "sawtooth", 0.18, 0.075, 45);
+            G.waves.push({ x: b.x, y: b.y, r: 14, maxR: b.radius, alpha: 0.95, color: b.isMimic ? "#c084fc" : "#fb7185" });
+            spawnParticles(b.x, b.y, b.isMimic ? "#c084fc" : "#fbbf24", 16, 260);
             if (!b.isMimic) {
               for (const m of G.mimics) {
-                if (Math.hypot(m.x - b.x, m.y - b.y) <= b.radius + m.r) {
-                  applyKnockback(m, b.x, b.y, b.power, b.chaosAdd, m.morphed ? G.hero.weight : 1.0);
+                if (Math.hypot(m.x - b.x, m.y - b.y) <= b.radius + 24) {
+                  applySmashKnockback(m, b.x, b.y, b.kb, b.pct, m.morphed ? G.hero.weight : 1.0);
                 }
               }
-            } else {
-              if (Math.hypot(p.x - b.x, p.y - b.y) <= b.radius + G.hero.r) {
-                applyKnockback(p, b.x, b.y, b.power * 0.85, b.chaosAdd * 0.85, G.hero.weight);
-              }
+            } else if (Math.hypot(p.x - b.x, p.y - b.y) <= b.radius + 24) {
+              applySmashKnockback(p, b.x, b.y, b.kb * 0.85, b.pct * 0.85, G.hero.weight);
             }
             G.bombs.splice(i, 1);
           }
         }
 
-        // 投射物更新
+        // 投射物
         for (let i = G.projectiles.length - 1; i >= 0; i--) {
           const pr = G.projectiles[i];
           pr.life -= dt;
           pr.x += pr.vx * dt;
           pr.y += pr.vy * dt;
-
           if (!pr.isMimic) {
             for (const m of G.mimics) {
-              if (Math.hypot(m.x - pr.x, m.y - pr.y) <= m.r + pr.r) {
-                applyKnockback(m, pr.x - pr.vx * 0.02, pr.y - pr.vy * 0.02, pr.power, pr.chaosAdd, m.morphed ? G.hero.weight : 1.0);
+              if (Math.hypot(m.x - pr.x, m.y - pr.y) <= pr.r + 22) {
+                applySmashKnockback(m, pr.x - pr.vx * 0.02, pr.y - pr.vy * 0.02, pr.kb, pr.pct, m.morphed ? G.hero.weight : 1.0);
                 pr.life = 0;
                 break;
               }
             }
-          } else {
-            if (Math.hypot(p.x - pr.x, p.y - pr.y) <= G.hero.r + pr.r) {
-              applyKnockback(p, pr.x - pr.vx * 0.02, pr.y - pr.vy * 0.02, pr.power * 0.85, pr.chaosAdd * 0.85, G.hero.weight);
-              pr.life = 0;
-            }
+          } else if (Math.hypot(p.x - pr.x, p.y - pr.y) <= pr.r + 22) {
+            applySmashKnockback(p, pr.x - pr.vx * 0.02, pr.y - pr.vy * 0.02, pr.kb * 0.85, pr.pct * 0.85, G.hero.weight);
+            pr.life = 0;
           }
           if (pr.life <= 0) G.projectiles.splice(i, 1);
         }
 
+        // 震盪波與粒子
         for (let i = G.waves.length - 1; i >= 0; i--) {
           const wv = G.waves[i];
           wv.r += 540 * dt;
           wv.alpha = Math.max(0, 1 - wv.r / wv.maxR);
           if (wv.r >= wv.maxR) G.waves.splice(i, 1);
         }
-
         for (let i = G.particles.length - 1; i >= 0; i--) {
           const pt = G.particles[i];
           pt.life -= dt;
@@ -954,42 +1061,117 @@
           if (pt.life <= 0) G.particles.splice(i, 1);
         }
 
-        updateHud();
+        // 動態大亂鬥鏡頭跟隨
+        const targetCamX = Math.max(-240, Math.min(240, p.x * 0.45));
+        const targetCamY = Math.max(-160, Math.min(80, p.y * 0.35 - 30));
+        G.cam.x += (targetCamX - G.cam.x) * Math.min(1, dt * 6);
+        G.cam.y += (targetCamY - G.cam.y) * Math.min(1, dt * 6);
+
+        updateSmashHud();
+      }
+
+      function drawFighterBox(ent, fillColor, isMimic) {
+        ctx.save();
+        ctx.translate(ent.x, ent.y);
+        if (ent.superArmor > 0) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(-ent.w / 2 - 4, -ent.h / 2 - 4, ent.w + 8, ent.h + 8);
+        }
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.roundRect(-ent.w / 2, -ent.h / 2, ent.w, ent.h, 8);
+        ctx.fill();
+
+        if (isMimic) {
+          ctx.strokeStyle = "#e9d5ff";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // 眼睛朝向
+        const eyeX = ent.facing * 6;
+        ctx.fillStyle = "#070a14";
+        ctx.beginPath();
+        ctx.arc(eyeX + 3, -5, 3, 0, Math.PI * 2);
+        ctx.arc(eyeX - 3, -5, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // 頭上 % 標記
+        ctx.fillStyle = isMimic ? "#f3e8ff" : "#fff";
+        ctx.font = "900 12px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(
+          `${isMimic ? "MIMIC " : "P1 "}${Math.floor(ent.pct)}%`,
+          ent.x,
+          ent.y - ent.h / 2 - 8
+        );
       }
 
       function draw() {
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = "#080a12";
+        ctx.fillStyle = "#070a14";
         ctx.fillRect(0, 0, W, H);
 
-        const scale = Math.min(W / (ARENA_R * 2.32), (H - 80) / (ARENA_R * 2.32));
-        const ox = W / 2 + (Math.random() - 0.5) * G.shake;
-        const oy = H / 2 + 16 + (Math.random() - 0.5) * G.shake;
+        if (!G.player) return;
+
+        const baseScale = Math.min(W / 1120, (H - 130) / 680) * G.cam.zoom;
+        const sx = (Math.random() - 0.5) * G.shake;
+        const sy = (Math.random() - 0.5) * G.shake;
 
         ctx.save();
-        ctx.translate(ox, oy);
-        ctx.scale(scale, scale);
+        ctx.translate(W / 2 + sx, H / 2 - 16 + sy);
+        ctx.scale(baseScale, baseScale);
+        ctx.translate(-G.cam.x, -G.cam.y);
 
-        // 懸浮競技場
-        ctx.fillStyle = "#111629";
-        ctx.beginPath();
-        ctx.arc(0, 0, ARENA_R, 0, Math.PI * 2);
-        ctx.fill();
+        // 背景舞台格線與爆飛框線
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+        ctx.lineWidth = 1;
+        for (let x = -800; x <= 800; x += 80) {
+          ctx.beginPath(); ctx.moveTo(x, -500); ctx.lineTo(x, 450); ctx.stroke();
+        }
+        for (let y = -500; y <= 450; y += 80) {
+          ctx.beginPath(); ctx.moveTo(-800, y); ctx.lineTo(800, y); ctx.stroke();
+        }
 
-        ctx.strokeStyle = "#c084fc";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(0, 0, ARENA_R, 0, Math.PI * 2);
-        ctx.stroke();
+        // 爆飛界線虛線提示
+        ctx.save();
+        ctx.setLineDash([12, 10]);
+        ctx.strokeStyle = "rgba(251, 113, 133, 0.25)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(BLAST.left, BLAST.top, BLAST.right - BLAST.left, BLAST.bottom - BLAST.top);
+        ctx.restore();
 
-        // 重力黑洞場
+        // 擂台平台
+        for (const pl of PLATFORMS) {
+          if (!pl.oneWay) {
+            ctx.fillStyle = "#1e293b";
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 8);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = "#334155";
+            ctx.strokeStyle = "#fbbf24";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(pl.x, pl.y, pl.w, pl.h, 6);
+            ctx.fill();
+            ctx.stroke();
+          }
+        }
+
+        // 黑洞場
         for (const w of G.wells) {
-          ctx.fillStyle = w.isMimic ? "rgba(192, 132, 252, 0.16)" : "rgba(129, 140, 248, 0.18)";
+          ctx.fillStyle = w.isMimic ? "rgba(192,132,252,0.18)" : "rgba(129,140,248,0.18)";
           ctx.beginPath();
           ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = w.isMimic ? "#c084fc" : "#818cf8";
-          ctx.lineWidth = 2;
           ctx.stroke();
         }
 
@@ -1012,76 +1194,20 @@
           ctx.globalAlpha = 1;
         }
 
-        // 幻影誘餌分身
+        // 誘餌分身
         if (G.player.decoy) {
-          const d = G.player.decoy;
-          ctx.globalAlpha = 0.55;
-          ctx.fillStyle = G.hero.color;
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, G.hero.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = 0.5;
+          drawFighterBox(G.player.decoy, G.hero.color, false);
           ctx.globalAlpha = 1;
         }
 
-        // 擬態者 Mimic
+        // Mimic
         for (const m of G.mimics) {
-          ctx.save();
-          ctx.translate(m.x, m.y);
-          ctx.rotate(m.angle);
-
-          // 變身後顏色與玩家相同，但外框帶紫色擬態能量環
-          ctx.fillStyle = m.morphed ? G.hero.color : "#6b21a8";
-          ctx.beginPath();
-          ctx.arc(0, 0, m.r, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = "#d8b4fe";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          ctx.fillStyle = "#080a12";
-          ctx.beginPath();
-          ctx.moveTo(m.r + 8, 0);
-          ctx.lineTo(m.r - 2, -5);
-          ctx.lineTo(m.r - 2, 5);
-          ctx.closePath();
-          ctx.fill();
-          ctx.restore();
-
-          ctx.fillStyle = "#e9d5ff";
-          ctx.font = "bold 11px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(
-            `${m.morphed ? "MIMIC" : "擬態中..."} ${Math.floor(m.chaos)}%`,
-            m.x,
-            m.y - m.r - 9
-          );
+          drawFighterBox(m, m.morphed ? G.hero.color : "#7e22ce", true);
         }
 
         // 玩家
-        const p = G.player;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.angle);
-        ctx.fillStyle = G.hero.color;
-        ctx.beginPath();
-        ctx.arc(0, 0, G.hero.r, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (p.superArmor > 0) {
-          ctx.strokeStyle = "#fff";
-          ctx.lineWidth = 4;
-          ctx.stroke();
-        }
-
-        ctx.fillStyle = "#080a12";
-        ctx.beginPath();
-        ctx.moveTo(G.hero.r + 10, 0);
-        ctx.lineTo(G.hero.r - 2, -6);
-        ctx.lineTo(G.hero.r - 2, 6);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
+        drawFighterBox(G.player, G.hero.color, false);
 
         // 投射物
         for (const pr of G.projectiles) {
