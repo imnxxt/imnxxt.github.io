@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PIXEL SMASH: WHITE CHAMBER</title>
+<title>PIXEL SMASH: MONOLITH CHAMBER</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    overflow: hidden; background: #eef2f7; color: #0f172a;
+    overflow: hidden; background: #bfc9d6; color: #1e293b;
     font-family: 'Courier New', 'Microsoft JhengHei', monospace;
   }
   canvas {
@@ -17,140 +17,167 @@
     cursor: crosshair;
   }
 
-  /* Light White-Block Frosted Overlay UI */
+  /* Soft Matte White-Block Overlay UI (Eye-friendly low glare) */
   .overlay {
     position: fixed; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center;
     background:
-      linear-gradient(90deg, rgba(148,163,184,0.12) 1px, transparent 1px) 0 0 / 48px 48px,
-      linear-gradient(rgba(148,163,184,0.12) 1px, transparent 1px) 0 0 / 48px 48px,
-      radial-gradient(circle at center, rgba(255, 255, 255, 0.92), rgba(226, 232, 240, 0.96));
-    z-index: 20; padding: 18px;
+      linear-gradient(90deg, rgba(71,85,105,0.09) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(rgba(71,85,105,0.09) 1px, transparent 1px) 0 0 / 44px 44px,
+      radial-gradient(circle at center, rgba(226, 232, 240, 0.94), rgba(185, 197, 212, 0.97));
+    z-index: 20; padding: 16px; overflow-y: auto;
   }
   .hidden { display: none !important; }
 
   .title {
-    font-size: clamp(26px, 4.4vw, 54px); font-weight: 900; letter-spacing: 4px;
-    text-align: center; margin: 0 0 6px;
+    font-size: clamp(24px, 4vw, 48px); font-weight: 900; letter-spacing: 4px;
+    text-align: center; margin: 0 0 4px;
     color: #0f172a;
-    text-shadow: 4px 4px 0 #cbd5e1, -2px -2px 0 #ffffff, 0 0 22px rgba(14, 165, 233, 0.25);
+    text-shadow: 3px 3px 0 #94a3b8, -1px -1px 0 #e2e8f0;
   }
   .subtitle {
-    font-size: 13px; color: #475569; letter-spacing: 1.5px; margin-bottom: 18px; text-align: center; font-weight: bold;
+    font-size: 12.5px; color: #334155; letter-spacing: 1px; margin-bottom: 14px; text-align: center; font-weight: bold;
   }
 
   .char-grid {
-    display: grid; grid-template-columns: repeat(5, minmax(160px, 205px));
-    gap: 14px; max-width: 1100px; width: 100%; justify-content: center;
+    display: grid; grid-template-columns: repeat(5, minmax(152px, 196px));
+    gap: 12px; max-width: 1040px; width: 100%; justify-content: center;
   }
-  @media (max-width: 920px) {
-    .char-grid { grid-template-columns: repeat(2, 1fr); overflow-y: auto; max-height: 55vh; }
+  @media (max-width: 900px) {
+    .char-grid { grid-template-columns: repeat(2, 1fr); max-height: 46vh; overflow-y: auto; }
   }
 
   .char-card {
-    background: #ffffff;
-    border: 3px solid #cbd5e1;
-    box-shadow: 6px 6px 0 #cbd5e1;
-    padding: 12px 10px; cursor: pointer;
-    transition: transform 0.12s, border-color 0.12s, box-shadow 0.12s;
+    background: #e2e8f0;
+    border: 3px solid #94a3b8;
+    box-shadow: 5px 5px 0 #94a3b8;
+    padding: 10px 9px; cursor: pointer;
+    transition: transform 0.1s, border-color 0.1s, box-shadow 0.1s, background 0.1s;
     display: flex; flex-direction: column; align-items: center;
-    position: relative;
   }
   .char-card:hover {
     transform: translate(-2px, -4px);
     border-color: #0284c7;
-    box-shadow: 8px 10px 0 #bae6fd;
+    background: #edf2f7;
+    box-shadow: 7px 8px 0 #7dd3fc;
   }
   .char-card.selected {
     border-color: #0f172a;
-    box-shadow: 8px 8px 0 #0ea5e9;
+    background: #f1f5f9;
+    box-shadow: 6px 6px 0 #ef4444;
     transform: translate(-2px, -5px);
-    background: linear-gradient(180deg, #ffffff, #f0f9ff);
   }
   .char-preview {
-    width: 104px; height: 112px;
+    width: 96px; height: 106px;
     background:
-      linear-gradient(90deg, #e2e8f0 1px, transparent 1px) 0 0 / 16px 16px,
-      linear-gradient(#e2e8f0 1px, transparent 1px) 0 0 / 16px 16px,
-      #f8fafc;
-    border: 2px solid #cbd5e1; margin-bottom: 8px;
+      linear-gradient(90deg, rgba(148,163,184,0.22) 1px, transparent 1px) 0 0 / 16px 16px,
+      linear-gradient(rgba(148,163,184,0.22) 1px, transparent 1px) 0 0 / 16px 16px,
+      #cbd5e1;
+    border: 2px solid #94a3b8; margin-bottom: 7px;
     image-rendering: pixelated;
   }
-  .char-name { font-size: 17px; font-weight: 900; letter-spacing: 1px; }
-  .char-role { font-size: 11.5px; color: #475569; margin-bottom: 6px; font-weight: bold; }
+  .char-name { font-size: 16px; font-weight: 900; letter-spacing: 1px; }
+  .char-role { font-size: 11px; color: #475569; margin-bottom: 5px; font-weight: bold; }
   .char-skills {
-    font-size: 10.5px; line-height: 1.5; color: #334155; width: 100%;
-    border-top: 2px dashed #cbd5e1; padding-top: 6px; text-align: left;
+    font-size: 10px; line-height: 1.48; color: #334155; width: 100%;
+    border-top: 2px dashed #94a3b8; padding-top: 5px; text-align: left;
   }
   .char-skills b { color: #0f172a; }
 
+  /* Difficulty Row */
+  .diff-row {
+    display: flex; align-items: center; gap: 8px; margin-top: 14px; flex-wrap: wrap; justify-content: center;
+    background: #dce3ec; border: 2px solid #94a3b8; padding: 7px 14px;
+    box-shadow: 4px 4px 0 #94a3b8;
+  }
+  .diff-label { font-size: 12.5px; font-weight: 900; color: #1e293b; margin-right: 4px; }
+  .diff-btn {
+    padding: 5px 13px; font-size: 12px; font-weight: 900; font-family: inherit;
+    background: #cbd5e1; color: #334155; border: 2px solid #94a3b8; cursor: pointer;
+    transition: 0.1s;
+  }
+  .diff-btn:hover { background: #e2e8f0; color: #0f172a; }
+  .diff-btn.active {
+    background: #0f172a; color: #f8fafc; border-color: #0f172a;
+    box-shadow: 2px 2px 0 #ef4444;
+  }
+  .diff-btn[data-diff="easy"].active { box-shadow: 2px 2px 0 #10b981; }
+  .diff-btn[data-diff="normal"].active { box-shadow: 2px 2px 0 #0284c7; }
+  .diff-btn[data-diff="hard"].active { box-shadow: 2px 2px 0 #f97316; }
+  .diff-btn[data-diff="nightmare"].active { background: #7f1d1d; box-shadow: 2px 2px 0 #ef4444; }
+
   .controls-bar {
-    margin-top: 16px; background: #ffffff;
-    border: 3px solid #cbd5e1; box-shadow: 5px 5px 0 #cbd5e1;
-    padding: 10px 18px; max-width: 1020px; width: 100%;
-    font-size: 12px; color: #334155; display: flex; flex-wrap: wrap;
-    gap: 10px 18px; justify-content: center; font-weight: bold;
+    margin-top: 11px; background: #dce3ec;
+    border: 2px solid #94a3b8; box-shadow: 4px 4px 0 #94a3b8;
+    padding: 8px 14px; max-width: 1000px; width: 100%;
+    font-size: 11.5px; color: #334155; display: flex; flex-wrap: wrap;
+    gap: 8px 15px; justify-content: center; font-weight: bold;
   }
   .key-badge {
-    display: inline-block; padding: 2px 7px; background: #f1f5f9;
-    border: 2px solid #94a3b8; border-bottom: 4px solid #64748b;
-    color: #0f172a; font-weight: 900; font-size: 11px; margin-right: 4px;
+    display: inline-block; padding: 1px 6px; background: #edf2f7;
+    border: 1.5px solid #64748b; border-bottom: 3px solid #475569;
+    color: #0f172a; font-weight: 900; font-size: 10.5px; margin-right: 3px;
   }
 
-  .btn-row { display: flex; gap: 14px; margin-top: 18px; flex-wrap: wrap; justify-content: center; }
+  .btn-row { display: flex; gap: 14px; margin-top: 15px; flex-wrap: wrap; justify-content: center; }
   .pixel-btn {
-    padding: 13px 34px; font-size: 17px; font-weight: 900; letter-spacing: 2px;
-    background: #0f172a; color: #ffffff;
+    padding: 12px 28px; font-size: 16px; font-weight: 900; letter-spacing: 2px;
+    background: #0f172a; color: #f8fafc;
     border: 3px solid #0f172a;
-    box-shadow: 6px 6px 0 #0ea5e9;
+    box-shadow: 5px 5px 0 #ef4444;
     cursor: pointer; font-family: inherit;
     transition: transform 0.08s, box-shadow 0.08s;
   }
-  .pixel-btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #0284c7; background: #1e293b; }
-  .pixel-btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #0284c7; }
+  .pixel-btn:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 #dc2626; background: #1e293b; }
+  .pixel-btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #dc2626; }
+  .pixel-btn.practice {
+    background: #e2e8f0; color: #0f172a; border-color: #0f172a;
+    box-shadow: 5px 5px 0 #0284c7;
+  }
+  .pixel-btn.practice:hover { background: #f1f5f9; box-shadow: 7px 7px 0 #0369a1; }
   .pixel-btn.secondary {
-    background: #ffffff; color: #0f172a; border-color: #475569;
-    box-shadow: 6px 6px 0 #cbd5e1;
+    background: #cbd5e1; color: #0f172a; border-color: #475569;
+    box-shadow: 5px 5px 0 #94a3b8;
   }
 
-  /* Flux 3-Choice Ultimate Modal (Light Theme) */
+  /* Flux 3-Choice Ultimate Modal */
   #fluxModal {
-    background: rgba(245, 243, 255, 0.88);
+    background: rgba(203, 213, 225, 0.88);
     backdrop-filter: blur(5px);
   }
   .flux-grid {
-    display: grid; grid-template-columns: repeat(3, minmax(210px, 270px));
-    gap: 18px; max-width: 870px; width: 100%; justify-content: center;
+    display: grid; grid-template-columns: repeat(3, minmax(200px, 260px));
+    gap: 16px; max-width: 840px; width: 100%; justify-content: center;
   }
   @media (max-width: 720px) { .flux-grid { grid-template-columns: 1fr; } }
   .flux-card {
-    background: #ffffff;
-    border: 3px solid #7c3aed; padding: 20px 16px; text-align: center;
+    background: #e2e8f0;
+    border: 3px solid #6d28d9; padding: 18px 14px; text-align: center;
     cursor: pointer; transition: 0.12s;
-    box-shadow: 7px 7px 0 #c4b5fd;
+    box-shadow: 6px 6px 0 #a78bfa;
   }
   .flux-card:hover {
     transform: translate(-3px, -6px);
-    border-color: #0f172a; box-shadow: 9px 11px 0 #7c3aed;
+    background: #f5f3ff; border-color: #0f172a; box-shadow: 8px 10px 0 #6d28d9;
   }
   .flux-key {
-    display: inline-block; padding: 4px 14px; background: #7c3aed;
-    color: #fff; font-weight: 900; margin-bottom: 10px; font-size: 14px;
+    display: inline-block; padding: 4px 12px; background: #6d28d9;
+    color: #fff; font-weight: 900; margin-bottom: 10px; font-size: 13.5px;
   }
-  .flux-name { font-size: 19px; font-weight: 900; color: #4c1d95; margin-bottom: 8px; }
-  .flux-desc { font-size: 12.5px; color: #334155; line-height: 1.55; font-weight: bold; }
+  .flux-name { font-size: 18px; font-weight: 900; color: #4c1d95; margin-bottom: 8px; }
+  .flux-desc { font-size: 12px; color: #334155; line-height: 1.5; font-weight: bold; }
 
   /* In-game top utility buttons */
   #topControls {
     position: fixed; top: 12px; right: 14px; z-index: 15; display: flex; gap: 8px;
   }
   .mini-btn {
-    background: rgba(255, 255, 255, 0.92); color: #0f172a;
-    border: 2px solid #94a3b8; box-shadow: 3px 3px 0 #cbd5e1;
-    padding: 6px 12px; font-size: 12px;
+    background: rgba(226, 232, 240, 0.92); color: #0f172a;
+    border: 2px solid #64748b; box-shadow: 3px 3px 0 #94a3b8;
+    padding: 5px 11px; font-size: 11.5px;
     font-family: inherit; cursor: pointer; font-weight: 900;
   }
-  .mini-btn:hover { border-color: #0284c7; background: #f0f9ff; }
+  .mini-btn:hover { border-color: #0f172a; background: #f1f5f9; }
 </style>
 </head>
 <body>
@@ -158,43 +185,53 @@
 <canvas id="game"></canvas>
 
 <div id="topControls" class="hidden">
+  <button class="mini-btn hidden" id="refillUltBtn">[R] 滿大招</button>
   <button class="mini-btn" id="muteBtn">SFX: ON</button>
-  <button class="mini-btn" id="menuBtn">切換角色</button>
+  <button class="mini-btn" id="menuBtn">回選單</button>
 </div>
 
 <!-- Character Select Screen -->
 <div id="selectOverlay" class="overlay">
-  <h1 class="title">PIXEL SMASH: WHITE CHAMBER</h1>
-  <div class="subtitle">純白方塊空間大亂鬥 ｜ 對手 SHADOW MIMIC 會週期擬態並於 0.52 秒後模仿你的位移與特技</div>
+  <h1 class="title">PIXEL SMASH: MONOLITH CHAMBER</h1>
+  <div class="subtitle">純白方塊空間格鬥 ｜ 支援空中閃避、蹬牆跳、致命雷電擊飛與 SHADOW MIMIC 0.52s 延遲模仿</div>
 
   <div class="char-grid" id="charGrid"></div>
 
+  <div class="diff-row">
+    <span class="diff-label">敵人難度：</span>
+    <button class="diff-btn" data-diff="easy">簡單 EASY</button>
+    <button class="diff-btn active" data-diff="normal">普通 NORMAL</button>
+    <button class="diff-btn" data-diff="hard">困難 HARD</button>
+    <button class="diff-btn" data-diff="nightmare">噩夢 NIGHTMARE</button>
+  </div>
+
   <div class="controls-bar">
     <span><span class="key-badge">A D / ← →</span>移動</span>
-    <span><span class="key-badge">W / ↑</span>二段跳</span>
-    <span><span class="key-badge">S / ↓</span>下穿跳台/速降</span>
+    <span><span class="key-badge">W / ↑</span>二段跳/蹬牆跳</span>
+    <span><span class="key-badge">S / ↓</span>速降/穿台</span>
     <span><span class="key-badge">左鍵 / J</span>普攻</span>
     <span><span class="key-badge">右鍵 / K</span>特殊技</span>
-    <span><span class="key-badge">Shift / 空白</span>位移技(騙0.52s模仿)</span>
-    <span><span class="key-badge">X</span>大招(滿能)</span>
-    <span><span class="key-badge">E / L</span>護盾彈反</span>
+    <span><span class="key-badge">Shift / 空白</span>位移技</span>
+    <span><span class="key-badge">X</span>大招</span>
+    <span><span class="key-badge">E / L</span>護盾彈反/空閃</span>
     <span><span class="key-badge">Q / U</span>破防上挑</span>
   </div>
 
   <div class="btn-row">
-    <button class="pixel-btn" id="startBtn">進入純白空間 START</button>
+    <button class="pixel-btn" id="startBtn">開始對決 VERSUS</button>
+    <button class="pixel-btn practice" id="practiceBtn">練習模式 PRACTICE (純主角)</button>
   </div>
 </div>
 
 <!-- Flux Ultimate Selection Overlay -->
 <div id="fluxModal" class="overlay hidden">
-  <h2 class="title" style="font-size:34px; color:#5b21b6;">⚡ 磁場改寫終端 — 選擇大招 ⚡</h2>
-  <div class="subtitle">點擊卡片或按鍵盤 [1] [2] [3] 立即改寫純白空間磁場</div>
+  <h2 class="title" style="font-size:30px; color:#4c1d95;">⚡ 磁場改寫終端 — 選擇大招 ⚡</h2>
+  <div class="subtitle">點擊卡片或按鍵盤 [1] [2] [3] 立即改寫空間磁場</div>
   <div class="flux-grid">
     <div class="flux-card" data-choice="1">
       <div class="flux-key">按鍵 1</div>
       <div class="flux-name">反轉重力領域</div>
-      <div class="flux-desc">持續 6 秒反轉全場重力方向！對手將被向上拋浮失控，同時降下高壓磁力落雷。</div>
+      <div class="flux-desc">持續 6 秒反轉全場重力方向！對手將被向上拋浮失控，並連續降下高壓磁力落雷。</div>
     </div>
     <div class="flux-card" data-choice="2">
       <div class="flux-key">按鍵 2</div>
@@ -204,7 +241,7 @@
     <div class="flux-card" data-choice="3">
       <div class="flux-key">按鍵 3</div>
       <div class="flux-name">極性磁暴過載</div>
-      <div class="flux-desc">鎖定對手位置連續轟下 5 道追蹤磁軌電磁砲，並將所有場上投射物磁化反彈。</div>
+      <div class="flux-desc">鎖定對手（或練習模式下滑鼠位置）連續轟下 5 道追蹤磁軌電磁砲，並反彈所有投射物。</div>
     </div>
   </div>
 </div>
@@ -215,7 +252,7 @@
   <div class="subtitle" id="endSub">SHADOW MIMIC 已徹底瓦解</div>
   <div class="btn-row">
     <button class="pixel-btn" id="rematchBtn">再戰一場</button>
-    <button class="pixel-btn secondary" id="backSelectBtn">重新選角</button>
+    <button class="pixel-btn secondary" id="backSelectBtn">重新選角 / 難度</button>
   </div>
 </div>
 
@@ -224,7 +261,7 @@
 'use strict';
 
 // ============================================================================
-// 1. AUDIO ENGINE (16-bit Retro SFX via Web Audio API)
+// 1. AUDIO ENGINE (Punchy Layered 16-bit Arcade SFX)
 // ============================================================================
 const SFX = {
   ctx: null, muted: false,
@@ -235,7 +272,7 @@ const SFX = {
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   },
-  tone(freq, endFreq, dur, type='square', vol=0.11) {
+  tone(freq, endFreq, dur, type='square', vol=0.1) {
     if (this.muted) return;
     this.init();
     if (!this.ctx) return;
@@ -250,7 +287,7 @@ const SFX = {
     o.connect(g); g.connect(this.ctx.destination);
     o.start(t); o.stop(t + dur);
   },
-  noise(dur=0.14, vol=0.14, lowpass=1200) {
+  noise(dur=0.14, vol=0.13, lowpass=1200) {
     if (this.muted) return;
     this.init();
     if (!this.ctx) return;
@@ -269,408 +306,660 @@ const SFX = {
     src.connect(flt); flt.connect(g); g.connect(this.ctx.destination);
     src.start(t);
   },
-  slash() { this.tone(760, 190, 0.08, 'sawtooth', 0.11); this.noise(0.05, 0.08, 3200); },
-  heavy() { this.tone(155, 38, 0.27, 'sawtooth', 0.18); this.noise(0.22, 0.2, 650); },
-  boom() { this.tone(125, 28, 0.35, 'triangle', 0.22); this.noise(0.32, 0.24, 520); },
-  blink() { this.tone(380, 1300, 0.11, 'sine', 0.12); },
-  gravity() { this.tone(240, 82, 0.28, 'sine', 0.14); },
+  slash() { this.tone(820, 210, 0.08, 'sawtooth', 0.1); this.noise(0.05, 0.08, 3400); },
+  heavy() { this.tone(150, 36, 0.28, 'sawtooth', 0.17); this.noise(0.24, 0.2, 620); },
+  boom() { this.tone(118, 26, 0.36, 'triangle', 0.21); this.noise(0.34, 0.23, 500); },
+  blink() { this.tone(420, 1400, 0.11, 'sine', 0.11); },
+  gravity() { this.tone(240, 78, 0.28, 'sine', 0.13); },
   hit(heavy=false) {
-    if (heavy) { this.tone(220, 52, 0.18, 'square', 0.18); this.noise(0.15, 0.18, 1400); }
-    else { this.tone(440, 145, 0.08, 'square', 0.11); }
+    if (heavy) { this.tone(230, 50, 0.19, 'square', 0.18); this.noise(0.16, 0.18, 1500); }
+    else { this.tone(460, 155, 0.08, 'square', 0.1); }
   },
-  parry() { this.tone(940, 1720, 0.16, 'triangle', 0.16); },
-  jump() { this.tone(270, 560, 0.09, 'square', 0.07); },
-  ko() { this.tone(620, 45, 0.56, 'sawtooth', 0.22); this.noise(0.5, 0.25, 900); },
-  mimic() { this.tone(175, 530, 0.14, 'sawtooth', 0.12); setTimeout(()=>this.tone(490, 130, 0.18, 'square', 0.11), 90); },
-  ult() { this.tone(220, 880, 0.3, 'sawtooth', 0.18); setTimeout(()=>this.tone(440, 1320, 0.35, 'square', 0.16), 120); }
+  killSpark() {
+    this.tone(980, 120, 0.32, 'sawtooth', 0.2);
+    this.noise(0.25, 0.22, 2200);
+  },
+  parry() { this.tone(980, 1780, 0.16, 'triangle', 0.16); },
+  jump() { this.tone(280, 580, 0.08, 'square', 0.065); },
+  wallJump() { this.tone(360, 760, 0.09, 'triangle', 0.08); },
+  ko() { this.tone(620, 42, 0.56, 'sawtooth', 0.22); this.noise(0.5, 0.24, 900); },
+  mimic() { this.tone(170, 540, 0.14, 'sawtooth', 0.12); setTimeout(()=>this.tone(500, 125, 0.18, 'square', 0.11), 90); },
+  ult() {
+    this.tone(200, 880, 0.28, 'sawtooth', 0.17);
+    setTimeout(()=>this.tone(440, 1420, 0.34, 'square', 0.15), 110);
+  }
 };
 
 // ============================================================================
-// 2. HIGH-DETAIL 20x26 HUMANOID PIXEL ART ENGINE (Multi-tone Shading + Gear)
+// 2. ULTRA-DETAILED 24x30 HUMANOID PIXEL ART ENGINE (Multi-Shade + Air/Run/Idle)
 // ============================================================================
+// Every row is strictly 24 characters wide x 30 rows tall for razor-sharp anatomy.
 const SPRITE_FRAMES = {
   ning: {
-    // Sonic Cyber-Ninja: spiked helm/hair, glowing cyan visor, long fluttering scarf, katana
+    // Sonic Cyber-Ninja: swept hair/helm, luminous cyan optics, flowing scarf, katana & shin guards
     idle: [
-      '.......111111.......',
-      '.....112233221......',
-      '....12233333221.....',
-      '....12211111221.....',
-      '....12145554121.....',
-      '....12144444121.....',
-      '.....122222221......',
-      '..111166677661......',
-      '.1667766122161...8..',
-      '16761111233211..89..',
-      '161....1237221.89...',
-      '.1....1227722189....',
-      '......122222219.....',
-      '.....1123223211.....',
-      '......12277221......',
-      '......12222221......',
-      '.....1221..1221.....',
-      '.....1231..1321.....',
-      '....1221....1221....',
-      '....121......121....',
-      '....161......161....',
-      '...1271......1721...',
-      '...1221......1221...',
-      '..11221......12211..',
-      '..11111......11111..',
-      '....................'
+      '.........111111.........',
+      '.......1122334311.......',
+      '......122333333221......',
+      '.....12232222223221.....',
+      '.....12211111111221.....',
+      '.....12156677665121.....',
+      '.....12155666655121.....',
+      '......121222222121......',
+      '.......1222332221.......',
+      '..111118889999881.......',
+      '.1889998881221881....a..',
+      '18998811112343211...ab..',
+      '18981....12366321..ab...',
+      '181.....1223663221ab....',
+      '.1.....12222332221b.....',
+      '.......121222222121.....',
+      '......11212677621211....',
+      '......12212222221221....',
+      '.......11.123321.11.....',
+      '.........12211221.......',
+      '........1223113221......',
+      '........1221..1221......',
+      '.......1231....1321.....',
+      '.......1221....1221.....',
+      '.......1891....1981.....',
+      '......12281....18221....',
+      '......12321....12321....',
+      '.....112221....122211...',
+      '.....111111....111111...',
+      '........................'
     ],
     run: [
-      '.......111111.......',
-      '.....112233221......',
-      '....12233333221.....',
-      '....12211111221.....',
-      '....12145554121.....',
-      '.....122222221......',
-      '.1111666677661......',
-      '16677766122161....8.',
-      '176111.1233211...89.',
-      '.1....122772211.89..',
-      '......12222221189...',
-      '.....12277221..9....',
-      '.....12222221.......',
-      '....1221..1221......',
-      '...1231....1321.....',
-      '..1221......1221....',
-      '.1261........1621...',
-      '.1271........1721...',
-      '.1221........1221...',
-      '11111........11111..',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................'
+      '.........111111.........',
+      '.......1122334311.......',
+      '......122333333221......',
+      '.....12211111111221.....',
+      '.....12156677665121.....',
+      '......121222222121......',
+      '.1111118889999881.......',
+      '18899998881221881.....a.',
+      '19881111.12343211....ab.',
+      '181.....1223663221..ab..',
+      '.1.....122223322211ab...',
+      '.......121267762121b....',
+      '.......11.122221.11.....',
+      '........1223113221......',
+      '.......1221....1221.....',
+      '......1231......1321....',
+      '.....1221........1221...',
+      '....12891........19821..',
+      '....12321........12321..',
+      '...112221........122211.',
+      '...111111........111111.',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ],
+    air: [
+      '.........111111.........',
+      '.......1122334311.......',
+      '......122333333221......',
+      '.....12211111111221.....',
+      '.....12156677665121.....',
+      '......121222222121......',
+      '11111188889999881.......',
+      '89998881112221881....a..',
+      '8811....12343211....ab..',
+      '.......1223663221..ab...',
+      '......122223322211ab....',
+      '......121267762121b.....',
+      '.......11122222111......',
+      '........1223113221......',
+      '.......1221...1221......',
+      '......12891....1231.....',
+      '......12321....1891.....',
+      '.....11111.....1221.....',
+      '...............1111.....',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     palette: {
-      '1':'#0f172a', '2':'#1e293b', '3':'#334155', '4':'#e0f2fe',
-      '5':'#06b6d4', '6':'#0284c7', '7':'#38bdf8', '8':'#7dd3fc', '9':'#ffffff'
+      '1':'#0b1120', '2':'#1e293b', '3':'#334155', '4':'#64748b',
+      '5':'#bae6fd', '6':'#06b6d4', '7':'#ecfeff', '8':'#0284c7',
+      '9':'#38bdf8', 'a':'#7dd3fc', 'b':'#f8fafc'
     }
   },
   titan: {
-    // Heavy Mecha Juggernaut: wide crimson pauldrons, golden reactor chest, giant gauntlets
+    // Heavy Industrial Juggernaut: layered crimson & gunmetal armor, reactor core, piston gauntlets
     idle: [
-      '......11111111......',
-      '.....1223333221.....',
-      '....122222222221....',
-      '....121455554121....',
-      '....121111111121....',
-      '.111122233332221111.',
-      '12233322677622333221',
-      '12333226788762233321',
-      '12222126788762122221',
-      '12222122677622122221',
-      '13322122222222122331',
-      '13322112333321122331',
-      '.1111.12222221.1111.',
-      '......12322321......',
-      '.....1222222221.....',
-      '....12221..12221....',
-      '....12321..12321....',
-      '....12221..12221....',
-      '...123321..123321...',
-      '...122221..122221...',
-      '...133331..133331...',
-      '..1222221..1222221..',
-      '..1333331..1333331..',
-      '..1111111..1111111..',
-      '....................',
-      '....................'
+      '........11111111........',
+      '......112233332211......',
+      '.....12234444443221.....',
+      '.....12222222222221.....',
+      '.....12156777765121.....',
+      '.....12111111111121.....',
+      '..11112233444433221111..',
+      '.1223443227887223443221.',
+      '122344322789987223443221',
+      '123332212789987212233321',
+      '122222112278872211222221',
+      '1332221.12233221.1222331',
+      '1343221.12344321.1223431',
+      '1333221.12222221.1223331',
+      '.11111..12333321..11111.',
+      '.......1227777221.......',
+      '......122222222221......',
+      '......122311113221......',
+      '.....12221....12221.....',
+      '.....12321....12321.....',
+      '.....12221....12221.....',
+      '....123431....134321....',
+      '....122221....122221....',
+      '....133331....133331....',
+      '...1222221....1222221...',
+      '...1344431....1344431...',
+      '..11333331....13333311..',
+      '..11111111....11111111..',
+      '........................',
+      '........................'
     ],
     run: [
-      '......11111111......',
-      '.....1223333221.....',
-      '....122222222221....',
-      '....121455554121....',
-      '.111122233332221111.',
-      '12233322677622333221',
-      '12333226788762233321',
-      '12222122677622122221',
-      '13322112333321122331',
-      '.1111.12222221.1111.',
-      '.....1222222221.....',
-      '....12221..12221....',
-      '...12321....12321...',
-      '..12221......12221..',
-      '..13331......13331..',
-      '.122221......122221.',
-      '.133331......133331.',
-      '.111111......111111.',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................'
+      '........11111111........',
+      '......112233332211......',
+      '.....12234444443221.....',
+      '.....12156777765121.....',
+      '..11112233444433221111..',
+      '.1223443227887223443221.',
+      '122344322789987223443221',
+      '123332212278872212233321',
+      '1343221.12344321.1223431',
+      '.11111..12333321..11111.',
+      '.......1227777221.......',
+      '......122222222221......',
+      '.....12221....12221.....',
+      '....12321......12321....',
+      '...123431......134321...',
+      '...122221......122221...',
+      '..1234431......1344321..',
+      '..1111111......1111111..',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ],
+    air: [
+      '........11111111........',
+      '......112233332211......',
+      '.....12234444443221.....',
+      '.....12156777765121.....',
+      '.1111122334444332211111.',
+      '1223443227887223443221..',
+      '1233322278998722233321..',
+      '1343221.12788721.122341.',
+      '.11111..12344321..11111.',
+      '.......1227777221.......',
+      '......122211112221......',
+      '.....12321....12321.....',
+      '.....13431.....13431....',
+      '....122221.....122221...',
+      '....111111.....111111...',
+      '.....878........878.....',
+      '......9..........9......',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     palette: {
-      '1':'#18181b', '2':'#b91c1c', '3':'#64748b', '4':'#fef08a',
-      '5':'#f97316', '6':'#d97706', '7':'#fbbf24', '8':'#ffffff'
+      '1':'#141418', '2':'#991b1b', '3':'#475569', '4':'#94a3b8',
+      '5':'#fef08a', '6':'#ea580c', '7':'#d97706', '8':'#fbbf24', '9':'#ffffff'
     }
   },
   flux: {
-    // Gravity Archmage: hooded royal mantle, gold trims, glowing arcane eyes, hovering gravity rings
+    // Gravity Archmage: deep indigo mantle, gold arcane runes, floating crystal core & levitation aura
     idle: [
-      '.......111111.......',
-      '.....1122332211.....',
-      '....122333333221....',
-      '...12221111112221...',
-      '...12211455411221...',
-      '...12211111111221...',
-      '....122666666221....',
-      '...12266788766221...',
-      '..1223267887623221..',
-      '..1232126666212321..',
-      '.12221.123321.12221.',
-      '.1271..122221..1721.',
-      '..11...126621...11..',
-      '......12277221......',
-      '.....1223223221.....',
-      '.....1222222221.....',
-      '....122212212221....',
-      '....1231.11.1321....',
-      '...1221......1221...',
-      '...121..7887..121...',
-      '....1..788887..1....',
-      '........7887........',
-      '.........77.........',
-      '....................',
-      '....................',
-      '....................'
+      '.........111111.........',
+      '.......1122332211.......',
+      '......122334433221......',
+      '.....12232222223221.....',
+      '....1222111111112221....',
+      '....1221156666511221....',
+      '....1221111111111221....',
+      '.....12217777771221.....',
+      '....1227789999877221....',
+      '...1223789a99a9873221...',
+      '..12232789999998723221..',
+      '..12321227788772212321..',
+      '.12221.1223333221.12221.',
+      '.12891.1222772221.19821.',
+      '..111..1223883221..111..',
+      '.......1222332221.......',
+      '......122327723221......',
+      '......122222222221......',
+      '.....12232122123221.....',
+      '.....12221.11.12221.....',
+      '....12231......13221....',
+      '....1221..8998..1221....',
+      '....121..89aa98..121....',
+      '.....1...899998...1.....',
+      '..........8998..........',
+      '...........88...........',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     run: [
-      '.......111111.......',
-      '.....1122332211.....',
-      '....122333333221....',
-      '...12221111112221...',
-      '...12211455411221...',
-      '....122666666221....',
-      '...12266788766221...',
-      '..1223267887623221..',
-      '..1232126666212321..',
-      '..11..12277221..11..',
-      '.....1223223221.....',
-      '....1222222221......',
-      '...12221.1221.......',
-      '..1231...121........',
-      '..121...7887........',
-      '...1...788887.......',
-      '........7887........',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................'
+      '.........111111.........',
+      '.......1122332211.......',
+      '......122334433221......',
+      '....1222111111112221....',
+      '....1221156666511221....',
+      '.....12217777771221.....',
+      '....1227789999877221....',
+      '...1223789a99a9873221...',
+      '..12321227788772212321..',
+      '..111..1223883221..111..',
+      '......122327723221......',
+      '.....122222222221.......',
+      '....122321.12321........',
+      '...12221....1221........',
+      '...121...8998...........',
+      '....1...89aa98..........',
+      '.........8998...........',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ],
+    air: [
+      '.........111111.........',
+      '.......1122332211.......',
+      '......122334433221......',
+      '....1222111111112221....',
+      '....1221156666511221....',
+      '....1227789999877221....',
+      '..12232789a99a98723221..',
+      '.12891.1277887721.19821.',
+      '..111..1223883221..111..',
+      '......122327723221......',
+      '.....12222122122221.....',
+      '....12231..11..13221....',
+      '....121..89aa98..121....',
+      '........89aaaa98........',
+      '.........899998.........',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     palette: {
-      '1':'#1e1b4b', '2':'#5b21b6', '3':'#7c3aed', '4':'#e0f2fe',
-      '5':'#0ea5e9', '6':'#eab308', '7':'#a855f7', '8':'#f5d0fe'
+      '1':'#17133b', '2':'#4c1d95', '3':'#6d28d9', '4':'#8b5cf6',
+      '5':'#bae6fd', '6':'#0284c7', '7':'#ca8a04', '8':'#a855f7',
+      '9':'#e9d5ff', 'a':'#ffffff'
     }
   },
   blitz: {
-    // Demolitions Punk: spiky orange mohawk, tactical goggles, bandolier vest, heavy combat boots
+    // Demolitions Punk: fiery mohawk, cyan reflective goggles, grenade bandolier, heavy combat gear
     idle: [
-      '.......66666........',
-      '......6677766.......',
-      '.....666666666......',
-      '....11222222211.....',
-      '....12455155421.....',
-      '....12333333321.....',
-      '.....133111331......',
-      '...1112266622111....',
-      '..122326777623221...',
-      '.12231226662213221..',
-      '.13321222622212331..',
-      '.1331.1266621.1331..',
-      '..11..1222221..11...',
-      '.....122333221......',
-      '.....122222221......',
-      '....1221...1221.....',
-      '....1221...1221.....',
-      '....1661...1661.....',
-      '...16761...16761....',
-      '...12221...12221....',
-      '...12221...12221....',
-      '..112221...122211...',
-      '..111111...111111...',
-      '....................',
-      '....................',
-      '....................'
+      '.........77777..........',
+      '........7788877.........',
+      '.......778998777........',
+      '......77777777777.......',
+      '.....1122333332211......',
+      '.....1256611166521......',
+      '.....1256511156521......',
+      '.....1244444444421......',
+      '......14441114441.......',
+      '....111227777722111.....',
+      '...12232788988723221....',
+      '..1223122778772213221...',
+      '..1442122277722212441...',
+      '..1441.127878721.1441...',
+      '..1221.122333221.1221...',
+      '...11..122777221..11....',
+      '......12233333221.......',
+      '......12222222221.......',
+      '.....12221...12221......',
+      '.....12321...12321......',
+      '.....12221...12221......',
+      '.....17771...17771......',
+      '....178871...178871.....',
+      '....122221...122221.....',
+      '....123321...123321.....',
+      '...1122221...1222211....',
+      '...1111111...1111111....',
+      '........................',
+      '........................',
+      '........................'
     ],
     run: [
-      '.......66666........',
-      '......6677766.......',
-      '.....666666666......',
-      '....11222222211.....',
-      '....12455155421.....',
-      '....12333333321.....',
-      '...1112266622111....',
-      '..122326777623221...',
-      '.12321226662212321..',
-      '..11..1266621..11...',
-      '.....122333221......',
-      '....1221...1221.....',
-      '...1661.....1661....',
-      '..16761.....16761...',
-      '..12221.....12221...',
-      '.111111.....111111..',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................'
+      '.........77777..........',
+      '........7788877.........',
+      '......77777777777.......',
+      '.....1122333332211......',
+      '.....1256611166521......',
+      '.....1244444444421......',
+      '....111227777722111.....',
+      '...12232788988723221....',
+      '..1442122778772212441...',
+      '...11..127878721..11....',
+      '......12233333221.......',
+      '.....12221...12221......',
+      '....17771.....17771.....',
+      '...178871.....178871....',
+      '...123321.....123321....',
+      '..1111111.....1111111...',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ],
+    air: [
+      '.........77777..........',
+      '........7788877.........',
+      '......77777777777.......',
+      '.....1122333332211......',
+      '.....1256611166521......',
+      '.....1244444444421......',
+      '...111227777722111......',
+      '..144222788988722441....',
+      '..11...127878721..11....',
+      '......12233333221.......',
+      '.....12221...12221......',
+      '....178871....12321.....',
+      '....123321....178871....',
+      '...111111.....123321....',
+      '..............111111....',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     palette: {
-      '1':'#18181b', '2':'#334155', '3':'#fdba74', '4':'#fef08a',
-      '5':'#06b6d4', '6':'#ea580c', '7':'#facc15'
+      '1':'#141418', '2':'#334155', '3':'#475569', '4':'#fDBA74',
+      '5':'#fef08a', '6':'#06b6d4', '7':'#ea580c', '8':'#f97316', '9':'#fef9c3'
     }
   },
   mirage: {
-    // Phantom Duelist: silver-white mask, glowing magenta eyes, asymmetric duelist cape, crystal rapier
+    // Phantom Duelist: sculpted porcelain mask, crimson/magenta eyes, flowing asymmetric cape, crystal rapier
     idle: [
-      '.......111111.......',
-      '.....112233221......',
-      '....12244444221.....',
-      '....12445554421.....',
-      '....12444444421.....',
-      '.....122444221......',
-      '..11661266621.......',
-      '.167761278721...9...',
-      '1676611267621..98...',
-      '1661..1223221.98....',
-      '161...122722198.....',
-      '.1....12323218......',
-      '......1222221.......',
-      '.....122122221......',
-      '.....121.11121......',
-      '....1221...1221.....',
-      '....121.....121.....',
-      '....161.....161.....',
-      '...1271.....1721....',
-      '...1221.....1221....',
-      '...1221.....1221....',
-      '..11221.....12211...',
-      '..11111.....11111...',
-      '....................',
-      '....................',
-      '....................'
+      '.........111111.........',
+      '.......1122332211.......',
+      '......122444444221......',
+      '.....12244444444221.....',
+      '.....12445666654421.....',
+      '.....12444444444421.....',
+      '......122444444221......',
+      '.......1222442221.......',
+      '..117771277887721.......',
+      '.1788981278998721....b..',
+      '17887711227887221...ba..',
+      '17771..1223333221..ba...',
+      '1771...1223883221.ba....',
+      '171....1232772321ba.....',
+      '.1.....1222222221a......',
+      '......122212222221......',
+      '......1221.1111221......',
+      '.....12221....12221.....',
+      '.....1231......1321.....',
+      '.....1221......1221.....',
+      '.....1781......1871.....',
+      '....12271......17221....',
+      '....12321......12321....',
+      '....12221......12221....',
+      '...112221......122211...',
+      '...111111......111111...',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     run: [
-      '.......111111.......',
-      '.....112233221......',
-      '....12244444221.....',
-      '....12445554421.....',
-      '.....122444221......',
-      '.116661266621.......',
-      '1677661278721....9..',
-      '1661..1267621...98..',
-      '.1...12232211..98...',
-      '.....1227221..98....',
-      '.....1222221........',
-      '....1221..1221......',
-      '...121.....121......',
-      '..161.......161.....',
-      '.1271.......1721....',
-      '.1221.......1221....',
-      '11111.......11111...',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................'
+      '.........111111.........',
+      '.......1122332211.......',
+      '......122444444221......',
+      '.....12445666654421.....',
+      '......122444444221......',
+      '.1177771277887721.......',
+      '17889871278998721.....b.',
+      '17771..1227887221....ba.',
+      '171...122238832211..ba..',
+      '.1.....1222772221..ba...',
+      '......12221222221..a....',
+      '.....12221...1221.......',
+      '....1231......1321......',
+      '...1781........1871.....',
+      '..12321........12321....',
+      '.111111........111111...',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ],
+    air: [
+      '.........111111.........',
+      '.......1122332211.......',
+      '......122444444221......',
+      '.....12445666654421.....',
+      '......122444444221......',
+      '11777771277887721....b..',
+      '78898711278998721...ba..',
+      '7711...1223883221..ba...',
+      '.......1222772221.ba....',
+      '......12221222221.a.....',
+      '.....12221...1221.......',
+      '.....1781.....1321......',
+      '....12321.....1871......',
+      '....11111.....1221......',
+      '..............1111......',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     palette: {
-      '1':'#1e1b2e', '2':'#4c1d95', '3':'#6d28d9', '4':'#f8fafc',
-      '5':'#e11d48', '6':'#db2777', '7':'#f472b6', '8':'#fbcfe8', '9':'#ffffff'
+      '1':'#1a1426', '2':'#4c1d95', '3':'#6d28d9', '4':'#f1f5f9',
+      '5':'#be123c', '6':'#ff2e93', '7':'#db2777', '8':'#f472b6',
+      '9':'#fbcfe8', 'a':'#e2e8f0', 'b':'#ffffff'
     }
   },
   shadow: {
-    // SHADOW MIMIC (Void Pitch-Black Entity with Razor Crimson Eyes & Glitch Tendrils)
+    // SHADOW MIMIC: pitch-black void entity with razor crimson eyes & dark glitch cloak
     idle: [
-      '......11111111......',
-      '....111111111111....',
-      '...11112222221111...',
-      '...11155111155111...',
-      '...11111111111111...',
-      '....111122221111....',
-      '..1111121111211111..',
-      '.112111112211111211.',
-      '111.111125521111.111',
-      '11..111112211111..11',
-      '1...111111111111...1',
-      '.....1112112111.....',
-      '.....1111111111.....',
-      '....11111..11111....',
-      '....1121....1211....',
-      '...1111......1111...',
-      '...111........111...',
-      '..1121........1211..',
-      '..111..........111..',
-      '..11............11..',
-      '.11..............11.',
-      '.1................1.',
-      '....................',
-      '....................',
-      '....................',
-      '....................'
+      '........11111111........',
+      '......111111111111......',
+      '.....11112222221111.....',
+      '....1111222222221111....',
+      '....1115651111565111....',
+      '....1111111111111111....',
+      '.....11111222211111.....',
+      '...111112211112211111...',
+      '..11211111222211111211..',
+      '.1121111125665211111211.',
+      '111.1111112222111111.111',
+      '11..1111111221111111..11',
+      '1...1111111111111111...1',
+      '.....11112111121111.....',
+      '......111111111111......',
+      '.....111111..111111.....',
+      '.....11121....12111.....',
+      '....11111......11111....',
+      '....1111........1111....',
+      '...11121........12111...',
+      '...1111..........1111...',
+      '..1111............1111..',
+      '..111..............111..',
+      '.111................111.',
+      '.11..................11.',
+      '.1....................1.',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     run: [
-      '......11111111......',
-      '....111111111111....',
-      '...11112222221111...',
-      '...11155111155111...',
-      '....111122221111....',
-      '.11111121111211111..',
-      '1121111125521111211.',
-      '11..111112211111..11',
-      '....111111111111....',
-      '...11111..11111.....',
-      '..1121......1211....',
-      '.1111........1111...',
-      '.112..........211...',
-      '111............111..',
-      '1................1..',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................',
-      '....................'
+      '........11111111........',
+      '......111111111111......',
+      '.....11112222221111.....',
+      '....1115651111565111....',
+      '.....11111222211111.....',
+      '..1111112211112211111...',
+      '.112111112566521111211..',
+      '11..1111112222111111..11',
+      '.....11111111111111.....',
+      '....111111..111111......',
+      '...11121......12111.....',
+      '..11111........11111....',
+      '.1112............2111...',
+      '1111..............1111..',
+      '11..................11..',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
+    ],
+    air: [
+      '........11111111........',
+      '......111111111111......',
+      '....1115651111565111....',
+      '.....11111222211111.....',
+      '..11111122111122111111..',
+      '.1121111125665211111211.',
+      '11...11111222211111...11',
+      '.....11111111111111.....',
+      '....111111..111111......',
+      '...11121.....12111......',
+      '...1111.......1111......',
+      '..111..........111......',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................',
+      '........................'
     ],
     palette: {
-      '1':'#09090b', '2':'#271026', '5':'#ff1e56'
+      '1':'#09090b', '2':'#271029', '5':'#be123c', '6':'#ff1e56'
     }
   }
 };
 
-function drawPixelSprite(ctx, charKey, x, y, facing, scale, animRun, isMimicStyle, alpha=1, flashWhite=false, glitch=0) {
+function drawPixelSprite(ctx, charKey, x, y, facing, scale, pose='idle', isMimicStyle=false, alpha=1, flashWhite=false, glitch=0) {
   const spr = SPRITE_FRAMES[charKey] || SPRITE_FRAMES.shadow;
-  const rows = animRun ? spr.run : spr.idle;
+  const rows = spr[pose] || spr.idle;
   const h = rows.length;
   const w = rows[0].length;
   ctx.save();
@@ -689,10 +978,10 @@ function drawPixelSprite(ctx, charKey, x, y, facing, scale, animRun, isMimicStyl
       if (ch === '.') continue;
       let col = spr.palette[ch] || '#0f172a';
       if (isMimicStyle) {
-        if (ch === '5' || ch === '4') col = '#ff1e56';
-        else if (ch === '6' || ch === '7' || ch === '8' || ch === '9') col = (r % 2 === 0 ? '#be123c' : '#6b21a8');
-        else if (ch === '1') col = '#020205';
-        else col = '#140c1c';
+        if (ch === '5' || ch === '6' || ch === '7') col = (r % 2 === 0 ? '#ff1e56' : '#be123c');
+        else if (ch === '8' || ch === '9' || ch === 'a' || ch === 'b') col = '#7e22ce';
+        else if (ch === '1') col = '#040406';
+        else col = '#170f21';
       }
       if (flashWhite) col = '#ffffff';
       ctx.fillStyle = col;
@@ -703,12 +992,12 @@ function drawPixelSprite(ctx, charKey, x, y, facing, scale, animRun, isMimicStyl
 }
 
 // ============================================================================
-// 3. CHARACTER DEFINITIONS (Balanced for Enlarged Stage & Crisp Light Theme)
+// 3. CHARACTER DEFINITIONS & DIFFICULTY PRESETS
 // ============================================================================
 const CHARACTERS = [
   {
     id: 'ning', name: 'NING', title: '音速刺客', color: '#0284c7',
-    speed: 515, jump: 720, weight: 0.9,
+    speed: 470, jump: 660, weight: 0.9,
     skills: [
       '<b>J/左鍵：</b>疾風連斬 (高速連擊疊%)',
       '<b>K/右鍵：</b>音速十字氣刃 (遠程牽制)',
@@ -718,7 +1007,7 @@ const CHARACTERS = [
   },
   {
     id: 'titan', name: 'TITAN', title: '鐵甲重砲', color: '#ea580c',
-    speed: 375, jump: 655, weight: 1.45,
+    speed: 340, jump: 605, weight: 1.45,
     skills: [
       '<b>J/左鍵：</b>裂地重錘 (沉重高擊飛)',
       '<b>K/右鍵：</b>霸體震盪波 (減傷霸體反彈)',
@@ -728,7 +1017,7 @@ const CHARACTERS = [
   },
   {
     id: 'flux', name: 'FLUX', title: '重力法師', color: '#7c3aed',
-    speed: 435, jump: 700, weight: 0.95,
+    speed: 395, jump: 640, weight: 0.95,
     skills: [
       '<b>J/左鍵：</b>引力彈 (中距牽引疊%)',
       '<b>K/右鍵：</b>黑洞吸扯場 (拉敵出界)',
@@ -738,7 +1027,7 @@ const CHARACTERS = [
   },
   {
     id: 'blitz', name: 'BLITZ', title: '炸彈狂徒', color: '#d97706',
-    speed: 465, jump: 690, weight: 1.0,
+    speed: 425, jump: 635, weight: 1.0,
     skills: [
       '<b>J/左鍵：</b>彈跳炸彈 (拋物線定時爆破)',
       '<b>K/右鍵：</b>三連地雷 (扇形鋪場封路)',
@@ -748,7 +1037,7 @@ const CHARACTERS = [
   },
   {
     id: 'mirage', name: 'MIRAGE', title: '幻影鬥士', color: '#db2777',
-    speed: 500, jump: 715, weight: 0.92,
+    speed: 455, jump: 655, weight: 0.92,
     skills: [
       '<b>J/左鍵：</b>幻影突刺 (短距突進刺擊)',
       '<b>K/右鍵：</b>誘餌分身 / 再按換位 (騙鎖定)',
@@ -758,21 +1047,48 @@ const CHARACTERS = [
   }
 ];
 
-// ============================================================================
-// 4. ENLARGED STAGE & WHITE-BLOCK CHAMBER CONSTANTS
-// ============================================================================
-const STAGE = {
-  main: { x: -460, y: 155, w: 920, h: 88 },
-  platforms: [
-    { x: -355, y: 12, w: 215, h: 18 },
-    { x: 140, y: 12, w: 215, h: 18 },
-    { x: -110, y: -128, w: 220, h: 18 }
-  ],
-  blast: { left: -960, right: 960, top: -680, bottom: 580 }
+const DIFFICULTIES = {
+  easy: {
+    label: '簡單 EASY', color: '#10b981',
+    decisionMin: 0.28, decisionRand: 0.22,
+    atkProb: 0.09, specProb: 0.022, smashProb: 0.02, shieldProb: 0.015, ultProb: 0.025,
+    echoChance: 0.65, mimicCycle: 10.5, mimicDuration: 8.0, speedMul: 0.85, ultGainMul: 0.75
+  },
+  normal: {
+    label: '普通 NORMAL', color: '#0284c7',
+    decisionMin: 0.16, decisionRand: 0.14,
+    atkProb: 0.16, specProb: 0.038, smashProb: 0.055, shieldProb: 0.05, ultProb: 0.055,
+    echoChance: 1.0, mimicCycle: 7.5, mimicDuration: 11.0, speedMul: 1.0, ultGainMul: 1.0
+  },
+  hard: {
+    label: '困難 HARD', color: '#f97316',
+    decisionMin: 0.09, decisionRand: 0.08,
+    atkProb: 0.27, specProb: 0.068, smashProb: 0.11, shieldProb: 0.13, ultProb: 0.11,
+    echoChance: 1.0, mimicCycle: 5.5, mimicDuration: 13.5, speedMul: 1.08, ultGainMul: 1.25
+  },
+  nightmare: {
+    label: '噩夢 NIGHTMARE', color: '#dc2626',
+    decisionMin: 0.05, decisionRand: 0.04,
+    atkProb: 0.42, specProb: 0.10, smashProb: 0.18, shieldProb: 0.24, ultProb: 0.2,
+    echoChance: 1.0, mimicCycle: 3.8, mimicDuration: 16.0, speedMul: 1.15, ultGainMul: 1.55
+  }
 };
 
-const BASE_GRAVITY = 1580;
-const CHAR_SPRITE_SCALE = 3.6; // Large, ultra-crisp 20x26 humanoid (~72x94px visual!)
+// ============================================================================
+// 4. REFINED STAGE & PROPORTION CONSTANTS (Balanced Sweet Spot)
+// ============================================================================
+const STAGE = {
+  main: { x: -395, y: 138, w: 790, h: 72 },
+  platforms: [
+    { x: -305, y: 16, w: 178, h: 16 },
+    { x: 127, y: 16, w: 178, h: 16 },
+    { x: -90, y: -102, w: 180, h: 16 }
+  ],
+  blast: { left: -860, right: 860, top: -600, bottom: 520 }
+};
+
+const BASE_GRAVITY = 1480;
+const CHAR_SPRITE_SCALE = 2.4; // 24x30 pixel grid -> crisp 58x72px humanoid!
 
 // ============================================================================
 // 5. GLOBAL STATE & INPUT
@@ -792,15 +1108,22 @@ resize();
 const keys = {};
 const mouse = { x: W / 2, y: H / 2, wx: 0, wy: 0 };
 let selectedCharId = 'ning';
+let selectedDifficulty = 'normal';
 
 const game = {
-  state: 'select', // select | play | flux_select | over
+  state: 'select',   // select | play | flux_select | over
+  mode: 'versus',    // versus | practice
+  difficulty: 'normal',
   time: 0,
   hitstop: 0,
+  slowmoTimer: 0,
   shake: 0,
   gravityMul: 1,
   antiGravTimer: 0,
-  cam: { x: 0, y: -10, zoom: 1.05 },
+  killSparkTimer: 0,
+  killSparkPos: { x: 0, y: 0 },
+  ultCutin: null,    // { name, sub, color, timer, maxTimer }
+  cam: { x: 0, y: -12, zoom: 1.0 },
   bgCubes: [],
   bgPillars: [],
   dustMotes: [],
@@ -816,50 +1139,49 @@ const game = {
   pendingFluxCaster: null
 };
 
-// Build White-Block Architectural Chamber Background Elements
-// 1. Massive distant white architectural pillars (depth 0.12)
+// Build Soft Matte White-Block Chamber Architectural Background
+const CHAMBER_CODES = ['A-01', 'M-04', 'X-09', 'B-12', 'C-07', 'W-00'];
 for (let i = -7; i <= 7; i++) {
-  const w = 96 + (Math.abs(i * 37) % 70);
-  const h = 380 + (Math.abs(i * 83) % 340);
+  const w = 92 + (Math.abs(i * 37) % 68);
+  const h = 360 + (Math.abs(i * 83) % 320);
   game.bgPillars.push({
-    x: i * 190 + ((i % 2) * 30),
-    y: -140 + (Math.abs(i * 53) % 240),
-    w, h, depth: 0.14,
-    extrude: 24 + (Math.abs(i * 19) % 22),
-    phase: i * 0.7
+    x: i * 185 + ((i % 2) * 28),
+    y: -160 + (Math.abs(i * 53) % 210),
+    w, h, depth: 0.13,
+    extrude: 24 + (Math.abs(i * 19) % 20),
+    phase: i * 0.7,
+    code: i % 2 === 0 ? CHAMBER_CODES[Math.abs(i) % CHAMBER_CODES.length] : ''
   });
 }
 
-// 2. Floating 3D-beveled white voxel cubes at 2 parallax layers
-for (let i = 0; i < 42; i++) {
-  const layer = i < 24 ? 0 : 1; // 0 = far, 1 = mid
-  const size = layer === 0 ? (42 + (i * 23) % 78) : (26 + (i * 17) % 52);
+for (let i = 0; i < 40; i++) {
+  const layer = i < 24 ? 0 : 1;
+  const size = layer === 0 ? (40 + (i * 23) % 72) : (26 + (i * 17) % 48);
   game.bgCubes.push({
-    x: ((i * 173) % 2200) - 1100,
-    y: ((i * 127) % 1200) - 620,
+    x: ((i * 173) % 2100) - 1050,
+    y: ((i * 127) % 1150) - 580,
     w: size,
-    h: size * (i % 3 === 0 ? 1.45 : 1),
-    d: Math.round(size * 0.32),
-    parallax: layer === 0 ? 0.22 : 0.38,
+    h: size * (i % 3 === 0 ? 1.4 : 1),
+    d: Math.round(size * 0.34),
+    parallax: layer === 0 ? 0.2 : 0.36,
     phase: Math.random() * Math.PI * 2,
-    amp: layer === 0 ? 6 : 12,
-    accent: i % 5 === 0
+    amp: layer === 0 ? 5 : 10,
+    accent: i % 6 === 0
   });
 }
 
-// 3. Crisp floating light motes / micro-voxels
-for (let i = 0; i < 65; i++) {
+for (let i = 0; i < 55; i++) {
   game.dustMotes.push({
-    x: Math.random() * 2000 - 1000,
-    y: Math.random() * 1100 - 550,
-    s: i % 3 === 0 ? 6 : 4,
-    vy: -10 - Math.random() * 18,
+    x: Math.random() * 1900 - 950,
+    y: Math.random() * 1050 - 520,
+    s: i % 3 === 0 ? 5 : 3,
+    vy: -8 - Math.random() * 14,
     phase: Math.random() * Math.PI * 2
   });
 }
 
 // ============================================================================
-// 6. FIGHTER CLASS (Enlarged Hitboxes & Crisp Combat Feel)
+// 6. FIGHTER CLASS
 // ============================================================================
 class Fighter {
   constructor(charId, isAI, x, y) {
@@ -870,30 +1192,38 @@ class Fighter {
 
     this.x = x; this.y = y;
     this.vx = 0; this.vy = 0;
-    this.w = 48; this.h = 78; // Larger proportional character body
+    this.w = 38; this.h = 64;
     this.facing = isAI ? -1 : 1;
 
     this.stocks = 3;
     this.damage = 0;
-    this.ult = 25;
+    this.ult = game.mode === 'practice' ? 100 : 25;
 
     this.grounded = false;
     this.jumpsLeft = 2;
+    this.wallJumpReady = true;
+    this.touchingWall = 0; // -1 left side of stage, +1 right side of stage
     this.dropTimer = 0;
 
-    this.cdPrimary = 0;
-    this.cdSpecial = 0;
-    this.cdMobility = 0;
-    this.cdSmash = 0;
-    this.cdShield = 0;
+    // Cooldowns & Max Cooldowns (for HUD bars)
+    this.cdPrimary = 0; this.maxCdPrimary = 0.2;
+    this.cdSpecial = 0; this.maxCdSpecial = 1.0;
+    this.cdMobility = 0; this.maxCdMobility = 1.2;
+    this.cdSmash = 0; this.maxCdSmash = 0.95;
+    this.cdShield = 0; this.maxCdShield = 1.2;
 
     this.comboCount = 0;
     this.comboTimer = 0;
+    this.dealtCombo = 0;
+    this.dealtComboDmg = 0;
+    this.dealtComboTimer = 0;
+
     this.hitstun = 0;
-    this.invuln = 1.2;
+    this.invuln = 1.1;
     this.superArmor = 0;
     this.shieldTimer = 0;
     this.parryWindow = 0;
+    this.airDodgeTimer = 0;
     this.flashTimer = 0;
     this.attackAnim = 0;
     this.attackType = '';
@@ -904,7 +1234,8 @@ class Fighter {
     this.mirageClone = null;
 
     // Mimic AI state
-    this.mimicCycleTimer = 7.5;
+    const diff = DIFFICULTIES[game.difficulty];
+    this.mimicCycleTimer = diff.mimicCycle;
     this.mimicFormTimer = 0;
     this.mimicWarning = 0;
     this.aiDecisionTimer = 0;
@@ -914,43 +1245,49 @@ class Fighter {
 
   applyStats(id) {
     const def = CHARACTERS.find(c => c.id === id);
+    const aiSpeedMul = this.isAI ? DIFFICULTIES[game.difficulty].speedMul : 1;
     if (def) {
-      this.moveSpeed = def.speed;
+      this.moveSpeed = def.speed * aiSpeedMul;
       this.jumpForce = def.jump;
       this.weight = def.weight;
       this.color = this.isAI ? '#e11d48' : def.color;
     } else {
-      this.moveSpeed = 455;
-      this.jumpForce = 700;
+      this.moveSpeed = 420 * aiSpeedMul;
+      this.jumpForce = 645;
       this.weight = 1.02;
       this.color = '#e11d48';
     }
   }
 
-  getEnemy() { return game.fighters.find(f => f !== this); }
-  addUlt(val) { this.ult = Math.min(100, this.ult + val); }
+  getEnemy() { return game.fighters.find(f => f !== this) || null; }
+
+  addUlt(val) {
+    const mul = this.isAI ? DIFFICULTIES[game.difficulty].ultGainMul : 1;
+    this.ult = Math.min(100, this.ult + val * mul);
+  }
 
   takeHit(dmg, kbX, kbY, attacker, isUnblockable=false) {
     if (this.invuln > 0) return false;
 
     if (this.parryWindow > 0 && !isUnblockable) {
       SFX.parry();
-      game.hitstop = 0.08;
+      game.hitstop = 0.085;
       this.addUlt(18);
-      spawnRing(this.x, this.y, '#0284c7', 90, 0.25);
-      spawnPopup(this.x, this.y - 52, 'PARRY!', '#0284c7');
-      if (attacker && Math.hypot(attacker.x - this.x, attacker.y - this.y) < 195) {
-        attacker.vx = Math.sign(attacker.x - this.x || 1) * 480;
-        attacker.vy = -280;
-        attacker.hitstun = 0.35;
+      spawnRing(this.x, this.y, '#0284c7', 86, 0.25);
+      spawnStarSpark(this.x, this.y, '#38bdf8', 56);
+      spawnPopup(this.x, this.y - 46, 'PARRY!', '#0284c7');
+      if (attacker && Math.hypot(attacker.x - this.x, attacker.y - this.y) < 175) {
+        attacker.vx = Math.sign(attacker.x - this.x || 1) * 440;
+        attacker.vy = -260;
+        attacker.hitstun = 0.38;
       }
       return false;
     }
 
     if (this.shieldTimer > 0 && !isUnblockable) {
-      dmg *= 0.25; kbX *= 0.3; kbY *= 0.3;
+      dmg *= 0.25; kbX *= 0.28; kbY *= 0.28;
       SFX.tone(320, 220, 0.06, 'triangle', 0.1);
-      spawnPopup(this.x, this.y - 46, 'GUARD', '#0369a1');
+      spawnPopup(this.x, this.y - 42, 'GUARD', '#0369a1');
     }
 
     const hasArmor = this.superArmor > 0;
@@ -959,9 +1296,14 @@ class Fighter {
     this.damage = Math.min(999, this.damage + dmg);
     this.flashTimer = 0.12;
     this.addUlt(dmg * 0.45);
-    if (attacker) attacker.addUlt(dmg * 0.7);
+    if (attacker) {
+      attacker.addUlt(dmg * 0.72);
+      attacker.dealtCombo++;
+      attacker.dealtComboDmg += dmg;
+      attacker.dealtComboTimer = 1.9;
+    }
 
-    const pctScale = 1 + (this.damage / 58);
+    const pctScale = 1 + (this.damage / 56);
     const wMod = 1 / this.weight;
     const finalKx = kbX * pctScale * wMod;
     const finalKy = kbY * pctScale * wMod;
@@ -970,64 +1312,82 @@ class Fighter {
     if (!hasArmor) {
       this.vx = finalKx;
       this.vy = finalKy;
-      this.hitstun = Math.min(0.95, 0.1 + kbMag / 1580);
+      this.hitstun = Math.min(0.95, 0.1 + kbMag / 1500);
     } else {
-      spawnPopup(this.x, this.y - 48, 'ARMOR!', '#d97706');
+      spawnPopup(this.x, this.y - 44, 'ARMOR!', '#d97706');
     }
 
-    SFX.hit(kbMag > 540);
-    if (kbMag > 520) {
-      game.hitstop = Math.max(game.hitstop, 0.055);
-      game.shake = Math.max(game.shake, Math.min(20, kbMag / 58));
+    // Smash Ultimate-style Lethal Kill Spark on huge knockback!
+    if (!hasArmor && kbMag > 860 && this.damage >= 85) {
+      SFX.killSpark();
+      game.hitstop = 0.14;
+      game.shake = 24;
+      game.killSparkTimer = 0.22;
+      game.killSparkPos = { x: this.x, y: this.y };
+      spawnStarSpark(this.x, this.y, '#dc2626', 110);
+      spawnRing(this.x, this.y, '#09090b', 150, 0.26);
     } else {
-      game.shake = Math.max(game.shake, 4.5);
+      SFX.hit(kbMag > 480);
+      if (kbMag > 480) {
+        game.hitstop = Math.max(game.hitstop, 0.055);
+        game.shake = Math.max(game.shake, Math.min(18, kbMag / 54));
+        spawnStarSpark(this.x, this.y, attacker ? attacker.color : '#f59e0b', 58);
+      } else {
+        game.shake = Math.max(game.shake, 4);
+      }
     }
 
-    spawnBurst(this.x, this.y, attacker ? attacker.color : '#0f172a', kbMag > 520 ? 20 : 10, 320);
-    spawnPopup(this.x + (Math.random()-0.5)*26, this.y - 42, `+${Math.round(dmg)}%`, dmg >= 14 ? '#ea580c' : '#0f172a');
+    spawnBurst(this.x, this.y, attacker ? attacker.color : '#0f172a', kbMag > 480 ? 22 : 11, 310);
+    spawnPopup(this.x + (Math.random()-0.5)*22, this.y - 36, `+${Math.round(dmg)}%`, dmg >= 14 ? '#dc2626' : '#0f172a');
     return true;
   }
 
   respawn() {
-    this.stocks--;
     SFX.ko();
-    game.shake = 24;
+    game.shake = 22;
     game.hitstop = 0.08;
     game.koBeams.push({
-      x: Math.max(-820, Math.min(820, this.x)),
-      y: Math.max(-520, Math.min(480, this.y)),
+      x: Math.max(-760, Math.min(760, this.x)),
+      y: Math.max(-480, Math.min(440, this.y)),
       color: this.isAI ? '#e11d48' : this.color,
       life: 0.72, maxLife: 0.72
     });
-    spawnBurst(this.x, this.y, this.color, 44, 580);
+    spawnBurst(this.x, this.y, this.color, 44, 540);
+    spawnStarSpark(this.x, this.y, this.color, 130);
 
     this.blitzTag = null;
     this.blitzTagReady = false;
 
-    if (this.stocks <= 0) {
-      endGame(this.isAI);
-      return;
+    if (game.mode === 'versus') {
+      this.stocks--;
+      if (this.stocks <= 0) {
+        game.slowmoTimer = 0.6;
+        setTimeout(() => { if (game.state === 'play') endGame(this.isAI); }, 420);
+        return;
+      }
     }
 
-    this.x = this.isAI ? 190 : -190;
-    this.y = -250;
+    this.x = game.mode === 'practice' ? 0 : (this.isAI ? 170 : -170);
+    this.y = -210;
     this.vx = 0; this.vy = 0;
     this.damage = 0;
     this.hitstun = 0;
-    this.invuln = 2.0;
+    this.invuln = 1.6;
     this.jumpsLeft = 2;
+    this.wallJumpReady = true;
     this.superArmor = 0;
-    spawnRing(this.x, this.y, '#0f172a', 78, 0.35);
+    spawnRing(this.x, this.y, '#0f172a', 72, 0.32);
   }
 }
 
 // ============================================================================
-// 7. SKILLS & ABILITIES (Scaled to Enlarged Stage + All 5 Characters)
+// 7. SKILLS & ABILITIES (Full Practice Mode & Versus Compatibility)
 // ============================================================================
 function getAimAngle(fighter, explicitAim) {
   if (explicitAim !== undefined && explicitAim !== null) return explicitAim;
   if (!fighter.isAI) return Math.atan2(mouse.wy - fighter.y, mouse.wx - fighter.x);
   const tgt = getAITarget(fighter);
+  if (!tgt) return fighter.facing > 0 ? 0 : Math.PI;
   return Math.atan2(tgt.y - fighter.y, tgt.x - fighter.x);
 }
 
@@ -1038,14 +1398,22 @@ function getAITarget(ai) {
 }
 
 function queueMimicEcho(skillType, aimAngle) {
+  if (game.mode !== 'versus') return;
   const mimic = game.fighters.find(f => f.isAI);
   if (!mimic || mimic.stocks <= 0) return;
+  if (Math.random() > DIFFICULTIES[game.difficulty].echoChance) return;
+
   game.echoQueue.push({
     timer: 0.52, skillType, aimAngle,
     charId: game.fighters[0].activeCharId
   });
-  spawnRing(mimic.x, mimic.y, '#e11d48', 72, 0.52);
-  spawnPopup(mimic.x, mimic.y - 60, 'ECHO 0.52s', '#e11d48');
+  spawnRing(mimic.x, mimic.y, '#e11d48', 66, 0.52);
+  spawnPopup(mimic.x, mimic.y - 50, 'ECHO 0.52s', '#e11d48');
+}
+
+function setCd(f, slot, val) {
+  f['cd' + slot] = val;
+  f['maxCd' + slot] = val;
 }
 
 function usePrimary(f, aimOverride=null) {
@@ -1057,68 +1425,71 @@ function usePrimary(f, aimOverride=null) {
   f.attackType = 'primary';
 
   if (id === 'ning') {
-    f.cdPrimary = 0.14;
+    setCd(f, 'Primary', 0.14);
     f.comboCount = (f.comboTimer > 0) ? (f.comboCount + 1) % 3 : 0;
     f.comboTimer = 0.45;
     SFX.slash();
-    const hx = f.x + f.facing * 46;
-    const hy = f.y - 4;
-    spawnSlashVFX(hx, hy, f.facing, f.color, f.comboCount === 2 ? 64 : 46, f.comboCount);
-    f.vx += f.facing * 115;
-    hitTargetsInBox(f, hx, hy, 84, 72,
+    const hx = f.x + f.facing * 42;
+    const hy = f.y - 2;
+    spawnSlashVFX(hx, hy, f.facing, f.color, f.comboCount === 2 ? 58 : 42, f.comboCount);
+    spawnAfterimage(f, 0.14);
+    f.vx += f.facing * 105;
+    hitTargetsInBox(f, hx, hy, 76, 66,
       f.comboCount === 2 ? 7 : 4.5,
-      f.facing * (f.comboCount === 2 ? 290 : 115),
-      f.comboCount === 2 ? -200 : -80
+      f.facing * (f.comboCount === 2 ? 275 : 108),
+      f.comboCount === 2 ? -190 : -75
     );
   }
   else if (id === 'titan') {
-    f.cdPrimary = 0.62;
+    setCd(f, 'Primary', 0.62);
     f.attackAnim = 0.32;
     SFX.heavy();
-    const hx = f.x + f.facing * 64;
+    const hx = f.x + f.facing * 56;
     const hy = f.y + 4;
-    spawnSlashVFX(hx, hy, f.facing, '#ea580c', 82, 9);
-    spawnRing(hx, hy + 24, '#ea580c', 85, 0.25);
-    game.shake = Math.max(game.shake, 8);
-    hitTargetsInBox(f, hx, hy, 114, 92, 16, f.facing * 540, -395);
+    spawnSlashVFX(hx, hy, f.facing, '#ea580c', 74, 9);
+    spawnRing(hx, hy + 20, '#ea580c', 78, 0.26);
+    spawnBurst(hx, hy + 22, '#f97316', 14, 240);
+    game.shake = Math.max(game.shake, 7.5);
+    hitTargetsInBox(f, hx, hy, 102, 82, 16, f.facing * 510, -370);
   }
   else if (id === 'flux') {
-    f.cdPrimary = 0.34;
+    setCd(f, 'Primary', 0.34);
     SFX.gravity();
     game.projectiles.push({
       owner: f, type: 'grav_orb',
-      x: f.x + Math.cos(ang)*32, y: f.y + Math.sin(ang)*32,
-      vx: Math.cos(ang)*640, vy: Math.sin(ang)*640,
-      r: 14, dmg: 8, life: 1.55, color: f.color
+      x: f.x + Math.cos(ang)*28, y: f.y + Math.sin(ang)*28,
+      vx: Math.cos(ang)*600, vy: Math.sin(ang)*600,
+      r: 12, dmg: 8, life: 1.55, color: f.color, trail: []
     });
   }
   else if (id === 'blitz') {
-    f.cdPrimary = 0.44;
+    setCd(f, 'Primary', 0.44);
     SFX.tone(300, 520, 0.08, 'square', 0.1);
     game.projectiles.push({
       owner: f, type: 'bounce_bomb',
-      x: f.x + f.facing * 24, y: f.y - 14,
-      vx: Math.cos(ang) * 540, vy: Math.sin(ang) * 540 - 220,
-      r: 13, dmg: 12, life: 1.65, bounces: 0, color: f.color
+      x: f.x + f.facing * 20, y: f.y - 12,
+      vx: Math.cos(ang) * 500, vy: Math.sin(ang) * 500 - 205,
+      r: 11, dmg: 12, life: 1.65, bounces: 0, color: f.color, trail: []
     });
   }
   else if (id === 'mirage') {
-    f.cdPrimary = 0.32;
+    setCd(f, 'Primary', 0.32);
     f.attackAnim = 0.24;
     SFX.slash();
-    f.vx = f.facing * 620;
+    f.vx = f.facing * 580;
     f.vy *= 0.4;
     spawnAfterimage(f, 0.24);
-    const hx = f.x + f.facing * 62;
-    spawnSlashVFX(hx, f.y, f.facing, f.color, 76, 5);
-    hitTargetsInBox(f, hx, f.y, 118, 56, 10, f.facing * 380, -210);
+    const hx = f.x + f.facing * 54;
+    spawnSlashVFX(hx, f.y, f.facing, f.color, 72, 5);
+    spawnStarSpark(hx + f.facing * 24, f.y, '#f472b6', 34);
+    hitTargetsInBox(f, hx, f.y, 106, 50, 10, f.facing * 350, -195);
   }
   else {
-    f.cdPrimary = 0.34;
+    setCd(f, 'Primary', 0.34);
     SFX.slash();
-    const hx = f.x + f.facing * 50;
-    spawnSlashVFX(hx, f.y, f.facing, '#e11d48', 58, 0);
-    hitTargetsInBox(f, hx, f.y, 88, 68, 8, f.facing * 290, -190);
+    const hx = f.x + f.facing * 44;
+    spawnSlashVFX(hx, f.y, f.facing, '#e11d48', 52, 0);
+    hitTargetsInBox(f, hx, f.y, 78, 62, 8, f.facing * 270, -175);
   }
 }
 
@@ -1133,52 +1504,55 @@ function useSpecial(f, aimOverride=null, isEcho=false) {
   if (!f.isAI && !isEcho) queueMimicEcho('special', ang);
 
   if (id === 'ning') {
-    f.cdSpecial = 0.72;
+    setCd(f, 'Special', 0.72);
     SFX.slash();
     game.projectiles.push({
       owner: f, type: 'sonic_cross',
-      x: f.x + Math.cos(ang)*28, y: f.y + Math.sin(ang)*28,
-      vx: Math.cos(ang)*840, vy: Math.sin(ang)*840,
-      r: 22, dmg: 11, life: 1.25, rot: 0, color: f.color
+      x: f.x + Math.cos(ang)*24, y: f.y + Math.sin(ang)*24,
+      vx: Math.cos(ang)*790, vy: Math.sin(ang)*790,
+      r: 19, dmg: 11, life: 1.25, rot: 0, color: f.color, trail: []
     });
   }
   else if (id === 'titan') {
-    f.cdSpecial = 1.65;
+    setCd(f, 'Special', 1.65);
     f.superArmor = 1.25;
     SFX.heavy();
-    spawnRing(f.x, f.y, '#d97706', 180, 0.32);
-    spawnBurst(f.x, f.y, '#ea580c', 20, 360);
-    hitTargetsInRadius(f, f.x, f.y, 170, 10, 460, -290);
+    spawnRing(f.x, f.y, '#d97706', 165, 0.34);
+    spawnRing(f.x, f.y, '#0f172a', 120, 0.24);
+    spawnBurst(f.x, f.y, '#ea580c', 22, 340);
+    hitTargetsInRadius(f, f.x, f.y, 155, 10, 430, -270);
     for (const p of game.projectiles) {
-      if (p.owner !== f && Math.hypot(p.x - f.x, p.y - f.y) < 180) {
-        p.owner = f; p.vx *= -1.3; p.vy *= -1.3;
+      if (p.owner !== f && Math.hypot(p.x - f.x, p.y - f.y) < 165) {
+        p.owner = f; p.vx *= -1.35; p.vy *= -1.35;
+        spawnStarSpark(p.x, p.y, '#fbbf24', 44);
         spawnPopup(p.x, p.y, 'REFLECT!', '#d97706');
       }
     }
   }
   else if (id === 'flux') {
-    f.cdSpecial = 2.1;
+    setCd(f, 'Special', 2.1);
     SFX.gravity();
-    const dist = Math.min(310, Math.hypot((!f.isAI ? mouse.wx : getAITarget(f).x) - f.x, (!f.isAI ? mouse.wy : getAITarget(f).y) - f.y));
-    const bx = f.x + Math.cos(ang) * (isEcho ? 220 : Math.max(110, dist));
-    const by = f.y + Math.sin(ang) * (isEcho ? 220 : Math.max(110, dist));
+    const tgt = !f.isAI ? { x: mouse.wx, y: mouse.wy } : (getAITarget(f) || { x: 0, y: 0 });
+    const dist = Math.min(280, Math.hypot(tgt.x - f.x, tgt.y - f.y));
+    const bx = f.x + Math.cos(ang) * (isEcho ? 195 : Math.max(95, dist));
+    const by = f.y + Math.sin(ang) * (isEcho ? 195 : Math.max(95, dist));
     game.hazards.push({
       owner: f, type: 'blackhole',
-      x: bx, y: by, r: 190, life: 2.9, maxLife: 2.9, tick: 0,
+      x: bx, y: by, r: 170, life: 2.9, maxLife: 2.9, tick: 0,
       color: f.isAI ? '#e11d48' : '#7c3aed'
     });
   }
   else if (id === 'blitz') {
-    f.cdSpecial = 1.5;
+    setCd(f, 'Special', 1.5);
     SFX.tone(240, 620, 0.12, 'square', 0.12);
     const spreads = [-0.36, 0, 0.36];
     for (const sp of spreads) {
       const a = ang + sp;
       game.projectiles.push({
         owner: f, type: 'mine_proj',
-        x: f.x, y: f.y - 10,
-        vx: Math.cos(a) * 440, vy: Math.sin(a) * 440 - 175,
-        r: 12, dmg: 11, life: 4.5, stuck: false, color: f.color
+        x: f.x, y: f.y - 8,
+        vx: Math.cos(a) * 405, vy: Math.sin(a) * 405 - 165,
+        r: 10, dmg: 11, life: 4.5, stuck: false, color: f.color, trail: []
       });
     }
   }
@@ -1187,18 +1561,20 @@ function useSpecial(f, aimOverride=null, isEcho=false) {
       const c = f.mirageClone;
       const ox = f.x, oy = f.y;
       spawnAfterimage(f, 0.35);
+      spawnLightningLine(ox, oy, c.x, c.y, f.color);
       f.x = c.x; f.y = c.y;
-      f.vx = 0; f.vy = -140;
-      f.invuln = Math.max(f.invuln, 0.25);
-      spawnBurst(ox, oy, f.color, 18, 300);
-      spawnBurst(f.x, f.y, f.color, 22, 340);
-      spawnRing(f.x, f.y, f.color, 92, 0.24);
-      spawnPopup(f.x, f.y - 52, 'SWAP!', f.color);
+      f.vx = 0; f.vy = -130;
+      f.invuln = Math.max(f.invuln, 0.26);
+      spawnBurst(ox, oy, f.color, 18, 280);
+      spawnBurst(f.x, f.y, f.color, 24, 320);
+      spawnRing(f.x, f.y, f.color, 85, 0.25);
+      spawnStarSpark(f.x, f.y, '#f472b6', 54);
+      spawnPopup(f.x, f.y - 46, 'SWAP!', f.color);
       SFX.blink();
-      hitTargetsInRadius(f, ox, oy, 95, 7, 300, -210);
+      hitTargetsInRadius(f, ox, oy, 86, 7, 285, -195);
       c.life = 0;
       f.mirageClone = null;
-      f.cdSpecial = 1.1;
+      setCd(f, 'Special', 1.1);
     } else {
       const clone = {
         owner: f, x: f.x, y: f.y, facing: f.facing,
@@ -1207,20 +1583,20 @@ function useSpecial(f, aimOverride=null, isEcho=false) {
       };
       game.clones.push(clone);
       f.mirageClone = clone;
-      f.cdSpecial = 0.28;
+      setCd(f, 'Special', 0.26);
       SFX.blink();
-      spawnRing(f.x, f.y, f.color, 72, 0.25);
-      spawnPopup(f.x, f.y - 54, 'DECOY', f.color);
+      spawnRing(f.x, f.y, f.color, 64, 0.25);
+      spawnPopup(f.x, f.y - 48, 'DECOY', f.color);
     }
   }
   else {
-    f.cdSpecial = 1.1;
+    setCd(f, 'Special', 1.1);
     SFX.gravity();
     game.projectiles.push({
       owner: f, type: 'grav_orb',
-      x: f.x + Math.cos(ang)*28, y: f.y + Math.sin(ang)*28,
-      vx: Math.cos(ang)*580, vy: Math.sin(ang)*580,
-      r: 15, dmg: 9, life: 1.5, color: '#e11d48'
+      x: f.x + Math.cos(ang)*24, y: f.y + Math.sin(ang)*24,
+      vx: Math.cos(ang)*540, vy: Math.sin(ang)*540,
+      r: 13, dmg: 9, life: 1.5, color: '#e11d48', trail: []
     });
   }
 }
@@ -1234,105 +1610,129 @@ function useMobility(f, aimOverride=null, isEcho=false) {
   if (!f.isAI && !isEcho) queueMimicEcho('mobility', ang);
 
   if (id === 'ning') {
-    f.cdMobility = 1.25;
+    setCd(f, 'Mobility', 1.25);
     SFX.blink();
-    const dist = 265;
+    const dist = 235;
     const sx = f.x, sy = f.y;
     const nx = sx + Math.cos(ang) * dist;
     const ny = sy + Math.sin(ang) * dist;
-    for (let i = 0; i < 4; i++) {
-      const t = i / 4;
+    spawnLightningLine(sx, sy, nx, ny, f.color);
+    for (let i = 0; i < 5; i++) {
+      const t = i / 5;
       game.afterimages.push({
         x: sx + (nx - sx) * t, y: sy + (ny - sy) * t,
         charId: f.activeCharId, facing: f.facing, isMimicStyle: f.isAI,
-        color: f.color, life: 0.35 - t * 0.05, maxLife: 0.35
+        color: f.color, life: 0.34 - t * 0.04, maxLife: 0.34
       });
     }
     f.x = nx; f.y = ny;
-    f.vx = Math.cos(ang) * 210;
-    f.vy = Math.sin(ang) * 210 - 110;
-    f.invuln = Math.max(f.invuln, 0.16);
-    spawnRing(nx, ny, f.color, 72, 0.22);
+    f.vx = Math.cos(ang) * 190;
+    f.vy = Math.sin(ang) * 190 - 95;
+    f.invuln = Math.max(f.invuln, 0.17);
+    spawnRing(nx, ny, f.color, 65, 0.22);
+    spawnStarSpark(nx, ny, f.color, 44);
   }
   else if (id === 'titan') {
-    f.cdMobility = 1.45;
+    setCd(f, 'Mobility', 1.45);
     SFX.heavy();
     const dir = Math.cos(ang) >= 0 ? 1 : -1;
     f.facing = dir;
-    f.vx = dir * 880;
-    f.vy = Math.min(f.vy, -145);
+    f.vx = dir * 820;
+    f.vy = Math.min(f.vy, -130);
     f.superArmor = Math.max(f.superArmor, 0.44);
-    f.attackAnim = 0.35;
+    f.attackAnim = 0.36;
     f.attackType = 'charge';
-    spawnBurst(f.x - dir*28, f.y, '#ea580c', 18, 300);
+    spawnBurst(f.x - dir*24, f.y, '#ea580c', 20, 290);
+    spawnRing(f.x, f.y, '#ea580c', 75, 0.25);
     game.hazards.push({ owner: f, type: 'titan_charge', life: 0.34, hitSet: new Set() });
   }
   else if (id === 'flux') {
-    f.cdMobility = 1.3;
+    setCd(f, 'Mobility', 1.3);
     SFX.gravity();
     const opp = ang + Math.PI;
-    f.vx = Math.cos(opp) * 660;
-    f.vy = Math.sin(opp) * 660 - 250;
+    f.vx = Math.cos(opp) * 610;
+    f.vy = Math.sin(opp) * 610 - 230;
     f.jumpsLeft = Math.max(f.jumpsLeft, 1);
-    spawnRing(f.x, f.y, f.color, 150, 0.28);
-    spawnBurst(f.x, f.y, f.color, 20, 340);
-    hitTargetsInRadius(f, f.x, f.y, 148, 7, 420, -280);
+    spawnRing(f.x, f.y, f.color, 138, 0.28);
+    spawnBurst(f.x, f.y, f.color, 20, 320);
+    hitTargetsInRadius(f, f.x, f.y, 135, 7, 390, -255);
   }
   else if (id === 'blitz') {
-    f.cdMobility = 1.25;
+    setCd(f, 'Mobility', 1.25);
     SFX.boom();
     const opp = ang + Math.PI;
-    f.vx = Math.cos(opp) * 680;
-    f.vy = Math.sin(opp) * 620 - 280;
-    spawnBurst(f.x, f.y + 24, '#ea580c', 18, 280);
+    f.vx = Math.cos(opp) * 620;
+    f.vy = Math.sin(opp) * 570 - 255;
+    spawnBurst(f.x, f.y + 18, '#ea580c', 20, 280);
+    spawnRing(f.x, f.y + 16, '#f97316', 74, 0.22);
     game.projectiles.push({
       owner: f, type: 'bounce_bomb',
-      x: f.x, y: f.y + 16, vx: Math.cos(ang)*110, vy: 70,
-      r: 13, dmg: 13, life: 0.85, bounces: 0, color: f.color
+      x: f.x, y: f.y + 12, vx: Math.cos(ang)*100, vy: 65,
+      r: 11, dmg: 13, life: 0.85, bounces: 0, color: f.color, trail: []
     });
   }
   else if (id === 'mirage') {
-    f.cdMobility = 1.05;
+    setCd(f, 'Mobility', 1.05);
     SFX.blink();
-    f.vx = Math.cos(ang) * 800;
-    f.vy = Math.sin(ang) * 380 - 95;
+    f.vx = Math.cos(ang) * 740;
+    f.vy = Math.sin(ang) * 350 - 85;
     f.invuln = Math.max(f.invuln, 0.28);
-    for (let i = 0; i < 3; i++) spawnAfterimage(f, 0.3);
+    for (let i = 0; i < 4; i++) spawnAfterimage(f, 0.32);
+    spawnRing(f.x, f.y, f.color, 58, 0.22);
   }
   else {
-    f.cdMobility = 1.3;
+    setCd(f, 'Mobility', 1.3);
     SFX.blink();
-    f.vx = Math.cos(ang) * 680;
-    f.vy = Math.sin(ang) * 480 - 160;
+    f.vx = Math.cos(ang) * 620;
+    f.vy = Math.sin(ang) * 440 - 145;
     spawnAfterimage(f, 0.3);
   }
 }
 
 function useHeavySmash(f) {
   if (f.cdSmash > 0 || f.hitstun > 0) return;
-  f.cdSmash = 0.95;
+  setCd(f, 'Smash', 0.95);
   f.attackAnim = 0.26;
   f.attackType = 'smash';
   SFX.heavy();
-  const hx = f.x + f.facing * 36;
-  const hy = f.y - 32;
-  spawnSlashVFX(hx, hy, f.facing, '#d97706', 72, 7);
-  f.vy = Math.min(f.vy, -285);
-  hitTargetsInBox(f, hx, hy, 98, 108, 13, f.facing * 230, -530, true);
+  const hx = f.x + f.facing * 32;
+  const hy = f.y - 26;
+  spawnSlashVFX(hx, hy, f.facing, '#d97706', 66, 7);
+  spawnStarSpark(hx, hy - 18, '#f59e0b', 46);
+  f.vy = Math.min(f.vy, -260);
+  hitTargetsInBox(f, hx, hy, 88, 96, 13, f.facing * 215, -490, true);
 }
 
-function useShield(f) {
+// Shield / Perfect Parry on ground, Directional Air-Dodge in mid-air!
+function useShieldOrAirDodge(f) {
   if (f.cdShield > 0 || f.hitstun > 0) return;
-  f.cdShield = 1.2;
-  f.shieldTimer = 0.45;
-  f.parryWindow = 0.16;
-  SFX.tone(480, 720, 0.07, 'sine', 0.08);
-  spawnRing(f.x, f.y, '#0284c7', 62, 0.22);
+  setCd(f, 'Shield', 1.15);
+  if (!f.grounded) {
+    // Directional Air Dodge!
+    const ang = getAimAngle(f);
+    f.vx = Math.cos(ang) * 420;
+    f.vy = Math.sin(ang) * 340 - 60;
+    f.invuln = Math.max(f.invuln, 0.26);
+    f.airDodgeTimer = 0.26;
+    SFX.blink();
+    spawnAfterimage(f, 0.28);
+    spawnRing(f.x, f.y, '#0284c7', 58, 0.22);
+    spawnPopup(f.x, f.y - 42, 'AIR DODGE', '#0284c7');
+  } else {
+    f.shieldTimer = 0.45;
+    f.parryWindow = 0.16;
+    SFX.tone(480, 720, 0.07, 'sine', 0.08);
+    spawnRing(f.x, f.y, '#0284c7', 54, 0.22);
+  }
 }
 
 // ============================================================================
-// 8. ULTIMATES (X KEY)
+// 8. ULTIMATES (X KEY) + DRAMATIC CUT-IN BANNER
 // ============================================================================
+function triggerUltCutin(name, sub, color) {
+  game.ultCutin = { name, sub, color, timer: 0.75, maxTimer: 0.75 };
+}
+
 function useUltimate(f) {
   if (f.activeCharId === 'blitz' && f.blitzTagReady && f.blitzTag) {
     detonateBlitzTag(f);
@@ -1342,6 +1742,7 @@ function useUltimate(f) {
   if (f.ult < 100 || f.hitstun > 0.25) return;
   const id = f.activeCharId;
   const enemy = f.isAI ? getAITarget(f) : f.getEnemy();
+  const fallbackTarget = { x: !f.isAI ? mouse.wx : 0, y: !f.isAI ? mouse.wy : 40 };
 
   if (id === 'flux') {
     f.ult = 0;
@@ -1360,54 +1761,56 @@ function useUltimate(f) {
   if (id === 'blitz') {
     f.ult = 0;
     SFX.ult();
+    triggerUltCutin('死亡引信 · KILL SWITCH', '觸碰標記目標，再按 [X] 引爆', '#ea580c');
     const ang = getAimAngle(f);
-    spawnPopup(f.x, f.y - 60, '死亡引信發射! 再按X引爆', '#d97706');
     game.projectiles.push({
       owner: f, type: 'blitz_tag_shot',
-      x: f.x + Math.cos(ang)*28, y: f.y + Math.sin(ang)*28,
-      vx: Math.cos(ang)*940, vy: Math.sin(ang)*940,
-      r: 17, life: 1.4, color: '#ea580c'
+      x: f.x + Math.cos(ang)*24, y: f.y + Math.sin(ang)*24,
+      vx: Math.cos(ang)*880, vy: Math.sin(ang)*880,
+      r: 15, life: 1.4, color: '#ea580c', trail: []
     });
     return;
   }
 
   f.ult = 0;
   SFX.ult();
-  game.hitstop = 0.12;
+  game.hitstop = 0.14;
   game.shake = 16;
 
   if (id === 'ning') {
-    spawnPopup(f.x, f.y - 62, '極速千影斬!', '#0284c7');
+    triggerUltCutin('極速千影斬 · SONIC OMNISLASH', '音速殘影連續快攻', '#0284c7');
     f.invuln = 0.95;
     game.hazards.push({
-      owner: f, type: 'ning_ult', target: enemy,
-      hitsLeft: 7, tick: 0.02, life: 1.1
+      owner: f, type: 'ning_ult', target: enemy || fallbackTarget,
+      hitsLeft: 7, tick: 0.02, life: 1.15
     });
   }
   else if (id === 'titan') {
-    spawnPopup(f.x, f.y - 64, '滅世地裂重轟!!', '#ea580c');
-    f.invuln = 0.85;
-    f.vy = -610;
+    triggerUltCutin('滅世地裂重轟 · TECTONIC SHATTER', '碎裂地面連環岩漿衝擊', '#ea580c');
+    f.invuln = 0.9;
+    f.vy = -570;
     f.vx = 0;
     game.hazards.push({
       owner: f, type: 'titan_ult_slam', phase: 0, timer: 0.28, life: 2.2
     });
   }
   else if (id === 'mirage') {
-    spawnPopup(f.x, f.y - 62, '鏡界幻殺陣!', '#db2777');
-    f.invuln = 0.9;
-    const cx = enemy.x, cy = enemy.y;
+    triggerUltCutin('鏡界幻殺陣 · MIRROR EXECUTION', '四面幻影同步貫穿', '#db2777');
+    f.invuln = 0.95;
+    const tgt = enemy || fallbackTarget;
+    const cx = tgt.x, cy = tgt.y;
     const angles = [0, Math.PI/2, Math.PI, Math.PI*1.5];
-    const anchors = angles.map(a => ({ x: cx + Math.cos(a)*210, y: cy + Math.sin(a)*165 }));
+    const anchors = angles.map(a => ({ x: cx + Math.cos(a)*185, y: cy + Math.sin(a)*145 }));
     game.hazards.push({
       owner: f, type: 'mirage_ult', cx, cy, anchors,
-      timer: 0.42, struck: false, life: 0.9
+      timer: 0.42, struck: false, life: 0.92
     });
   }
   else {
-    spawnPopup(f.x, f.y - 62, '暗影裂空!', '#e11d48');
-    spawnRing(f.x, f.y, '#e11d48', 280, 0.5);
-    hitTargetsInRadius(f, f.x, f.y, 265, 22, 600, -490, true);
+    triggerUltCutin('暗影裂空 · VOID COLLAPSE', 'SHADOW MIMIC 釋放深淵脈衝', '#e11d48');
+    spawnRing(f.x, f.y, '#e11d48', 260, 0.5);
+    spawnStarSpark(f.x, f.y, '#e11d48', 130);
+    hitTargetsInRadius(f, f.x, f.y, 240, 22, 560, -450, true);
   }
 }
 
@@ -1418,18 +1821,18 @@ function executeFluxUlt(f, choice) {
 
   if (choice === 1) {
     game.antiGravTimer = 6.0;
-    spawnPopup(0, -170, '磁場改寫：反轉重力領域!', '#7c3aed');
-    spawnRing(0, 0, '#7c3aed', 580, 0.6);
-    game.hazards.push({ owner: f, type: 'flux_lightning_storm', life: 5.5, tick: 0.65 });
+    triggerUltCutin('反轉重力領域 · ZERO-G INVERSION', '全場重力反轉 + 磁力落雷', '#7c3aed');
+    spawnRing(0, 0, '#7c3aed', 540, 0.6);
+    game.hazards.push({ owner: f, type: 'flux_lightning_storm', life: 5.5, tick: 0.6 });
   } else if (choice === 2) {
-    spawnPopup(0, -170, '磁場改寫：超新星奇點坍縮!', '#9333ea');
+    triggerUltCutin('超新星奇點坍縮 · SINGULARITY NOVA', '全域重力吞噬 → 超新星爆破', '#9333ea');
     game.hazards.push({
-      owner: f, type: 'flux_supernova', x: 0, y: -25, r: 410,
+      owner: f, type: 'flux_supernova', x: 0, y: -20, r: 380,
       life: 2.3, maxLife: 2.3, tick: 0
     });
   } else {
-    spawnPopup(0, -170, '磁場改寫：極性磁暴過載!', '#0284c7');
-    for (const p of game.projectiles) { p.owner = f; p.vx *= -1.4; p.vy *= -1.4; }
+    triggerUltCutin('極性磁暴過載 · MAGNETIC RAILGUN', '5 連追蹤電磁軌道砲', '#0284c7');
+    for (const p of game.projectiles) { p.owner = f; p.vx *= -1.45; p.vy *= -1.45; }
     game.hazards.push({
       owner: f, type: 'flux_rail_barrage', target: enemy,
       shotsLeft: 5, tick: 0.05, life: 2.6
@@ -1442,18 +1845,20 @@ function detonateBlitzTag(f) {
   const x = tag.type === 'fighter' ? tag.target.x : tag.x;
   const y = tag.type === 'fighter' ? tag.target.y : tag.y;
   SFX.boom(); SFX.ko();
-  game.shake = 26; game.hitstop = 0.1;
-  spawnRing(x, y, '#ea580c', 265, 0.45);
-  spawnRing(x, y, '#dc2626', 180, 0.35);
-  spawnBurst(x, y, '#f97316', 48, 580);
-  spawnPopup(x, y - 55, 'BOOM!!', '#dc2626');
-  hitTargetsInRadius(f, x, y, 240, 28, 720, -560, true);
+  game.shake = 26; game.hitstop = 0.12;
+  spawnRing(x, y, '#ea580c', 240, 0.45);
+  spawnRing(x, y, '#0f172a', 170, 0.35);
+  spawnStarSpark(x, y, '#facc15', 140);
+  spawnSmokeExplosion(x, y, 24);
+  spawnBurst(x, y, '#f97316', 44, 540);
+  spawnPopup(x, y - 50, 'DETONATE!!', '#dc2626');
+  hitTargetsInRadius(f, x, y, 220, 28, 690, -520, true);
   f.blitzTag = null;
   f.blitzTagReady = false;
 }
 
 // ============================================================================
-// 9. COMBAT HELPERS & HIGH-CONTRAST VFX SPAWNERS
+// 9. COMBAT HELPERS & COOL VFX SPAWNERS
 // ============================================================================
 function hitTargetsInBox(attacker, cx, cy, w, h, dmg, kx, ky, unblockable=false) {
   for (const tgt of game.fighters) {
@@ -1464,9 +1869,9 @@ function hitTargetsInBox(attacker, cx, cy, w, h, dmg, kx, ky, unblockable=false)
   }
   for (const c of game.clones) {
     if (c.owner === attacker) continue;
-    if (Math.abs(c.x - cx) < (w + 48) * 0.5 && Math.abs(c.y - cy) < (h + 78) * 0.5) {
+    if (Math.abs(c.x - cx) < (w + 38) * 0.5 && Math.abs(c.y - cy) < (h + 64) * 0.5) {
       spawnBurst(c.x, c.y, '#db2777', 16, 260);
-      spawnPopup(c.x, c.y - 46, 'FAKE!', '#db2777');
+      spawnPopup(c.x, c.y - 40, 'FAKE!', '#db2777');
       c.life = 0;
     }
   }
@@ -1477,7 +1882,7 @@ function hitTargetsInRadius(attacker, cx, cy, r, dmg, kbForce, liftY, unblockabl
     if (tgt === attacker) continue;
     const dx = tgt.x - cx, dy = tgt.y - cy;
     const d = Math.hypot(dx, dy);
-    if (d <= r + 28) {
+    if (d <= r + 24) {
       const ang = Math.atan2(dy, dx || attacker.facing);
       tgt.takeHit(dmg, Math.cos(ang) * kbForce, Math.sin(ang) * kbForce * 0.5 + liftY, attacker, unblockable);
     }
@@ -1490,77 +1895,116 @@ function spawnBurst(x, y, color, count=14, speed=300) {
     const s = (0.25 + Math.random() * 0.85) * speed;
     game.particles.push({
       type: 'px', x, y, vx: Math.cos(a)*s, vy: Math.sin(a)*s,
-      size: Math.random() < 0.5 ? 6 : 10,
-      color: i % 4 === 0 ? '#0f172a' : color,
-      life: 0.25 + Math.random() * 0.35, maxLife: 0.6
+      size: Math.random() < 0.5 ? 5 : 8,
+      color: i % 4 === 0 ? '#0f172a' : (i % 5 === 0 ? '#ffffff' : color),
+      life: 0.22 + Math.random() * 0.34, maxLife: 0.56
     });
   }
 }
 
+function spawnSmokeExplosion(x, y, count=14) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = 40 + Math.random() * 180;
+    game.particles.push({
+      type: 'smoke', x: x + (Math.random()-0.5)*20, y: y + (Math.random()-0.5)*20,
+      vx: Math.cos(a)*s, vy: Math.sin(a)*s - 35,
+      size: 14 + Math.random() * 18,
+      color: i % 3 === 0 ? '#334155' : (i % 2 === 0 ? '#64748b' : '#f97316'),
+      life: 0.32 + Math.random() * 0.28, maxLife: 0.6
+    });
+  }
+}
+
+function spawnStarSpark(x, y, color, size=48) {
+  game.particles.push({ type: 'star', x, y, color, size, life: 0.16, maxLife: 0.16 });
+}
+
+function spawnLightningLine(x1, y1, x2, y2, color) {
+  const pts = [{ x: x1, y: y1 }];
+  const segs = 6;
+  for (let i = 1; i < segs; i++) {
+    const t = i / segs;
+    pts.push({
+      x: x1 + (x2 - x1) * t + (Math.random() - 0.5) * 26,
+      y: y1 + (y2 - y1) * t + (Math.random() - 0.5) * 26
+    });
+  }
+  pts.push({ x: x2, y: y2 });
+  game.particles.push({ type: 'bolt', pts, color, life: 0.2, maxLife: 0.2 });
+}
+
 function spawnRing(x, y, color, maxR, life=0.3) {
-  game.particles.push({ type: 'ring', x, y, r: 10, maxR, color, life, maxLife: life });
+  game.particles.push({ type: 'ring', x, y, r: 8, maxR, color, life, maxLife: life });
 }
 
 function spawnSlashVFX(x, y, facing, color, size, style=0) {
-  game.particles.push({ type: 'slash', x, y, facing, color, size, style, life: 0.16, maxLife: 0.16 });
+  game.particles.push({ type: 'slash', x, y, facing, color, size, style, life: 0.17, maxLife: 0.17 });
 }
 
 function spawnAfterimage(f, life=0.3) {
   game.afterimages.push({
     x: f.x, y: f.y, charId: f.activeCharId, facing: f.facing,
+    pose: f.grounded ? 'run' : 'air',
     isMimicStyle: f.isAI, color: f.color, life, maxLife: life
   });
 }
 
 function spawnPopup(x, y, text, color='#0f172a') {
-  game.popups.push({ x, y, text, color, vy: -64, life: 0.9, maxLife: 0.9 });
+  game.popups.push({ x, y, text, color, vy: -58, life: 0.85, maxLife: 0.85 });
 }
 
-function explodeBomb(owner, x, y, r=118, dmg=13, kb=510) {
+function explodeBomb(owner, x, y, r=108, dmg=13, kb=480) {
   SFX.boom();
-  game.shake = Math.max(game.shake, 12);
+  game.shake = Math.max(game.shake, 11);
   spawnRing(x, y, '#ea580c', r, 0.26);
-  spawnRing(x, y, '#0f172a', r * 0.62, 0.18);
-  spawnBurst(x, y, '#f97316', 24, 380);
-  hitTargetsInRadius(owner, x, y, r, dmg, kb, -340);
+  spawnRing(x, y, '#0f172a', r * 0.6, 0.18);
+  spawnStarSpark(x, y, '#facc15', 75);
+  spawnSmokeExplosion(x, y, 12);
+  spawnBurst(x, y, '#f97316', 20, 350);
+  hitTargetsInRadius(owner, x, y, r, dmg, kb, -320);
 }
 
 // ============================================================================
-// 10. SHADOW MIMIC AI BRAIN
+// 10. SHADOW MIMIC AI BRAIN (Difficulty-Driven!)
 // ============================================================================
 function updateMimicAI(ai, dt) {
   const player = game.fighters[0];
+  if (!player) return;
+  const diff = DIFFICULTIES[game.difficulty];
 
+  // Periodic Mimic Transformation
   if (ai.mimicFormTimer > 0) {
     ai.mimicFormTimer -= dt;
     if (ai.mimicFormTimer <= 0) {
       ai.activeCharId = 'shadow';
       ai.applyStats('shadow');
-      ai.mimicCycleTimer = 7.5;
+      ai.mimicCycleTimer = diff.mimicCycle;
       SFX.mimic();
-      spawnBurst(ai.x, ai.y, '#0f172a', 22, 300);
-      spawnPopup(ai.x, ai.y - 60, 'MIMIC 解除', '#7c3aed');
+      spawnBurst(ai.x, ai.y, '#0f172a', 20, 280);
+      spawnPopup(ai.x, ai.y - 50, 'MIMIC 解除', '#6d28d9');
     }
   } else {
     ai.mimicCycleTimer -= dt;
-    if (ai.mimicCycleTimer <= 1.2 && ai.mimicWarning <= 0) {
-      ai.mimicWarning = 1.2;
-      spawnPopup(ai.x, ai.y - 60, '擬態同步中...', '#e11d48');
+    if (ai.mimicCycleTimer <= 1.1 && ai.mimicWarning <= 0) {
+      ai.mimicWarning = 1.1;
+      spawnPopup(ai.x, ai.y - 50, '擬態同步中...', '#e11d48');
     }
     if (ai.mimicCycleTimer <= 0) {
       ai.activeCharId = player.activeCharId;
       ai.applyStats(ai.activeCharId);
-      ai.mimicFormTimer = 11.0;
+      ai.mimicFormTimer = diff.mimicDuration;
       ai.mimicWarning = 0;
       SFX.mimic();
-      spawnRing(ai.x, ai.y, '#e11d48', 140, 0.4);
-      spawnBurst(ai.x, ai.y, '#e11d48', 30, 380);
-      spawnPopup(ai.x, ai.y - 64, `MIMIC: ${player.activeCharId.toUpperCase()}!`, '#e11d48');
+      spawnRing(ai.x, ai.y, '#e11d48', 125, 0.4);
+      spawnStarSpark(ai.x, ai.y, '#e11d48', 75);
+      spawnBurst(ai.x, ai.y, '#e11d48', 28, 360);
+      spawnPopup(ai.x, ai.y - 54, `MIMIC: ${player.activeCharId.toUpperCase()}!`, '#e11d48');
     }
   }
   if (ai.mimicWarning > 0) ai.mimicWarning -= dt;
 
-  // 0.52s delayed echo execution
+  // 0.52s delayed echo queue
   for (let i = game.echoQueue.length - 1; i >= 0; i--) {
     const e = game.echoQueue[i];
     e.timer -= dt;
@@ -1577,67 +2021,83 @@ function updateMimicAI(ai, dt) {
   if (ai.hitstun > 0) return;
 
   // Stage Recovery
-  const offLeft = ai.x < STAGE.main.x - 18;
-  const offRight = ai.x > STAGE.main.x + STAGE.main.w + 18;
+  const offLeft = ai.x < STAGE.main.x - 16;
+  const offRight = ai.x > STAGE.main.x + STAGE.main.w + 16;
   const lowBelow = ai.y > STAGE.main.y - 10;
 
   if (offLeft || offRight || lowBelow) {
     ai.aiMoveDir = ai.x < 0 ? 1 : -1;
     ai.aiDrop = false;
-    if (ai.vy > 45 && ai.jumpsLeft > 0) {
+    if (ai.vy > 45 && (ai.jumpsLeft > 0 || ai.touchingWall !== 0)) {
       performJump(ai);
-    } else if (ai.y > 170 && ai.cdMobility <= 0) {
-      const recAng = Math.atan2(STAGE.main.y - 130 - ai.y, -ai.x);
+    } else if (ai.y > 155 && ai.cdMobility <= 0) {
+      const recAng = Math.atan2(STAGE.main.y - 115 - ai.y, -ai.x);
       useMobility(ai, recAng);
     }
     return;
   }
 
   const tgt = getAITarget(ai);
+  if (!tgt) return;
   const dx = tgt.x - ai.x;
   const dy = tgt.y - ai.y;
   const dist = Math.hypot(dx, dy);
 
   ai.aiDecisionTimer -= dt;
   if (ai.aiDecisionTimer <= 0) {
-    ai.aiDecisionTimer = 0.14 + Math.random() * 0.14;
+    ai.aiDecisionTimer = diff.decisionMin + Math.random() * diff.decisionRand;
     ai.aiDrop = false;
 
-    const preferredDist = (ai.activeCharId === 'flux' || ai.activeCharId === 'blitz') ? 240 : 76;
+    const preferredDist = (ai.activeCharId === 'flux' || ai.activeCharId === 'blitz') ? 215 : 64;
     if (Math.abs(dx) > preferredDist) ai.aiMoveDir = Math.sign(dx);
-    else if (Math.abs(dx) < preferredDist - 70) ai.aiMoveDir = -Math.sign(dx);
+    else if (Math.abs(dx) < preferredDist - 60) ai.aiMoveDir = -Math.sign(dx);
     else ai.aiMoveDir = 0;
 
-    if (dy < -80 && ai.jumpsLeft > 0 && Math.random() < 0.65) performJump(ai);
-    if (dy > 90 && ai.grounded && ai.y < STAGE.main.y - 25) ai.aiDrop = true;
+    if (dy < -72 && ai.jumpsLeft > 0 && Math.random() < 0.7) performJump(ai);
+    if (dy > 80 && ai.grounded && ai.y < STAGE.main.y - 20) ai.aiDrop = true;
   }
 
-  if (ai.ult >= 100 && dist < 410 && Math.random() < 0.06) {
+  // Combat triggers scaled by selected difficulty!
+  if (ai.ult >= 100 && dist < 390 && Math.random() < diff.ultProb) {
     useUltimate(ai);
     return;
   }
   if (ai.activeCharId === 'blitz' && ai.blitzTagReady && ai.blitzTag) {
     const tx = ai.blitzTag.type === 'fighter' ? ai.blitzTag.target.x : ai.blitzTag.x;
     const ty = ai.blitzTag.type === 'fighter' ? ai.blitzTag.target.y : ai.blitzTag.y;
-    if (Math.hypot(player.x - tx, player.y - ty) < 200) detonateBlitzTag(ai);
+    if (Math.hypot(player.x - tx, player.y - ty) < 185) detonateBlitzTag(ai);
   }
 
-  if (dist < 108 && ai.cdPrimary <= 0 && Math.random() < 0.18) {
+  if (dist < 96 && ai.cdPrimary <= 0 && Math.random() < diff.atkProb) {
     usePrimary(ai);
-  } else if (dist < 95 && player.damage > 75 && ai.cdSmash <= 0 && Math.random() < 0.06) {
+  } else if (dist < 85 && player.damage > 70 && ai.cdSmash <= 0 && Math.random() < diff.smashProb) {
     useHeavySmash(ai);
-  } else if (dist > 115 && dist < 420 && ai.cdSpecial <= 0 && Math.random() < 0.04) {
+  } else if (dist > 105 && dist < 390 && ai.cdSpecial <= 0 && Math.random() < diff.specProb) {
     useSpecial(ai);
-  } else if (dist < 115 && ai.cdShield <= 0 && player.attackAnim > 0 && Math.random() < 0.05) {
-    useShield(ai);
+  } else if (dist < 105 && ai.cdShield <= 0 && player.attackAnim > 0 && Math.random() < diff.shieldProb) {
+    useShieldOrAirDodge(ai);
   }
 }
 
 // ============================================================================
-// 11. PHYSICS & UPDATE LOOP
+// 11. PHYSICS, WALL-JUMP & UPDATE LOOP
 // ============================================================================
 function performJump(f) {
-  if (f.jumpsLeft <= 0 || f.hitstun > 0) return;
+  if (f.hitstun > 0) return;
+
+  // Wall Jump off main stage vertical ledges!
+  if (!f.grounded && f.touchingWall !== 0 && f.wallJumpReady) {
+    f.vy = -f.jumpForce * 0.96;
+    f.vx = f.touchingWall * 360;
+    f.facing = f.touchingWall;
+    f.wallJumpReady = false;
+    SFX.wallJump();
+    spawnBurst(f.x - f.touchingWall * 18, f.y, '#0284c7', 10, 190);
+    spawnPopup(f.x, f.y - 36, 'WALL JUMP!', '#0284c7');
+    return;
+  }
+
+  if (f.jumpsLeft <= 0) return;
   f.vy = -f.jumpForce * (game.gravityMul < 0 ? -0.6 : 1);
   f.jumpsLeft--;
   f.grounded = false;
@@ -1652,16 +2112,19 @@ function updateFighterPhysics(f, dt) {
   f.cdSmash = Math.max(0, f.cdSmash - dt);
   f.cdShield = Math.max(0, f.cdShield - dt);
   f.comboTimer = Math.max(0, f.comboTimer - dt);
+  f.dealtComboTimer = Math.max(0, f.dealtComboTimer - dt);
+  if (f.dealtComboTimer <= 0) { f.dealtCombo = 0; f.dealtComboDmg = 0; }
   f.hitstun = Math.max(0, f.hitstun - dt);
   f.invuln = Math.max(0, f.invuln - dt);
   f.superArmor = Math.max(0, f.superArmor - dt);
   f.shieldTimer = Math.max(0, f.shieldTimer - dt);
   f.parryWindow = Math.max(0, f.parryWindow - dt);
+  f.airDodgeTimer = Math.max(0, f.airDodgeTimer - dt);
   f.flashTimer = Math.max(0, f.flashTimer - dt);
   f.attackAnim = Math.max(0, f.attackAnim - dt);
   f.dropTimer = Math.max(0, f.dropTimer - dt);
 
-  f.addUlt(dt * 2.4);
+  f.addUlt(dt * (game.mode === 'practice' ? 14 : 2.5));
 
   let moveDir = 0;
   let fastFall = false;
@@ -1674,57 +2137,61 @@ function updateFighterPhysics(f, dt) {
     if (f.aiDrop) f.dropTimer = 0.22;
   }
 
-  if (f.hitstun <= 0) {
-    const accel = f.grounded ? 3000 : 1700;
+  if (f.hitstun <= 0 && f.airDodgeTimer <= 0) {
+    const accel = f.grounded ? 2800 : 1600;
     const targetVx = moveDir * f.moveSpeed;
     if (moveDir !== 0) {
       f.facing = moveDir;
-      f.runTimer += dt * 11;
+      f.runTimer += dt * 11.5;
       f.vx += Math.max(-accel * dt, Math.min(accel * dt, targetVx - f.vx));
     } else {
-      const fric = f.grounded ? 2400 : 480;
+      const fric = f.grounded ? 2250 : 450;
       if (Math.abs(f.vx) <= fric * dt) f.vx = 0;
       else f.vx -= Math.sign(f.vx) * fric * dt;
     }
-  } else {
-    if (Math.hypot(f.vx, f.vy) > 400 && Math.random() < 0.6) {
+  } else if (f.hitstun > 0) {
+    if (Math.hypot(f.vx, f.vy) > 380 && Math.random() < 0.65) {
       game.particles.push({
-        type: 'px', x: f.x, y: f.y, vx: (Math.random()-0.5)*36, vy: (Math.random()-0.5)*36,
-        size: 9, color: f.damage > 80 ? '#ea580c' : '#64748b', life: 0.25, maxLife: 0.25
+        type: 'smoke', x: f.x, y: f.y, vx: (Math.random()-0.5)*36, vy: (Math.random()-0.5)*36,
+        size: 11, color: f.damage > 85 ? '#ea580c' : '#64748b', life: 0.28, maxLife: 0.28
       });
     }
     f.vx *= (1 - 1.1 * dt);
   }
 
   let grav = BASE_GRAVITY * game.gravityMul;
-  if (fastFall && f.vy > 0 && game.gravityMul > 0) grav *= 1.6;
+  if (fastFall && f.vy > 0 && game.gravityMul > 0) grav *= 1.62;
   f.vy += grav * dt;
-  f.vy = Math.max(-1220, Math.min(1220, f.vy));
+  f.vy = Math.max(-1150, Math.min(1150, f.vy));
 
   const prevBottom = f.y + f.h / 2;
   f.x += f.vx * dt;
   f.y += f.vy * dt;
   f.grounded = false;
+  f.touchingWall = 0;
 
   const m = STAGE.main;
   const halfW = f.w / 2, halfH = f.h / 2;
   if (f.x + halfW > m.x && f.x - halfW < m.x + m.w) {
     if (prevBottom <= m.y + 12 && f.y + halfH >= m.y && f.vy >= 0) {
-      f.y = m.y - halfH; f.vy = 0; f.grounded = true; f.jumpsLeft = 2;
+      f.y = m.y - halfH; f.vy = 0; f.grounded = true; f.jumpsLeft = 2; f.wallJumpReady = true;
     } else if (f.y - halfH < m.y + m.h && f.y + halfH > m.y + m.h && f.vy < 0) {
       f.y = m.y + m.h + halfH; f.vy = Math.abs(f.vy) * 0.4;
     }
   }
-  if (f.y + halfH > m.y + 10 && f.y - halfH < m.y + m.h - 4) {
-    if (f.x + halfW > m.x && f.x < m.x) { f.x = m.x - halfW; f.vx = Math.min(0, f.vx); }
-    else if (f.x - halfW < m.x + m.w && f.x > m.x + m.w) { f.x = m.x + m.w + halfW; f.vx = Math.max(0, f.vx); }
+  if (f.y + halfH > m.y + 8 && f.y - halfH < m.y + m.h + 10) {
+    if (f.x + halfW >= m.x - 4 && f.x < m.x) {
+      f.x = Math.min(f.x, m.x - halfW); f.vx = Math.min(0, f.vx); f.touchingWall = -1;
+    } else if (f.x - halfW <= m.x + m.w + 4 && f.x > m.x + m.w) {
+      f.x = Math.max(f.x, m.x + m.w + halfW); f.vx = Math.max(0, f.vx); f.touchingWall = 1;
+    }
   }
 
   if (f.dropTimer <= 0 && f.vy >= 0 && game.gravityMul > 0) {
     for (const p of STAGE.platforms) {
       if (f.x + halfW * 0.6 > p.x && f.x - halfW * 0.6 < p.x + p.w) {
         if (prevBottom <= p.y + 10 && f.y + halfH >= p.y) {
-          f.y = p.y - halfH; f.vy = 0; f.grounded = true; f.jumpsLeft = 2;
+          f.y = p.y - halfH; f.vy = 0; f.grounded = true; f.jumpsLeft = 2; f.wallJumpReady = true;
         }
       }
     }
@@ -1740,18 +2207,19 @@ function updateProjectiles(dt) {
   for (let i = game.projectiles.length - 1; i >= 0; i--) {
     const p = game.projectiles[i];
     p.life -= dt;
+    if (p.trail) {
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > 7) p.trail.shift();
+    }
+
     if (p.life <= 0) {
       if (p.type === 'bounce_bomb' || p.type === 'mine_proj') explodeBomb(p.owner, p.x, p.y);
       game.projectiles.splice(i, 1);
       continue;
     }
 
-    if (p.type === 'sonic_cross') {
-      p.rot += dt * 22; p.x += p.vx * dt; p.y += p.vy * dt;
-    }
-    else if (p.type === 'grav_orb' || p.type === 'blitz_tag_shot') {
-      p.x += p.vx * dt; p.y += p.vy * dt;
-    }
+    if (p.type === 'sonic_cross') { p.rot += dt * 24; p.x += p.vx * dt; p.y += p.vy * dt; }
+    else if (p.type === 'grav_orb' || p.type === 'blitz_tag_shot') { p.x += p.vx * dt; p.y += p.vy * dt; }
     else if (p.type === 'bounce_bomb') {
       p.vy += BASE_GRAVITY * 0.85 * game.gravityMul * dt;
       const py = p.y;
@@ -1780,12 +2248,12 @@ function updateProjectiles(dt) {
     if (p.type === 'blitz_tag_shot') {
       const m = STAGE.main;
       const hitSurf = (p.x > m.x && p.x < m.x + m.w && p.y > m.y && p.y < m.y + m.h) ||
-        STAGE.platforms.some(s => p.x > s.x && p.x < s.x + s.w && Math.abs(p.y - s.y) < 15);
+        STAGE.platforms.some(s => p.x > s.x && p.x < s.x + s.w && Math.abs(p.y - s.y) < 14);
       if (hitSurf) {
         p.owner.blitzTag = { type: 'point', x: p.x, y: p.y };
         p.owner.blitzTagReady = true;
-        spawnRing(p.x, p.y, '#ea580c', 55, 0.3);
-        spawnPopup(p.x, p.y - 32, '已標記! 按X引爆', '#ea580c');
+        spawnRing(p.x, p.y, '#ea580c', 52, 0.3);
+        spawnPopup(p.x, p.y - 28, '已標記! 按X引爆', '#ea580c');
         SFX.parry();
         game.projectiles.splice(i, 1);
         continue;
@@ -1795,22 +2263,22 @@ function updateProjectiles(dt) {
     let removed = false;
     for (const f of game.fighters) {
       if (f === p.owner) continue;
-      if (Math.hypot(f.x - p.x, f.y - p.y) < p.r + 30) {
+      if (Math.hypot(f.x - p.x, f.y - p.y) < p.r + 26) {
         if (p.type === 'blitz_tag_shot') {
           p.owner.blitzTag = { type: 'fighter', target: f };
           p.owner.blitzTagReady = true;
-          f.takeHit(6, Math.sign(p.vx)*140, -120, p.owner);
-          spawnRing(f.x, f.y, '#ea580c', 75, 0.35);
-          spawnPopup(f.x, f.y - 54, '目標已標記! 按X引爆', '#ea580c');
+          f.takeHit(6, Math.sign(p.vx)*130, -110, p.owner);
+          spawnRing(f.x, f.y, '#ea580c', 68, 0.35);
+          spawnPopup(f.x, f.y - 46, '目標已標記! 按X引爆', '#ea580c');
           SFX.parry();
         } else if (p.type === 'bounce_bomb' || p.type === 'mine_proj') {
           explodeBomb(p.owner, p.x, p.y);
         } else if (p.type === 'grav_orb') {
           const pullDir = Math.sign(p.owner.x - f.x || 1);
-          f.takeHit(p.dmg, pullDir * 135, -105, p.owner);
-          spawnRing(p.x, p.y, p.color, 55, 0.2);
+          f.takeHit(p.dmg, pullDir * 125, -95, p.owner);
+          spawnRing(p.x, p.y, p.color, 50, 0.2);
         } else {
-          f.takeHit(p.dmg, Math.sign(p.vx || 1) * 310, -210, p.owner);
+          f.takeHit(p.dmg, Math.sign(p.vx || 1) * 290, -195, p.owner);
         }
         game.projectiles.splice(i, 1);
         removed = true;
@@ -1833,18 +2301,18 @@ function updateHazards(dt) {
         const dx = h.x - f.x, dy = h.y - f.y;
         const d = Math.hypot(dx, dy);
         if (d < h.r && d > 10) {
-          const pull = (1 - d / h.r) * 1750;
+          const pull = (1 - d / h.r) * 1650;
           f.vx += (dx / d) * pull * dt;
           f.vy += (dy / d) * pull * dt;
-          if (h.tick <= 0 && d < 78) f.takeHit(3.5, (dx / d) * 75, -50, h.owner);
+          if (h.tick <= 0 && d < 72) f.takeHit(3.5, (dx / d) * 70, -45, h.owner);
         }
       }
       for (const p of game.projectiles) {
         const dx = h.x - p.x, dy = h.y - p.y;
         const d = Math.hypot(dx, dy);
         if (d < h.r && d > 6) {
-          p.vx += (dx / d) * 1100 * dt;
-          p.vy += (dy / d) * 1100 * dt;
+          p.vx += (dx / d) * 1050 * dt;
+          p.vy += (dy / d) * 1050 * dt;
         }
       }
       if (h.tick <= 0) h.tick = 0.28;
@@ -1854,9 +2322,9 @@ function updateHazards(dt) {
       const f = h.owner;
       for (const tgt of game.fighters) {
         if (tgt === f || h.hitSet.has(tgt)) continue;
-        if (Math.hypot(tgt.x - f.x, tgt.y - f.y) < 70) {
+        if (Math.hypot(tgt.x - f.x, tgt.y - f.y) < 62) {
           h.hitSet.add(tgt);
-          tgt.takeHit(12, f.facing * 520, -280, f);
+          tgt.takeHit(12, f.facing * 490, -260, f);
         }
       }
     }
@@ -1867,25 +2335,27 @@ function updateHazards(dt) {
         const f = h.owner;
         const tgt = h.target;
         const a = Math.random() * Math.PI * 2;
-        const ox = f.x;
-        f.x = tgt.x + Math.cos(a) * 68;
-        f.y = tgt.y + Math.sin(a) * 44;
+        const ox = f.x, oy = f.y;
+        f.x = tgt.x + Math.cos(a) * 60;
+        f.y = tgt.y + Math.sin(a) * 38;
         f.vx = 0; f.vy = 0;
         f.facing = tgt.x >= f.x ? 1 : -1;
         spawnAfterimage(f, 0.35);
+        spawnLightningLine(ox, oy, f.x, f.y, '#0284c7');
         SFX.slash();
         const isFinal = h.hitsLeft === 1;
-        spawnSlashVFX(tgt.x, tgt.y, f.facing, '#0284c7', isFinal ? 115 : 68, isFinal ? 9 : h.hitsLeft);
+        spawnSlashVFX(tgt.x, tgt.y, f.facing, '#0284c7', isFinal ? 108 : 62, isFinal ? 9 : h.hitsLeft);
         if (isFinal) {
           SFX.heavy();
-          spawnRing(tgt.x, tgt.y, '#0284c7', 175, 0.35);
-          tgt.takeHit(12, f.facing * 650, -480, f, true);
+          spawnRing(tgt.x, tgt.y, '#0284c7', 165, 0.36);
+          spawnStarSpark(tgt.x, tgt.y, '#38bdf8', 110);
+          if (tgt.takeHit) tgt.takeHit(12, f.facing * 620, -450, f, true);
           game.hitstop = 0.1; game.shake = 20;
         } else {
-          tgt.takeHit(3.8, (tgt.x - ox > 0 ? 1 : -1) * 50, -60, f, true);
+          if (tgt.takeHit) tgt.takeHit(3.8, (tgt.x - ox > 0 ? 1 : -1) * 45, -55, f, true);
         }
         h.hitsLeft--;
-        h.tick = 0.11;
+        h.tick = 0.105;
       }
     }
 
@@ -1893,22 +2363,23 @@ function updateHazards(dt) {
       const f = h.owner;
       h.timer -= dt;
       if (h.phase === 0) {
-        if (h.timer <= 0) { h.phase = 1; f.vy = 1380; }
+        if (h.timer <= 0) { h.phase = 1; f.vy = 1320; }
       } else if (h.phase === 1) {
         if (f.grounded || f.y > STAGE.main.y) {
           h.phase = 2;
           SFX.boom(); SFX.heavy();
-          game.shake = 28; game.hitstop = 0.1;
-          spawnRing(f.x, f.y + 30, '#ea580c', 300, 0.45);
+          game.shake = 26; game.hitstop = 0.1;
+          spawnRing(f.x, f.y + 24, '#ea580c', 275, 0.45);
+          spawnSmokeExplosion(f.x, f.y + 20, 18);
           for (let k = -3; k <= 3; k++) {
-            const px = f.x + k * 115;
+            const px = f.x + k * 102;
             game.hazards.push({
               owner: f, type: 'magma_pillar',
               x: px, y: STAGE.main.y, delay: Math.abs(k) * 0.08,
               erupted: false, life: 0.75 + Math.abs(k) * 0.08
             });
           }
-          hitTargetsInRadius(f, f.x, f.y, 220, 22, 560, -520, true);
+          hitTargetsInRadius(f, f.x, f.y, 200, 22, 530, -490, true);
           h.life = 0;
         }
       }
@@ -1919,8 +2390,9 @@ function updateHazards(dt) {
       if (!h.erupted && h.delay <= 0) {
         h.erupted = true;
         SFX.boom();
-        spawnBurst(h.x, h.y - 24, '#ea580c', 20, 420);
-        hitTargetsInBox(h.owner, h.x, h.y - 100, 78, 215, 16, Math.sign(h.x - h.owner.x || 1)*310, -540, true);
+        spawnBurst(h.x, h.y - 22, '#ea580c', 18, 390);
+        spawnSmokeExplosion(h.x, h.y - 16, 6);
+        hitTargetsInBox(h.owner, h.x, h.y - 90, 72, 195, 16, Math.sign(h.x - h.owner.x || 1)*290, -510, true);
       }
     }
 
@@ -1929,23 +2401,26 @@ function updateHazards(dt) {
       if (!h.struck && h.timer <= 0) {
         h.struck = true;
         SFX.slash(); SFX.boom();
-        game.shake = 22; game.hitstop = 0.09;
-        spawnRing(h.cx, h.cy, '#db2777', 225, 0.42);
-        spawnBurst(h.cx, h.cy, '#db2777', 40, 520);
-        hitTargetsInRadius(h.owner, h.cx, h.cy, 195, 25, 640, -490, true);
-        h.owner.x = h.cx; h.owner.y = h.cy - 26; h.owner.vy = -190;
+        game.shake = 22; game.hitstop = 0.1;
+        spawnRing(h.cx, h.cy, '#db2777', 210, 0.44);
+        spawnStarSpark(h.cx, h.cy, '#f472b6', 135);
+        spawnBurst(h.cx, h.cy, '#db2777', 42, 500);
+        hitTargetsInRadius(h.owner, h.cx, h.cy, 185, 25, 610, -470, true);
+        h.owner.x = h.cx; h.owner.y = h.cy - 22; h.owner.vy = -170;
       }
     }
 
     else if (h.type === 'flux_lightning_storm') {
       h.tick -= dt;
       if (h.tick <= 0) {
-        h.tick = 0.72;
+        h.tick = 0.68;
         const tgt = h.owner.isAI ? getAITarget(h.owner) : h.owner.getEnemy();
-        const lx = tgt.x + (Math.random() - 0.5) * 110;
+        const baseX = tgt ? tgt.x : mouse.wx;
+        const lx = baseX + (Math.random() - 0.5) * 110;
         SFX.tone(800, 140, 0.16, 'sawtooth', 0.14);
-        game.hazards.push({ owner: h.owner, type: 'rail_beam', x: lx, life: 0.25, maxLife: 0.25 });
-        hitTargetsInBox(h.owner, lx, 0, 72, 1000, 10, Math.sign(tgt.x - lx || 1)*280, -330);
+        game.hazards.push({ owner: h.owner, type: 'rail_beam', x: lx, life: 0.26, maxLife: 0.26 });
+        spawnLightningLine(lx, -520, lx, 320, '#a855f7');
+        hitTargetsInBox(h.owner, lx, 0, 68, 960, 10, Math.sign((tgt ? tgt.x : 0) - lx || 1)*260, -310);
       }
     }
 
@@ -1955,15 +2430,16 @@ function updateHazards(dt) {
         const dx = h.x - f.x, dy = h.y - f.y;
         const d = Math.hypot(dx, dy);
         if (d < h.r && d > 12) {
-          f.vx += (dx / d) * 2150 * dt;
-          f.vy += (dy / d) * 2150 * dt;
+          f.vx += (dx / d) * 2000 * dt;
+          f.vy += (dy / d) * 2000 * dt;
         }
       }
       if (h.life <= 0) {
-        SFX.ko(); game.shake = 28; game.hitstop = 0.1;
-        spawnRing(h.x, h.y, '#7c3aed', 380, 0.5);
-        spawnBurst(h.x, h.y, '#9333ea', 52, 620);
-        hitTargetsInRadius(h.owner, h.x, h.y, 315, 26, 720, -520, true);
+        SFX.ko(); game.shake = 26; game.hitstop = 0.11;
+        spawnRing(h.x, h.y, '#7c3aed', 350, 0.52);
+        spawnStarSpark(h.x, h.y, '#a855f7', 160);
+        spawnBurst(h.x, h.y, '#9333ea', 54, 580);
+        hitTargetsInRadius(h.owner, h.x, h.y, 290, 26, 680, -490, true);
       }
     }
 
@@ -1972,10 +2448,11 @@ function updateHazards(dt) {
       if (h.tick <= 0 && h.shotsLeft > 0) {
         h.shotsLeft--;
         h.tick = 0.36;
-        const lx = h.target.x;
+        const lx = h.target ? h.target.x : mouse.wx;
         SFX.heavy(); game.shake = 12;
         game.hazards.push({ owner: h.owner, type: 'rail_beam', x: lx, life: 0.3, maxLife: 0.3 });
-        hitTargetsInBox(h.owner, lx, 0, 84, 1050, 11, Math.sign(lx || 1)*260, -400, true);
+        spawnLightningLine(lx, -540, lx, 360, '#0284c7');
+        hitTargetsInBox(h.owner, lx, 0, 76, 1000, 11, Math.sign(lx || 1)*240, -380, true);
       }
     }
 
@@ -1983,10 +2460,21 @@ function updateHazards(dt) {
   }
 }
 
-function updateGame(dt) {
+function updateGame(rawDt) {
+  let dt = rawDt;
+  if (game.slowmoTimer > 0) {
+    game.slowmoTimer -= rawDt;
+    dt *= 0.25;
+  }
+
   game.time += dt;
-  if (game.shake > 0) game.shake = Math.max(0, game.shake - dt * 45);
-  if (game.hitstop > 0) { game.hitstop -= dt; return; }
+  if (game.shake > 0) game.shake = Math.max(0, game.shake - rawDt * 45);
+  if (game.killSparkTimer > 0) game.killSparkTimer -= rawDt;
+  if (game.ultCutin) {
+    game.ultCutin.timer -= rawDt;
+    if (game.ultCutin.timer <= 0) game.ultCutin = null;
+  }
+  if (game.hitstop > 0) { game.hitstop -= rawDt; return; }
 
   if (game.antiGravTimer > 0) {
     game.antiGravTimer -= dt;
@@ -1997,7 +2485,7 @@ function updateGame(dt) {
 
   for (const m of game.dustMotes) {
     m.y += m.vy * dt;
-    if (m.y < -580) m.y = 560;
+    if (m.y < -540) m.y = 520;
   }
 
   for (const f of game.fighters) {
@@ -2019,7 +2507,10 @@ function updateGame(dt) {
   for (let i = game.particles.length - 1; i >= 0; i--) {
     const p = game.particles[i];
     p.life -= dt;
-    if (p.type === 'px') { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; }
+    if (p.type === 'px' || p.type === 'smoke') {
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= 0.93; p.vy *= 0.93;
+    }
     else if (p.type === 'ring') { p.r = p.maxR * (1 - p.life / p.maxLife); }
     if (p.life <= 0) game.particles.splice(i, 1);
   }
@@ -2037,17 +2528,25 @@ function updateGame(dt) {
     if (game.koBeams[i].life <= 0) game.koBeams.splice(i, 1);
   }
 
-  // Tighter, larger-scale Smash Bros. dynamic camera!
+  // Smooth, balanced Smash Bros. camera (supports both Versus & Solo Practice!)
   if (game.fighters.length >= 2) {
     const p1 = game.fighters[0], p2 = game.fighters[1];
-    const midX = Math.max(-240, Math.min(240, (p1.x + p2.x) * 0.5));
-    const midY = Math.max(-160, Math.min(85, (p1.y + p2.y) * 0.5 - 24));
-    const spanX = Math.abs(p1.x - p2.x) + 490;
-    const spanY = Math.abs(p1.y - p2.y) + 370;
-    const targetZoom = Math.max(0.84, Math.min(1.42, Math.min(W / spanX, H / spanY)));
+    const midX = Math.max(-220, Math.min(220, (p1.x + p2.x) * 0.5));
+    const midY = Math.max(-140, Math.min(75, (p1.y + p2.y) * 0.5 - 22));
+    const spanX = Math.abs(p1.x - p2.x) + 560;
+    const spanY = Math.abs(p1.y - p2.y) + 410;
+    const targetZoom = Math.max(0.76, Math.min(1.16, Math.min(W / spanX, H / spanY)));
 
     game.cam.x += (midX - game.cam.x) * Math.min(1, dt * 6);
     game.cam.y += (midY - game.cam.y) * Math.min(1, dt * 6);
+    game.cam.zoom += (targetZoom - game.cam.zoom) * Math.min(1, dt * 5);
+  } else if (game.fighters.length === 1) {
+    const p1 = game.fighters[0];
+    const tx = Math.max(-200, Math.min(200, p1.x * 0.45));
+    const ty = Math.max(-120, Math.min(60, p1.y * 0.4 - 16));
+    const targetZoom = Math.max(0.84, Math.min(1.06, Math.min(W / 1080, H / 640)));
+    game.cam.x += (tx - game.cam.x) * Math.min(1, dt * 5);
+    game.cam.y += (ty - game.cam.y) * Math.min(1, dt * 5);
     game.cam.zoom += (targetZoom - game.cam.zoom) * Math.min(1, dt * 5);
   }
 
@@ -2056,104 +2555,112 @@ function updateGame(dt) {
 }
 
 // ============================================================================
-// 12. RENDERING — BRIGHT WHITE-BLOCK ARCHITECTURAL CHAMBER + HIGH-DETAIL ART
+// 12. RENDERING — MATTE WHITE-BLOCK CHAMBER, HIGH-DETAIL PIXEL ART & COOL VFX
 // ============================================================================
-function drawWhiteCube3D(x, y, w, h, d, isAntiGrav, accent=false) {
+function drawWhiteCube3D(x, y, w, h, d, isAntiGrav, accent=false, code='') {
   const rx = Math.round(x), ry = Math.round(y);
-  // Subtle ambient drop shadow
-  ctx.fillStyle = isAntiGrav ? 'rgba(139, 92, 246, 0.1)' : 'rgba(100, 116, 139, 0.14)';
-  ctx.fillRect(rx + 8, ry + 10, w + d, h + d * 0.45);
+  // Soft Ambient Occlusion shadow
+  ctx.fillStyle = isAntiGrav ? 'rgba(88, 28, 135, 0.14)' : 'rgba(30, 41, 59, 0.16)';
+  ctx.fillRect(rx + 8, ry + 10, w + d, h + d * 0.42);
 
-  // Top face (Pure crisp white highlight)
-  ctx.fillStyle = isAntiGrav ? '#faf5ff' : '#ffffff';
+  // Top face (Soft alabaster white — NOT glaring pure white)
+  ctx.fillStyle = isAntiGrav ? '#e9d5ff' : '#e4eaf2';
   ctx.beginPath();
   ctx.moveTo(rx, ry);
-  ctx.lineTo(rx + d, ry - Math.round(d * 0.5));
-  ctx.lineTo(rx + w + d, ry - Math.round(d * 0.5));
+  ctx.lineTo(rx + d, ry - Math.round(d * 0.48));
+  ctx.lineTo(rx + w + d, ry - Math.round(d * 0.48));
   ctx.lineTo(rx + w, ry);
   ctx.closePath();
   ctx.fill();
 
-  // Right shaded face (Soft architectural cool gray)
-  ctx.fillStyle = isAntiGrav ? '#ddd6fe' : '#cbd5e1';
+  // Right shaded face (Cool architectural slate)
+  ctx.fillStyle = isAntiGrav ? '#b794f4' : '#9aa9bc';
   ctx.beginPath();
   ctx.moveTo(rx + w, ry);
-  ctx.lineTo(rx + w + d, ry - Math.round(d * 0.5));
-  ctx.lineTo(rx + w + d, ry + h - Math.round(d * 0.5));
+  ctx.lineTo(rx + w + d, ry - Math.round(d * 0.48));
+  ctx.lineTo(rx + w + d, ry + h - Math.round(d * 0.48));
   ctx.lineTo(rx + w, ry + h);
   ctx.closePath();
   ctx.fill();
 
-  // Front face (Bright alabaster white-gray)
-  ctx.fillStyle = isAntiGrav ? '#f3e8ff' : '#f1f5f9';
+  // Front face (Matte light gray-white)
+  ctx.fillStyle = isAntiGrav ? '#d8b4fe' : '#cfd8e3';
   ctx.fillRect(rx, ry, w, h);
 
-  // Inner recessed panel detail on larger blocks
+  // Recessed modular architectural inner bevel
   if (w >= 46 && h >= 46) {
-    ctx.fillStyle = isAntiGrav ? '#e9d5ff' : '#e2e8f0';
+    ctx.fillStyle = isAntiGrav ? '#c4b5fd' : '#bcc7d6';
     ctx.fillRect(rx + 8, ry + 8, w - 16, h - 16);
-    ctx.fillStyle = isAntiGrav ? '#faf5ff' : '#f8fafc';
+    ctx.fillStyle = isAntiGrav ? '#ddd6fe' : '#d8e0ea';
     ctx.fillRect(rx + 12, ry + 12, w - 24, h - 24);
+    // Corner rivets
+    ctx.fillStyle = '#8b9cb2';
+    ctx.fillRect(rx + 14, ry + 14, 3, 3);
+    ctx.fillRect(rx + w - 17, ry + 14, 3, 3);
   }
 
-  // Crisp 2px pixel edge outlines
-  ctx.strokeStyle = isAntiGrav ? '#c4b5fd' : '#cbd5e1';
+  // Crisp subtle pixel seams
+  ctx.strokeStyle = isAntiGrav ? '#8b5cf6' : '#8b9cb2';
   ctx.lineWidth = 2;
   ctx.strokeRect(rx, ry, w, h);
 
-  // Optional clean tech cyan/violet glowing strip on select white cubes
+  if (code && w >= 85) {
+    ctx.font = 'bold 11px monospace';
+    ctx.fillStyle = 'rgba(71, 85, 105, 0.45)';
+    ctx.textAlign = 'left';
+    ctx.fillText(code, rx + 16, ry + 32);
+  }
+
   if (accent) {
-    ctx.fillStyle = isAntiGrav ? '#a855f7' : '#38bdf8';
-    ctx.fillRect(rx + 6, ry + h - 8, w - 12, 3);
+    ctx.fillStyle = isAntiGrav ? '#7c3aed' : '#0284c7';
+    ctx.fillRect(rx + 8, ry + h - 9, w - 16, 3);
   }
 }
 
 function drawWhiteChamberBackground() {
   const ag = game.antiGravTimer > 0;
 
-  // 1. Bright luminous chamber gradient
+  // 1. Calm, soft matte alabaster-slate chamber gradient (Zero glare!)
   const grad = ctx.createLinearGradient(0, 0, 0, H);
   if (ag) {
-    grad.addColorStop(0, '#faf5ff');
-    grad.addColorStop(0.55, '#ede9fe');
-    grad.addColorStop(1, '#ddd6fe');
+    grad.addColorStop(0, '#c4b5fd');
+    grad.addColorStop(0.5, '#d8c8f8');
+    grad.addColorStop(1, '#a78bfa');
   } else {
-    grad.addColorStop(0, '#ffffff');
-    grad.addColorStop(0.55, '#f1f5f9');
-    grad.addColorStop(1, '#dce5f0');
+    grad.addColorStop(0, '#b5c2d3');
+    grad.addColorStop(0.5, '#cdd7e3');
+    grad.addColorStop(1, '#a3b3c7');
   }
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // 2. Architectural perspective room grid (vanishing center creates huge enclosed white space!)
+  // 2. Vast White-Block Architectural Perspective Room
   const vx = W / 2 - game.cam.x * 0.06;
   const vy = H * 0.45 - game.cam.y * 0.06;
   ctx.save();
-  ctx.strokeStyle = ag ? 'rgba(167, 139, 250, 0.28)' : 'rgba(148, 163, 184, 0.28)';
+  ctx.strokeStyle = ag ? 'rgba(109, 40, 217, 0.22)' : 'rgba(71, 85, 105, 0.2)';
   ctx.lineWidth = 2;
 
-  // Back wall nested white-block frames (gives strong sense of a colossal white chamber)
   for (let k = 1; k <= 6; k++) {
-    const fw = W * (0.24 + k * 0.16);
-    const fh = H * (0.22 + k * 0.16);
+    const fw = W * (0.22 + k * 0.16);
+    const fh = H * (0.2 + k * 0.16);
     ctx.strokeRect(Math.round(vx - fw / 2), Math.round(vy - fh / 2), Math.round(fw), Math.round(fh));
   }
 
-  // Perspective corner & wall seam lines radiating from deep wall
   const rays = 12;
   for (let i = 0; i < rays; i++) {
     const a = (i / rays) * Math.PI * 2;
     ctx.beginPath();
-    ctx.moveTo(vx + Math.cos(a) * 140, vy + Math.sin(a) * 100);
+    ctx.moveTo(vx + Math.cos(a) * 130, vy + Math.sin(a) * 95);
     ctx.lineTo(vx + Math.cos(a) * Math.max(W, H) * 1.2, vy + Math.sin(a) * Math.max(W, H) * 1.2);
     ctx.stroke();
   }
 
-  // Crisp back-wall tiled white square matrix
-  const tile = 72;
+  // Subtle wall tile matrix
+  const tile = 68;
   const offX = ((-game.cam.x * 0.08) % tile + tile) % tile;
   const offY = ((-game.cam.y * 0.08) % tile + tile) % tile;
-  ctx.strokeStyle = ag ? 'rgba(196, 181, 253, 0.35)' : 'rgba(203, 213, 225, 0.45)';
+  ctx.strokeStyle = ag ? 'rgba(124, 58, 237, 0.22)' : 'rgba(100, 116, 139, 0.24)';
   ctx.lineWidth = 1;
   for (let gx = offX - tile; gx < W + tile; gx += tile) {
     ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
@@ -2163,378 +2670,381 @@ function drawWhiteChamberBackground() {
   }
   ctx.restore();
 
-  // 3. Distant colossal white block pillars
+  // 3. Distant monolithic white block pillars
   for (const pil of game.bgPillars) {
     const px = W / 2 + (pil.x - game.cam.x * pil.depth);
-    const py = H / 2 + (pil.y - game.cam.y * pil.depth) + Math.sin(game.time * 0.6 + pil.phase) * 5;
-    drawWhiteCube3D(px, py, pil.w, pil.h, pil.extrude, ag, false);
+    const py = H / 2 + (pil.y - game.cam.y * pil.depth) + Math.sin(game.time * 0.55 + pil.phase) * 4;
+    drawWhiteCube3D(px, py, pil.w, pil.h, pil.extrude, ag, false, pil.code);
   }
 
-  // 4. Multi-layer floating 3D white voxel cubes
+  // 4. Floating 3D white voxel cubes
   for (const c of game.bgCubes) {
     const cx = W / 2 + (c.x - game.cam.x * c.parallax);
-    const cy = H / 2 + (c.y - game.cam.y * c.parallax) + Math.sin(game.time * 1.1 + c.phase) * c.amp;
+    const cy = H / 2 + (c.y - game.cam.y * c.parallax) + Math.sin(game.time * 1.05 + c.phase) * c.amp;
     drawWhiteCube3D(cx, cy, c.w, c.h, c.d, ag, c.accent);
   }
 
-  // 5. Floating micro-blocks / light dust
+  // 5. Micro floating voxel particles
   for (const m of game.dustMotes) {
     const mx = W / 2 + (m.x - game.cam.x * 0.28);
     const my = H / 2 + (m.y - game.cam.y * 0.28);
-    ctx.fillStyle = ag ? 'rgba(139, 92, 246, 0.35)' : 'rgba(255, 255, 255, 0.9)';
+    ctx.fillStyle = ag ? 'rgba(124, 58, 237, 0.35)' : 'rgba(241, 245, 249, 0.72)';
     ctx.fillRect(Math.round(mx), Math.round(my), m.s, m.s);
-    ctx.strokeStyle = ag ? 'rgba(124, 58, 237, 0.25)' : 'rgba(148, 163, 184, 0.45)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(Math.round(mx), Math.round(my), m.s, m.s);
   }
+
+  // 6. Soft edge vignette for eye comfort & foreground focus
+  const vig = ctx.createRadialGradient(W/2, H/2, Math.min(W, H)*0.3, W/2, H/2, Math.max(W, H)*0.78);
+  vig.addColorStop(0, 'rgba(15, 23, 42, 0)');
+  vig.addColorStop(1, 'rgba(15, 23, 42, 0.22)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
 }
 
 function drawStage() {
   const m = STAGE.main;
   const ag = game.antiGravTimer > 0;
 
-  // Under-stage sculpted white/titanium floating monolith hull
+  // Under-stage geometric floating monolith hull
+  ctx.fillStyle = '#64748b';
+  ctx.beginPath();
+  ctx.moveTo(m.x + 18, m.y + m.h);
+  ctx.lineTo(m.x + m.w - 18, m.y + m.h);
+  ctx.lineTo(m.x + m.w - 115, m.y + m.h + 115);
+  ctx.lineTo(m.x + m.w / 2, m.y + m.h + 148);
+  ctx.lineTo(m.x + 115, m.y + m.h + 115);
+  ctx.closePath();
+  ctx.fill();
+
+  // Lit left facet of monolith hull
   ctx.fillStyle = '#94a3b8';
   ctx.beginPath();
-  ctx.moveTo(m.x + 22, m.y + m.h);
-  ctx.lineTo(m.x + m.w - 22, m.y + m.h);
-  ctx.lineTo(m.x + m.w - 135, m.y + m.h + 135);
-  ctx.lineTo(m.x + m.w / 2, m.y + m.h + 175);
-  ctx.lineTo(m.x + 135, m.y + m.h + 135);
-  ctx.closePath();
-  ctx.fill();
-
-  // Left-lit facet of under-hull for 3D block feel
-  ctx.fillStyle = '#cbd5e1';
-  ctx.beginPath();
-  ctx.moveTo(m.x + 22, m.y + m.h);
+  ctx.moveTo(m.x + 18, m.y + m.h);
   ctx.lineTo(m.x + m.w / 2, m.y + m.h);
-  ctx.lineTo(m.x + m.w / 2, m.y + m.h + 175);
-  ctx.lineTo(m.x + 135, m.y + m.h + 135);
+  ctx.lineTo(m.x + m.w / 2, m.y + m.h + 148);
+  ctx.lineTo(m.x + 115, m.y + m.h + 115);
   ctx.closePath();
   ctx.fill();
 
-  // Outer pixel outline of hull
-  ctx.strokeStyle = '#475569';
+  ctx.strokeStyle = '#334155';
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.moveTo(m.x + 22, m.y + m.h);
-  ctx.lineTo(m.x + 135, m.y + m.h + 135);
-  ctx.lineTo(m.x + m.w / 2, m.y + m.h + 175);
-  ctx.lineTo(m.x + m.w - 135, m.y + m.h + 135);
-  ctx.lineTo(m.x + m.w - 22, m.y + m.h);
+  ctx.moveTo(m.x + 18, m.y + m.h);
+  ctx.lineTo(m.x + 115, m.y + m.h + 115);
+  ctx.lineTo(m.x + m.w / 2, m.y + m.h + 148);
+  ctx.lineTo(m.x + m.w - 115, m.y + m.h + 115);
+  ctx.lineTo(m.x + m.w - 18, m.y + m.h);
   ctx.stroke();
 
-  // Levitation core beneath main stage
+  // Glowing hover core
   ctx.fillStyle = '#0f172a';
-  ctx.fillRect(-44, m.y + m.h + 36, 88, 26);
-  ctx.fillStyle = ag ? '#a855f7' : '#0ea5e9';
-  ctx.fillRect(-38, m.y + m.h + 42, 76, 14);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-20, m.y + m.h + 46, 40, 6);
+  ctx.fillRect(-38, m.y + m.h + 30, 76, 22);
+  ctx.fillStyle = ag ? '#a855f7' : '#0284c7';
+  ctx.fillRect(-32, m.y + m.h + 35, 64, 12);
+  ctx.fillStyle = '#e0f2fe';
+  ctx.fillRect(-16, m.y + m.h + 39, 32, 4);
 
-  // Main stage body (Precision White-Block Deck!)
-  ctx.fillStyle = '#ffffff';
+  // Main deck body (Soft matte alabaster white blocks)
+  ctx.fillStyle = '#e2e8f0';
   ctx.fillRect(m.x, m.y, m.w, m.h);
+  ctx.fillStyle = '#b4c0cf';
+  ctx.fillRect(m.x, m.y + m.h - 18, m.w, 18);
 
-  // Bottom shadow band
-  ctx.fillStyle = '#cbd5e1';
-  ctx.fillRect(m.x, m.y + m.h - 20, m.w, 20);
-
-  // Modular pixel-block bricks across stage front
-  for (let gx = m.x + 16; gx < m.x + m.w - 24; gx += 46) {
-    ctx.fillStyle = '#f1f5f9';
-    ctx.fillRect(gx, m.y + 18, 38, 22);
-    ctx.strokeStyle = '#cbd5e1';
+  // Precision brick seams & vent slots
+  for (let gx = m.x + 14; gx < m.x + m.w - 22; gx += 42) {
+    ctx.fillStyle = '#d4dde8';
+    ctx.fillRect(gx, m.y + 15, 34, 18);
+    ctx.strokeStyle = '#94a3b8';
     ctx.lineWidth = 2;
-    ctx.strokeRect(gx, m.y + 18, 38, 22);
-
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(gx + 10, m.y + 46, 26, 16);
+    ctx.strokeRect(gx, m.y + 15, 34, 18);
+    ctx.fillStyle = '#9aa9bc';
+    ctx.fillRect(gx + 8, m.y + 39, 22, 12);
   }
 
-  // Crisp top battle deck trim (high-contrast slate + glowing cyan strip)
-  ctx.fillStyle = '#0f172a';
-  ctx.fillRect(m.x, m.y, m.w, 10);
-  ctx.fillStyle = ag ? '#a855f7' : '#0ea5e9';
-  ctx.fillRect(m.x + 18, m.y + 2, m.w - 36, 5);
+  // Dark slate battle trim + crisp energy line
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(m.x, m.y, m.w, 9);
+  ctx.fillStyle = ag ? '#a855f7' : '#38bdf8';
+  ctx.fillRect(m.x + 16, m.y + 2, m.w - 32, 4);
 
-  // Outer crisp border
-  ctx.strokeStyle = '#334155';
+  ctx.strokeStyle = '#1e293b';
   ctx.lineWidth = 3;
   ctx.strokeRect(m.x, m.y, m.w, m.h);
 
-  // Ledge high-visibility amber corner blocks
+  // Ledge amber grips
   ctx.fillStyle = '#f59e0b';
-  ctx.fillRect(m.x, m.y, 20, 20);
-  ctx.fillRect(m.x + m.w - 20, m.y, 20, 20);
-  ctx.strokeStyle = '#0f172a';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(m.x, m.y, 20, 20);
-  ctx.strokeRect(m.x + m.w - 20, m.y, 20, 20);
+  ctx.fillRect(m.x, m.y, 16, 16);
+  ctx.fillRect(m.x + m.w - 16, m.y, 16, 16);
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+  ctx.strokeRect(m.x, m.y, 16, 16);
+  ctx.strokeRect(m.x + m.w - 16, m.y, 16, 16);
 
-  // Floating white-block pass-through platforms
+  // Floating platforms
   for (const p of STAGE.platforms) {
-    // Soft shadow beneath platform
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
-    ctx.fillRect(p.x + 6, p.y + p.h + 3, p.w, 7);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.fillRect(p.x + 5, p.y + p.h + 3, p.w, 6);
 
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.fillRect(p.x, p.y + p.h - 6, p.w, 6);
+    ctx.fillStyle = '#b4c0cf';
+    ctx.fillRect(p.x, p.y + p.h - 5, p.w, 5);
 
-    // Top deck rail
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#1e293b';
     ctx.fillRect(p.x, p.y, p.w, 5);
-    ctx.fillStyle = ag ? '#a855f7' : '#0284c7';
-    ctx.fillRect(p.x + 16, p.y + 1, p.w - 32, 3);
+    ctx.fillStyle = ag ? '#a855f7' : '#38bdf8';
+    ctx.fillRect(p.x + 14, p.y + 1, p.w - 28, 3);
 
-    // Block seam ticks
     ctx.fillStyle = '#94a3b8';
-    for (let sx = p.x + 36; sx < p.x + p.w - 20; sx += 36) {
+    for (let sx = p.x + 32; sx < p.x + p.w - 18; sx += 32) {
       ctx.fillRect(sx, p.y + 5, 2, p.h - 5);
     }
-
-    ctx.strokeStyle = '#334155';
-    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2;
     ctx.strokeRect(p.x, p.y, p.w, p.h);
   }
 }
 
 function drawCharacterWeapon(f) {
-  // Detailed pixel-art held weapon shown clearly during attacks
   const id = f.activeCharId;
   ctx.save();
   ctx.translate(Math.round(f.x), Math.round(f.y));
   ctx.scale(f.facing, 1);
 
   if (id === 'ning') {
-    // Glowing cyan energy katana slash
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(22, -26, 8, 52);
-    ctx.fillStyle = f.isAI ? '#ff1e56' : '#38bdf8';
-    ctx.fillRect(24, -24, 4, 48);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(18, -22, 7, 44);
+    ctx.fillStyle = f.isAI ? '#ff1e56' : '#38bdf8'; ctx.fillRect(20, -20, 3, 40);
   } else if (id === 'titan') {
-    // Giant heavy warhammer
-    ctx.fillStyle = '#334155';
-    ctx.fillRect(16, -6, 44, 10);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(46, -28, 28, 52);
-    ctx.fillStyle = f.isAI ? '#e11d48' : '#ea580c';
-    ctx.fillRect(50, -24, 20, 44);
-    ctx.fillStyle = '#fbbf24';
-    ctx.fillRect(54, -10, 12, 16);
+    ctx.fillStyle = '#334155'; ctx.fillRect(14, -5, 36, 9);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(40, -24, 24, 44);
+    ctx.fillStyle = f.isAI ? '#e11d48' : '#ea580c'; ctx.fillRect(43, -21, 18, 38);
+    ctx.fillStyle = '#fbbf24'; ctx.fillRect(47, -8, 10, 14);
   } else if (id === 'mirage') {
-    // Crystal thrusting rapier
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(20, -5, 58, 10);
-    ctx.fillStyle = f.isAI ? '#ff1e56' : '#f472b6';
-    ctx.fillRect(24, -3, 52, 6);
+    ctx.fillStyle = '#0f172a'; ctx.fillRect(16, -4, 48, 8);
+    ctx.fillStyle = f.isAI ? '#ff1e56' : '#f472b6'; ctx.fillRect(20, -2, 42, 4);
   } else if (id === 'flux') {
-    // Orbiting arcane gravity ring
     ctx.strokeStyle = f.isAI ? '#e11d48' : '#7c3aed';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(32, -4, 18, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(28, -3, 15, 0, Math.PI * 2); ctx.stroke();
   }
+  ctx.restore();
+}
+
+function drawRedPlayerTriangle(x, y) {
+  // Crisp Smash-style red inverted triangle ONLY above player!
+  const bob = Math.sin(game.time * 6) * 3;
+  const ty = Math.round(y - 46 + bob);
+  const tx = Math.round(x);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(tx - 9, ty - 11);
+  ctx.lineTo(tx + 9, ty - 11);
+  ctx.lineTo(tx, ty + 2);
+  ctx.closePath();
+  ctx.fillStyle = '#ef4444';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#7f1d1d';
+  ctx.stroke();
+  // Tiny crisp pixel sheen
+  ctx.fillStyle = '#fca5a5';
+  ctx.fillRect(tx - 5, ty - 9, 6, 2);
   ctx.restore();
 }
 
 function drawWorldEntities() {
   // Afterimages
   for (const a of game.afterimages) {
-    drawPixelSprite(ctx, a.charId, a.x, a.y, a.facing, CHAR_SPRITE_SCALE, true, a.isMimicStyle, (a.life / a.maxLife) * 0.45);
+    drawPixelSprite(ctx, a.charId, a.x, a.y, a.facing, CHAR_SPRITE_SCALE, a.pose || 'run', a.isMimicStyle, (a.life / a.maxLife) * 0.45);
   }
 
   // Hazards
   for (const h of game.hazards) {
     if (h.type === 'blackhole' || h.type === 'flux_supernova') {
-      const rot = game.time * 8;
-      const coreR = h.type === 'flux_supernova' ? 56 : 30;
+      const rot = game.time * 9;
+      const coreR = h.type === 'flux_supernova' ? 48 : 26;
       ctx.save();
       ctx.translate(h.x, h.y);
-      ctx.fillStyle = h.type === 'flux_supernova' ? 'rgba(124, 58, 237, 0.16)' : 'rgba(15, 23, 42, 0.1)';
+      // Gravitational lensing wave
+      ctx.fillStyle = h.type === 'flux_supernova' ? 'rgba(124, 58, 237, 0.18)' : 'rgba(15, 23, 42, 0.12)';
       ctx.beginPath(); ctx.arc(0, 0, h.r, 0, Math.PI * 2); ctx.fill();
 
+      // Accretion disk rings
       ctx.strokeStyle = h.color || '#7c3aed';
-      ctx.lineWidth = 4;
-      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 3.5;
+      ctx.globalAlpha = 0.75;
       ctx.beginPath(); ctx.arc(0, 0, h.r * (0.68 + 0.08 * Math.sin(rot)), 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, 0, coreR * 2.2, coreR * 0.7, rot * 0.3, 0, Math.PI * 2); ctx.stroke();
 
-      for (let k = 0; k < 12; k++) {
-        const ang = rot + k * (Math.PI * 2 / 12);
-        const rr = coreR + ((k * 20 + game.time * 110) % (h.r * 0.7));
+      for (let k = 0; k < 14; k++) {
+        const ang = rot + k * (Math.PI * 2 / 14);
+        const rr = coreR + ((k * 18 + game.time * 120) % (h.r * 0.72));
         ctx.fillStyle = k % 2 ? '#7c3aed' : '#0f172a';
-        ctx.fillRect(Math.cos(ang)*rr - 4, Math.sin(ang)*rr - 4, 8, 8);
+        ctx.fillRect(Math.cos(ang)*rr - 3.5, Math.sin(ang)*rr - 3.5, 7, 7);
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#09090b';
+      ctx.fillStyle = '#05030a';
       ctx.beginPath(); ctx.arc(0, 0, coreR, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = h.color || '#a855f7'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 3; ctx.stroke();
       ctx.restore();
     }
     else if (h.type === 'magma_pillar') {
       if (!h.erupted) {
         ctx.fillStyle = '#dc2626';
-        ctx.fillRect(h.x - 32, h.y - 6, 64, 12);
+        ctx.fillRect(h.x - 28, h.y - 5, 56, 10);
       } else {
         const ratio = Math.min(1, h.life * 2);
-        const ph = 225 * ratio;
-        ctx.fillStyle = '#0f172a';
-        ctx.fillRect(h.x - 34, h.y - ph - 4, 68, ph + 4);
-        ctx.fillStyle = '#ea580c';
-        ctx.fillRect(h.x - 30, h.y - ph, 60, ph);
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(h.x - 14, h.y - ph + 8, 28, ph - 8);
+        const ph = 200 * ratio;
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(h.x - 30, h.y - ph - 4, 60, ph + 4);
+        ctx.fillStyle = '#ea580c'; ctx.fillRect(h.x - 26, h.y - ph, 52, ph);
+        ctx.fillStyle = '#fef08a'; ctx.fillRect(h.x - 11, h.y - ph + 6, 22, ph - 6);
       }
     }
     else if (h.type === 'mirage_ult') {
       for (const a of h.anchors) {
-        drawPixelSprite(ctx, 'mirage', a.x, a.y, h.cx >= a.x ? 1 : -1, CHAR_SPRITE_SCALE, true, h.owner.isAI, 0.8);
+        drawPixelSprite(ctx, 'mirage', a.x, a.y, h.cx >= a.x ? 1 : -1, CHAR_SPRITE_SCALE, 'air', h.owner.isAI, 0.82);
         ctx.strokeStyle = h.struck ? '#0f172a' : '#db2777';
         ctx.lineWidth = h.struck ? 12 : 3;
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(h.cx, h.cy); ctx.stroke();
         if (h.struck) {
           ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
         }
       }
     }
     else if (h.type === 'rail_beam') {
       const a = h.life / h.maxLife;
-      ctx.fillStyle = `rgba(2, 132, 199, ${a * 0.78})`;
-      ctx.fillRect(h.x - 38, -680, 76, 1360);
+      ctx.fillStyle = `rgba(15, 23, 42, ${a * 0.5})`;
+      ctx.fillRect(h.x - 38, -640, 76, 1280);
+      ctx.fillStyle = `rgba(2, 132, 199, ${a * 0.85})`;
+      ctx.fillRect(h.x - 30, -640, 60, 1280);
       ctx.fillStyle = `rgba(255, 255, 255, ${a})`;
-      ctx.fillRect(h.x - 14, -680, 28, 1360);
+      ctx.fillRect(h.x - 11, -640, 22, 1280);
     }
   }
 
   // Mirage Decoys
   for (const c of game.clones) {
-    const flick = 0.6 + Math.sin(game.time * 24) * 0.15;
-    drawPixelSprite(ctx, c.charId, c.x, c.y, c.facing, CHAR_SPRITE_SCALE, false, c.isMimicStyle, flick, false, 4);
+    const flick = 0.62 + Math.sin(game.time * 24) * 0.15;
+    drawPixelSprite(ctx, c.charId, c.x, c.y, c.facing, CHAR_SPRITE_SCALE, 'idle', c.isMimicStyle, flick, false, 3);
     ctx.strokeStyle = '#db2777';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(c.x - 30, c.y - 44, 60, 88);
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(c.x - 24, c.y - 36, 48, 72);
   }
 
   // Fighters
   for (const f of game.fighters) {
-    const isRunning = Math.abs(f.vx) > 45 && Math.floor(f.runTimer) % 2 === 0;
+    let pose = 'idle';
+    if (!f.grounded) pose = 'air';
+    else if (Math.abs(f.vx) > 40 && Math.floor(f.runTimer) % 2 === 0) pose = 'run';
+
     const invFlicker = f.invuln > 0 && Math.floor(game.time * 20) % 2 === 0;
-    const glitchAmt = f.isAI ? (f.mimicWarning > 0 ? 12 : 3.5) : 0;
+    const glitchAmt = f.isAI ? (f.mimicWarning > 0 ? 11 : 3) : 0;
+    const breathe = (pose === 'idle') ? Math.sin(game.time * 4.5) * 1.4 : 0;
 
     // Ground contact shadow
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.28)';
-    ctx.fillRect(f.x - 26, f.y + f.h/2 - 4, 52, 8);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
+    ctx.fillRect(f.x - 21, f.y + f.h/2 - 3, 42, 6);
 
-    // Super armor golden pixel frame
     if (f.superArmor > 0) {
-      ctx.strokeStyle = '#d97706';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(f.x - 36, f.y - 48, 72, 96);
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth = 4;
+      ctx.strokeRect(f.x - 29, f.y - 40, 58, 80);
     }
 
-    // Mimic dark crimson glitch aura (pops dramatically against pure white blocks!)
     if (f.isAI) {
-      ctx.fillStyle = 'rgba(225, 29, 72, 0.15)';
-      ctx.fillRect(f.x - 36, f.y - 48, 72, 96);
-      ctx.strokeStyle = 'rgba(15, 23, 42, 0.4)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(f.x - 36, f.y - 48, 72, 96);
+      ctx.fillStyle = 'rgba(225, 29, 72, 0.14)';
+      ctx.fillRect(f.x - 28, f.y - 38, 56, 76);
     }
 
     drawPixelSprite(
-      ctx, f.activeCharId, f.x, f.y, f.facing, CHAR_SPRITE_SCALE,
-      isRunning, f.isAI, invFlicker ? 0.45 : 1,
+      ctx, f.activeCharId, f.x, f.y + breathe, f.facing, CHAR_SPRITE_SCALE,
+      pose, f.isAI, invFlicker ? 0.45 : 1,
       f.flashTimer > 0, glitchAmt
     );
 
     if (f.attackAnim > 0) drawCharacterWeapon(f);
 
-    // Shield bubble
     if (f.shieldTimer > 0) {
       ctx.strokeStyle = f.parryWindow > 0 ? '#0f172a' : '#0284c7';
-      ctx.fillStyle = f.parryWindow > 0 ? 'rgba(14, 165, 233, 0.35)' : 'rgba(56, 189, 248, 0.22)';
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(f.x, f.y, 54, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = f.parryWindow > 0 ? 'rgba(14, 165, 233, 0.36)' : 'rgba(56, 189, 248, 0.22)';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.arc(f.x, f.y, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
 
-    // Blitz Sticky Detonator Tag
+    // Blitz Sticky Tag
     for (const owner of game.fighters) {
       if (owner.blitzTag && owner.blitzTagReady) {
         const tx = owner.blitzTag.type === 'fighter' ? owner.blitzTag.target.x : owner.blitzTag.x;
         const ty = owner.blitzTag.type === 'fighter' ? owner.blitzTag.target.y : owner.blitzTag.y;
-        const pulse = 24 + Math.sin(game.time * 22) * 6;
-        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4;
+        const pulse = 20 + Math.sin(game.time * 22) * 5;
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.5;
         ctx.beginPath(); ctx.arc(tx, ty, pulse, 0, Math.PI * 2); ctx.stroke();
-        ctx.fillStyle = '#facc15';
-        ctx.fillRect(tx - 7, ty - 7, 14, 14);
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-        ctx.strokeRect(tx - 7, ty - 7, 14, 14);
+        ctx.fillStyle = '#facc15'; ctx.fillRect(tx - 6, ty - 6, 12, 12);
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.strokeRect(tx - 6, ty - 6, 12, 12);
       }
     }
 
-    // Overhead badge (High-contrast pill on light background)
-    const label = f.isAI ? (f.mimicFormTimer > 0 ? `MIMIC[${f.activeCharId.toUpperCase()}]` : 'SHADOW MIMIC') : 'P1 ▼';
-    ctx.font = '900 13px monospace';
-    ctx.textAlign = 'center';
-    const tw = ctx.measureText(label).width + 12;
-    ctx.fillStyle = f.isAI ? '#09090b' : '#ffffff';
-    ctx.fillRect(f.x - tw/2, f.y - 68, tw, 18);
-    ctx.strokeStyle = f.isAI ? '#e11d48' : f.color;
-    ctx.lineWidth = 2;
-    ctx.strokeRect(f.x - tw/2, f.y - 68, tw, 18);
-    ctx.fillStyle = f.isAI ? '#ff1e56' : '#0f172a';
-    ctx.fillText(label, f.x, f.y - 54);
+    // Overhead marker: Player gets ONLY a crisp red inverted triangle!
+    if (!f.isAI) {
+      drawRedPlayerTriangle(f.x, f.y);
+    } else {
+      const label = f.mimicFormTimer > 0 ? `MIMIC[${f.activeCharId.toUpperCase()}]` : 'MIMIC';
+      ctx.font = '900 11px monospace';
+      ctx.textAlign = 'center';
+      const tw = ctx.measureText(label).width + 10;
+      ctx.fillStyle = '#09090b';
+      ctx.fillRect(f.x - tw/2, f.y - 58, tw, 16);
+      ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 2;
+      ctx.strokeRect(f.x - tw/2, f.y - 58, tw, 16);
+      ctx.fillStyle = '#ff1e56';
+      ctx.fillText(label, f.x, f.y - 46);
+    }
   }
 
-  // Projectiles (High contrast with dark pixel outlines)
+  // Projectiles with crisp motion trails
   for (const p of game.projectiles) {
+    if (p.trail && p.trail.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = p.color;
+      ctx.lineWidth = p.r * 0.75;
+      ctx.globalAlpha = 0.35;
+      ctx.beginPath();
+      ctx.moveTo(p.trail[0].x, p.trail[0].y);
+      for (const pt of p.trail) ctx.lineTo(pt.x, pt.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.translate(p.x, p.y);
     if (p.type === 'sonic_cross') {
       ctx.rotate(p.rot);
       ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-24, -7, 48, 14);
-      ctx.fillRect(-7, -24, 14, 48);
+      ctx.fillRect(-20, -6, 40, 12); ctx.fillRect(-6, -20, 12, 40);
       ctx.fillStyle = p.color;
-      ctx.fillRect(-21, -4, 42, 8);
-      ctx.fillRect(-4, -21, 8, 42);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-6, -6, 12, 12);
+      ctx.fillRect(-18, -3.5, 36, 7); ctx.fillRect(-3.5, -18, 7, 36);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-5, -5, 10, 10);
     }
     else if (p.type === 'grav_orb') {
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-15, -15, 30, 30);
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-12, -12, 24, 24);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-5, -5, 10, 10);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-13, -13, 26, 26);
+      ctx.fillStyle = p.color; ctx.fillRect(-10, -10, 20, 20);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(-4, -4, 8, 8);
     }
     else if (p.type === 'bounce_bomb' || p.type === 'mine_proj') {
       const blink = Math.floor(game.time * 16) % 2 === 0;
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-12, -12, 24, 24);
-      ctx.fillStyle = blink ? '#ef4444' : '#facc15';
-      ctx.fillRect(-6, -6, 12, 12);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-10, -10, 20, 20);
+      ctx.fillStyle = blink ? '#ef4444' : '#facc15'; ctx.fillRect(-5, -5, 10, 10);
       if (p.type === 'mine_proj') {
-        ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
-        ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(220, 38, 38, 0.55)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.stroke();
       }
     }
     else if (p.type === 'blitz_tag_shot') {
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(-14, -14, 28, 28);
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(-10, -10, 20, 20);
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(-5, -5, 10, 10);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(-12, -12, 24, 24);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-8, -8, 16, 16);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(-4, -4, 8, 8);
     }
     ctx.restore();
   }
 
-  // Particles & Crisp Outlined Slashes
+  // Enhanced VFX Particles (Star sparks, Lightning bolts, Outlined Slashes, Smoke)
   for (const p of game.particles) {
     const a = Math.max(0, p.life / p.maxLife);
     ctx.save();
@@ -2543,46 +3053,90 @@ function drawWorldEntities() {
       ctx.fillStyle = p.color;
       ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
+    else if (p.type === 'smoke') {
+      const s = p.size * (0.6 + (1 - a) * 0.7);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(Math.round(p.x - s/2), Math.round(p.y - s/2), Math.round(s), Math.round(s));
+    }
     else if (p.type === 'ring') {
-      ctx.strokeStyle = p.color; ctx.lineWidth = 5 * a + 1.5;
+      ctx.strokeStyle = p.color; ctx.lineWidth = 4.5 * a + 1.5;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.stroke();
+    }
+    else if (p.type === 'star') {
+      // Anime 4-point impact cross star!
+      const len = p.size * (0.5 + (1 - a) * 0.7);
+      const thick = Math.max(3, 10 * a);
+      ctx.translate(p.x, p.y);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-len - 2, -thick/2 - 2, len*2 + 4, thick + 4);
+      ctx.fillRect(-thick/2 - 2, -len - 2, thick + 4, len*2 + 4);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-len, -thick/2, len*2, thick);
+      ctx.fillRect(-thick/2, -len, thick, len*2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(-len*0.55, -thick*0.25, len*1.1, thick*0.5);
+      ctx.fillRect(-thick*0.25, -len*0.55, thick*0.5, len*1.1);
+    }
+    else if (p.type === 'bolt') {
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8 * a;
+      ctx.beginPath(); ctx.moveTo(p.pts[0].x, p.pts[0].y);
+      for (const pt of p.pts) ctx.lineTo(pt.x, pt.y); ctx.stroke();
+      ctx.strokeStyle = p.color; ctx.lineWidth = 4.5 * a; ctx.stroke();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * a; ctx.stroke();
     }
     else if (p.type === 'slash') {
       ctx.translate(p.x, p.y);
       ctx.scale(p.facing, 1);
-      // Dark outer rim so slashes pop sharply on pure white chamber!
       ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 13 * a + 3;
       ctx.beginPath();
       if (p.style === 5) { ctx.moveTo(-p.size, 0); ctx.lineTo(p.size, 0); }
-      else { ctx.arc(-12, 0, p.size, -Math.PI * 0.45, Math.PI * 0.45); }
+      else { ctx.arc(-10, 0, p.size, -Math.PI * 0.46, Math.PI * 0.46); }
       ctx.stroke();
-
       ctx.strokeStyle = p.color; ctx.lineWidth = 8 * a + 2; ctx.stroke();
       ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
     }
     ctx.restore();
   }
 
-  // Blast-zone KO Laser Beams
+  // KO Laser Beams
   for (const b of game.koBeams) {
     const a = b.life / b.maxLife;
     ctx.save();
     ctx.globalAlpha = a;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(b.x - 62 * a, -720, 124 * a, 1440);
     ctx.fillStyle = b.color;
-    ctx.fillRect(b.x - 58 * a, -760, 116 * a, 1520);
+    ctx.fillRect(b.x - 50 * a, -720, 100 * a, 1440);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(b.x - 20 * a, -760, 40 * a, 1520);
+    ctx.fillRect(b.x - 16 * a, -720, 32 * a, 1440);
     ctx.restore();
   }
 
-  // Floating Popups (White stroke + bold color for light background)
+  // Lethal Kill Spark Crimson Lightning Overlay!
+  if (game.killSparkTimer > 0) {
+    const { x, y } = game.killSparkPos;
+    ctx.save();
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2 + game.time * 4;
+      ctx.strokeStyle = k % 2 ? '#dc2626' : '#09090b';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a)*110 + (Math.random()-0.5)*30, y + Math.sin(a)*110 + (Math.random()-0.5)*30);
+      ctx.lineTo(x + Math.cos(a)*260, y + Math.sin(a)*260);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Floating Popups
   for (const p of game.popups) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, p.life * 1.5);
-    ctx.font = '900 18px monospace';
+    ctx.font = '900 16px monospace';
     ctx.textAlign = 'center';
     ctx.lineWidth = 4;
-    ctx.strokeStyle = '#ffffff';
+    ctx.strokeStyle = '#e2e8f0';
     ctx.strokeText(p.text, p.x, p.y);
     ctx.fillStyle = p.color;
     ctx.fillText(p.text, p.x, p.y);
@@ -2590,113 +3144,225 @@ function drawWorldEntities() {
   }
 }
 
-function drawHUD() {
-  if (game.fighters.length < 2) return;
-  const p1 = game.fighters[0];
-  const p2 = game.fighters[1];
-
-  drawFighterHUDCard(p1, W * 0.25, H - 76, false);
-  drawFighterHUDCard(p2, W * 0.75, H - 76, true);
-
-  // Top Center Mimic Status Bar (Clean White-Block Card)
+function drawUltCutinOverlay() {
+  if (!game.ultCutin) return;
+  const c = game.ultCutin;
+  const p = c.timer / c.maxTimer;
+  const alpha = Math.min(1, p * 2.5);
   ctx.save();
-  const barW = 280;
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
-  ctx.fillRect(W/2 - barW/2, 12, barW, 38);
-  ctx.strokeStyle = p2.mimicFormTimer > 0 ? '#e11d48' : '#94a3b8';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(W/2 - barW/2, 12, barW, 38);
+  // Subtle dramatic dim
+  ctx.fillStyle = `rgba(15, 23, 42, ${alpha * 0.34})`;
+  ctx.fillRect(0, 0, W, H);
 
-  ctx.font = '900 12px monospace';
+  // Horizontal speed-band banner
+  const bh = 74;
+  const by = H * 0.22;
+  ctx.fillStyle = `rgba(15, 23, 42, ${alpha * 0.92})`;
+  ctx.fillRect(0, by, W, bh);
+  ctx.fillStyle = c.color;
+  ctx.fillRect(0, by, W, 5);
+  ctx.fillRect(0, by + bh - 5, W, 5);
+
+  ctx.globalAlpha = alpha;
+  ctx.font = '900 28px monospace';
   ctx.textAlign = 'center';
-  if (p2.mimicFormTimer > 0) {
-    ctx.fillStyle = '#e11d48';
-    ctx.fillText(`⚠ MIMIC 擬態中: ${p2.activeCharId.toUpperCase()} (${p2.mimicFormTimer.toFixed(1)}s)`, W/2, 28);
-    ctx.fillStyle = '#e11d48';
-    ctx.fillRect(W/2 - barW/2 + 10, 36, (barW - 20) * (p2.mimicFormTimer / 11), 7);
-  } else {
-    ctx.fillStyle = '#334155';
-    ctx.fillText(`MIMIC 擬態充能: ${Math.max(0, p2.mimicCycleTimer).toFixed(1)}s`, W/2, 28);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(c.name, W / 2, by + 38);
+  ctx.font = 'bold 13px monospace';
+  ctx.fillStyle = '#cbd5e1';
+  ctx.fillText(c.sub, W / 2, by + 60);
+  ctx.restore();
+}
+
+function drawSkillCooldownBar(p1) {
+  const skills = [
+    { key: 'J/左', name: '普攻', cd: p1.cdPrimary, max: p1.maxCdPrimary },
+    { key: 'K/右', name: '特技', cd: p1.cdSpecial, max: p1.maxCdSpecial },
+    { key: 'SHIFT', name: '位移', cd: p1.cdMobility, max: p1.maxCdMobility },
+    { key: 'Q', name: '上挑', cd: p1.cdSmash, max: p1.maxCdSmash },
+    { key: 'E', name: '盾/空閃', cd: p1.cdShield, max: p1.maxCdShield },
+    { key: 'X', name: '大招', cd: p1.ult >= 100 || p1.blitzTagReady ? 0 : 1, max: 1, isUlt: true }
+  ];
+  const bw = 54, bh = 42, gap = 6;
+  const totalW = skills.length * bw + (skills.length - 1) * gap;
+  const startX = W / 2 - totalW / 2;
+  const y = H - 56;
+
+  ctx.save();
+  for (let i = 0; i < skills.length; i++) {
+    const s = skills[i];
+    const x = startX + i * (bw + gap);
+    const ready = s.cd <= 0.01;
+    ctx.fillStyle = ready ? '#e2e8f0' : '#94a3b8';
+    ctx.fillRect(x, y, bw, bh);
+
+    if (!ready && !s.isUlt && s.max > 0) {
+      const ratio = Math.min(1, s.cd / s.max);
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.55)';
+      ctx.fillRect(x, y + bh * (1 - ratio), bw, bh * ratio);
+    }
+    if (s.isUlt && ready) {
+      ctx.fillStyle = (Math.floor(game.time * 10) % 2 ? '#f59e0b' : '#ef4444');
+      ctx.fillRect(x, y, bw, bh);
+    }
+
+    ctx.strokeStyle = ready ? '#0f172a' : '#64748b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, bw, bh);
+
+    ctx.textAlign = 'center';
+    ctx.font = '900 10px monospace';
+    ctx.fillStyle = (s.isUlt && ready) ? '#ffffff' : '#0f172a';
+    ctx.fillText(s.key, x + bw/2, y + 15);
+    ctx.font = 'bold 10.5px monospace';
+    ctx.fillStyle = (s.isUlt && ready) ? '#fef08a' : '#334155';
+    ctx.fillText(s.name, x + bw/2, y + 32);
+  }
+  ctx.restore();
+}
+
+function drawHUD() {
+  if (game.fighters.length < 1) return;
+  const p1 = game.fighters[0];
+  const p2 = game.fighters[1] || null;
+
+  drawFighterHUDCard(p1, p2 ? W * 0.2 : W * 0.22, H - 72, false);
+  if (p2) drawFighterHUDCard(p2, W * 0.8, H - 72, true);
+  drawSkillCooldownBar(p1);
+
+  // Combo Counter for P1
+  if (p1.dealtCombo >= 2) {
+    ctx.save();
+    ctx.font = '900 26px monospace';
+    ctx.textAlign = 'left';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#e2e8f0';
+    const txt = `${p1.dealtCombo} HITS!`;
+    ctx.strokeText(txt, 26, H * 0.42);
+    ctx.fillStyle = '#ea580c';
+    ctx.fillText(txt, 26, H * 0.42);
+    ctx.font = 'bold 14px monospace';
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(W/2 - barW/2 + 10, 36, (barW - 20) * (1 - p2.mimicCycleTimer / 7.5), 7);
+    ctx.fillText(`+${Math.round(p1.dealtComboDmg)}% DMG`, 28, H * 0.42 + 20);
+    ctx.restore();
+  }
+
+  // Top Center Status Bar
+  ctx.save();
+  const barW = 290;
+  ctx.fillStyle = 'rgba(226, 232, 240, 0.92)';
+  ctx.fillRect(W/2 - barW/2, 12, barW, 38);
+
+  if (game.mode === 'practice') {
+    ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 3;
+    ctx.strokeRect(W/2 - barW/2, 12, barW, 38);
+    ctx.font = '900 12.5px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('🎯 純主角練習模式 PRACTICE', W/2, 28);
+    ctx.font = 'bold 11px monospace';
+    ctx.fillStyle = '#334155';
+    ctx.fillText('[R] 滿大招 ｜ [F] 回中心 ｜ 無限命', W/2, 43);
+  } else if (p2) {
+    const diff = DIFFICULTIES[game.difficulty];
+    ctx.strokeStyle = p2.mimicFormTimer > 0 ? '#e11d48' : '#64748b';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(W/2 - barW/2, 12, barW, 38);
+
+    ctx.font = '900 11.5px monospace';
+    ctx.textAlign = 'center';
+    if (p2.mimicFormTimer > 0) {
+      ctx.fillStyle = '#dc2626';
+      ctx.fillText(`⚠ MIMIC [${diff.label.split(' ')[0]}]: ${p2.activeCharId.toUpperCase()} (${p2.mimicFormTimer.toFixed(1)}s)`, W/2, 27);
+      ctx.fillStyle = '#e11d48';
+      ctx.fillRect(W/2 - barW/2 + 10, 35, (barW - 20) * (p2.mimicFormTimer / diff.mimicDuration), 7);
+    } else {
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText(`MIMIC [${diff.label.split(' ')[0]}] 擬態充能: ${Math.max(0, p2.mimicCycleTimer).toFixed(1)}s`, W/2, 27);
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(W/2 - barW/2 + 10, 35, (barW - 20) * Math.max(0, 1 - p2.mimicCycleTimer / diff.mimicCycle), 7);
+    }
   }
 
   if (p1.blitzTagReady) {
-    ctx.font = '900 17px monospace';
-    ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff';
-    ctx.strokeText('💥 目標已標記！再次按下 [X] 立即引爆！', W/2, 78);
+    ctx.font = '900 16px monospace';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeText('💥 目標已標記！再次按下 [X] 立即引爆！', W/2, 74);
     ctx.fillStyle = '#dc2626';
-    ctx.fillText('💥 目標已標記！再次按下 [X] 立即引爆！', W/2, 78);
+    ctx.fillText('💥 目標已標記！再次按下 [X] 立即引爆！', W/2, 74);
   } else if (p1.mirageClone && p1.mirageClone.life > 0) {
-    ctx.font = '900 15px monospace';
-    ctx.lineWidth = 4; ctx.strokeStyle = '#ffffff';
-    ctx.strokeText('✨ 分身已部署！再按 [右鍵 / K] 瞬間換位', W/2, 78);
+    ctx.font = '900 14px monospace';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 4; ctx.strokeStyle = '#e2e8f0';
+    ctx.strokeText('✨ 分身已部署！再按 [右鍵 / K] 瞬間換位', W/2, 74);
     ctx.fillStyle = '#db2777';
-    ctx.fillText('✨ 分身已部署！再按 [右鍵 / K] 瞬間換位', W/2, 78);
+    ctx.fillText('✨ 分身已部署！再按 [右鍵 / K] 瞬間換位', W/2, 74);
   }
   ctx.restore();
 }
 
 function drawFighterHUDCard(f, cx, cy, isAI) {
-  const cw = 285, ch = 104;
+  const cw = 250, ch = 96;
   const x = cx - cw / 2, y = cy - ch / 2;
   ctx.save();
 
-  // Crisp white-block shadow
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
-  ctx.fillRect(x + 6, y + 6, cw, ch);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
+  ctx.fillRect(x + 5, y + 5, cw, ch);
 
-  ctx.fillStyle = isAI ? '#18181b' : '#ffffff';
+  ctx.fillStyle = isAI ? '#18181b' : '#e2e8f0';
   ctx.fillRect(x, y, cw, ch);
   ctx.strokeStyle = isAI ? '#e11d48' : '#0f172a';
   ctx.lineWidth = 3;
   ctx.strokeRect(x, y, cw, ch);
 
   // Portrait frame
-  ctx.fillStyle = isAI ? '#27272a' : '#f1f5f9';
-  ctx.fillRect(x + 10, y + 10, 62, 84);
-  ctx.strokeStyle = isAI ? '#52525b' : '#cbd5e1';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(x + 10, y + 10, 62, 84);
-  drawPixelSprite(ctx, f.activeCharId, x + 41, y + 54, 1, 2.3, false, isAI);
+  ctx.fillStyle = isAI ? '#27272a' : '#cbd5e1';
+  ctx.fillRect(x + 8, y + 8, 56, 80);
+  ctx.strokeStyle = isAI ? '#52525b' : '#94a3b8'; ctx.lineWidth = 2;
+  ctx.strokeRect(x + 8, y + 8, 56, 80);
+  drawPixelSprite(ctx, f.activeCharId, x + 36, y + 48, 1, 1.85, 'idle', isAI);
 
-  // Name
-  ctx.font = '900 15px monospace';
+  ctx.font = '900 14px monospace';
   ctx.textAlign = 'left';
   ctx.fillStyle = isAI ? '#ffffff' : '#0f172a';
-  ctx.fillText(isAI ? 'SHADOW MIMIC' : f.activeCharId.toUpperCase(), x + 82, y + 25);
+  ctx.fillText(isAI ? 'SHADOW MIMIC' : f.activeCharId.toUpperCase(), x + 72, y + 23);
 
-  // Stock squares
-  for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = i < f.stocks ? (isAI ? '#ff1e56' : f.color) : (isAI ? '#3f3f46' : '#cbd5e1');
-    ctx.fillRect(x + 82 + i * 20, y + 34, 14, 14);
+  // Stocks (or infinity in Practice)
+  if (!isAI && game.mode === 'practice') {
+    ctx.font = 'bold 12px monospace';
+    ctx.fillStyle = '#0284c7';
+    ctx.fillText('STOCK: ∞', x + 72, y + 42);
+  } else {
+    for (let i = 0; i < 3; i++) {
+      ctx.fillStyle = i < f.stocks ? (isAI ? '#ff1e56' : '#ef4444') : (isAI ? '#3f3f46' : '#94a3b8');
+      ctx.fillRect(x + 72 + i * 18, y + 31, 13, 13);
+    }
   }
 
-  // Damage %
   const dmg = Math.round(f.damage);
   let dmgCol = isAI ? '#ffffff' : '#0f172a';
   if (dmg >= 120) dmgCol = '#dc2626';
   else if (dmg >= 75) dmgCol = '#ea580c';
   else if (dmg >= 40) dmgCol = '#d97706';
 
-  ctx.font = '900 38px monospace';
+  ctx.font = '900 34px monospace';
   ctx.textAlign = 'right';
   ctx.fillStyle = dmgCol;
-  ctx.fillText(`${dmg}%`, x + cw - 12, y + 58);
+  ctx.fillText(`${dmg}%`, x + cw - 10, y + 54);
 
   // Ult Gauge
-  const ux = x + 82, uy = y + 74, uw = cw - 94, uh = 17;
-  ctx.fillStyle = isAI ? '#27272a' : '#e2e8f0';
+  const ux = x + 72, uy = y + 68, uw = cw - 82, uh = 16;
+  ctx.fillStyle = isAI ? '#27272a' : '#cbd5e1';
   ctx.fillRect(ux, uy, uw, uh);
   const full = f.ult >= 100;
-  ctx.fillStyle = full ? (Math.floor(game.time * 10) % 2 ? '#f59e0b' : '#0ea5e9') : (isAI ? '#e11d48' : f.color);
+  ctx.fillStyle = full ? (Math.floor(game.time * 10) % 2 ? '#f59e0b' : '#ef4444') : (isAI ? '#e11d48' : f.color);
   ctx.fillRect(ux, uy, uw * (f.ult / 100), uh);
-  ctx.strokeStyle = isAI ? '#71717a' : '#64748b'; ctx.lineWidth = 2; ctx.strokeRect(ux, uy, uw, uh);
+  ctx.strokeStyle = isAI ? '#71717a' : '#475569'; ctx.lineWidth = 2; ctx.strokeRect(ux, uy, uw, uh);
 
-  ctx.font = '900 11px monospace';
+  ctx.font = '900 10.5px monospace';
   ctx.textAlign = 'center';
   ctx.fillStyle = full ? '#ffffff' : (isAI ? '#f4f4f5' : '#0f172a');
-  ctx.fillText(full ? 'ULT READY! [X]' : `ULT ${Math.floor(f.ult)}%`, ux + uw/2, uy + 12);
+  ctx.fillText(full ? 'ULT READY! [X]' : `ULT ${Math.floor(f.ult)}%`, ux + uw/2, uy + 11.5);
 
   ctx.restore();
 }
@@ -2715,6 +3381,8 @@ function render() {
   drawWorldEntities();
   ctx.restore();
 
+  drawUltCutinOverlay();
+
   if (game.state === 'play' || game.state === 'flux_select') {
     drawHUD();
   }
@@ -2723,18 +3391,28 @@ function render() {
 // ============================================================================
 // 13. GAME FLOW & UI SETUP
 // ============================================================================
-function startGame() {
+function startGame(mode='versus') {
   SFX.init();
+  game.mode = mode;
+  game.difficulty = selectedDifficulty;
   game.state = 'play';
-  game.hitstop = 0; game.shake = 0;
+  game.hitstop = 0; game.slowmoTimer = 0; game.shake = 0;
   game.gravityMul = 1; game.antiGravTimer = 0;
+  game.killSparkTimer = 0; game.ultCutin = null;
   game.projectiles = []; game.hazards = []; game.clones = [];
   game.particles = []; game.afterimages = []; game.popups = [];
   game.koBeams = []; game.echoQueue = [];
 
-  const p1 = new Fighter(selectedCharId, false, -210, 20);
-  const ai = new Fighter('shadow', true, 210, 20);
-  game.fighters = [p1, ai];
+  if (mode === 'practice') {
+    const p1 = new Fighter(selectedCharId, false, 0, 20);
+    game.fighters = [p1];
+    document.getElementById('refillUltBtn').classList.remove('hidden');
+  } else {
+    const p1 = new Fighter(selectedCharId, false, -185, 20);
+    const ai = new Fighter('shadow', true, 185, 20);
+    game.fighters = [p1, ai];
+    document.getElementById('refillUltBtn').classList.add('hidden');
+  }
 
   document.getElementById('selectOverlay').classList.add('hidden');
   document.getElementById('endOverlay').classList.add('hidden');
@@ -2744,11 +3422,12 @@ function startGame() {
 
 function endGame(playerWon) {
   game.state = 'over';
+  const diffLabel = DIFFICULTIES[game.difficulty].label;
   document.getElementById('endTitle').textContent = playerWon ? 'VICTORY!!' : 'DEFEATED...';
-  document.getElementById('endTitle').style.color = playerWon ? '#0284c7' : '#e11d48';
+  document.getElementById('endTitle').style.color = playerWon ? '#0284c7' : '#dc2626';
   document.getElementById('endSub').textContent = playerWon
-    ? '你成功在純白方塊空間中擊潰了 SHADOW MIMIC！'
-    : 'SHADOW MIMIC 吞噬了你的戰鬥數據，再試一次吧！';
+    ? `你成功在 [${diffLabel}] 難度擊潰了 SHADOW MIMIC！`
+    : `[${diffLabel}] SHADOW MIMIC 吞噬了你的戰鬥數據，再試一次吧！`;
   document.getElementById('endOverlay').classList.remove('hidden');
 }
 
@@ -2759,14 +3438,14 @@ function buildSelectUI() {
     const card = document.createElement('div');
     card.className = 'char-card' + (c.id === selectedCharId ? ' selected' : '');
     card.innerHTML = `
-      <canvas class="char-preview" width="104" height="112"></canvas>
+      <canvas class="char-preview" width="96" height="106"></canvas>
       <div class="char-name" style="color:${c.color}">${c.name}</div>
       <div class="char-role">${c.title}</div>
       <div class="char-skills">${c.skills.join('<br>')}</div>
     `;
     const pc = card.querySelector('canvas').getContext('2d');
     pc.imageSmoothingEnabled = false;
-    drawPixelSprite(pc, c.id, 52, 58, 1, 3.6, false, false);
+    drawPixelSprite(pc, c.id, 48, 54, 1, 2.8, 'idle', false);
 
     card.addEventListener('click', () => {
       selectedCharId = c.id;
@@ -2779,8 +3458,19 @@ function buildSelectUI() {
 }
 buildSelectUI();
 
-document.getElementById('startBtn').addEventListener('click', startGame);
-document.getElementById('rematchBtn').addEventListener('click', startGame);
+// Difficulty Buttons
+document.querySelectorAll('.diff-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    selectedDifficulty = btn.dataset.diff;
+    SFX.tone(360, 540, 0.05, 'square', 0.07);
+    document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+document.getElementById('startBtn').addEventListener('click', () => startGame('versus'));
+document.getElementById('practiceBtn').addEventListener('click', () => startGame('practice'));
+document.getElementById('rematchBtn').addEventListener('click', () => startGame(game.mode));
 document.getElementById('backSelectBtn').addEventListener('click', () => {
   game.state = 'select';
   document.getElementById('endOverlay').classList.add('hidden');
@@ -2792,6 +3482,13 @@ document.getElementById('menuBtn').addEventListener('click', () => {
   document.getElementById('fluxModal').classList.add('hidden');
   document.getElementById('topControls').classList.add('hidden');
   document.getElementById('selectOverlay').classList.remove('hidden');
+});
+document.getElementById('refillUltBtn').addEventListener('click', () => {
+  if (game.mode === 'practice' && game.fighters[0]) {
+    game.fighters[0].ult = 100;
+    SFX.parry();
+    spawnPopup(game.fighters[0].x, game.fighters[0].y - 44, 'ULT 100%!', '#0284c7');
+  }
 });
 document.getElementById('muteBtn').addEventListener('click', (e) => {
   SFX.muted = !SFX.muted;
@@ -2834,8 +3531,20 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyK') useSpecial(p1);
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'Space') useMobility(p1);
   if (e.code === 'KeyX') useUltimate(p1);
-  if (e.code === 'KeyE' || e.code === 'KeyL') useShield(p1);
+  if (e.code === 'KeyE' || e.code === 'KeyL') useShieldOrAirDodge(p1);
   if (e.code === 'KeyQ' || e.code === 'KeyU') useHeavySmash(p1);
+
+  // Practice Mode Quick Keys
+  if (game.mode === 'practice') {
+    if (e.code === 'KeyR') {
+      p1.ult = 100; SFX.parry();
+      spawnPopup(p1.x, p1.y - 44, 'ULT 100%!', '#0284c7');
+    }
+    if (e.code === 'KeyF') {
+      p1.x = 0; p1.y = 40; p1.vx = 0; p1.vy = 0; p1.damage = 0;
+      spawnRing(0, 40, '#0284c7', 65, 0.25);
+    }
+  }
 });
 
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
