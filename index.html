@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-<head>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+ <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>PIXEL FIGHTER: MONOLITH ARENA — 3D VOXEL STREET EDITION</title>
@@ -8,22 +11,37 @@
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #f1f5f9; color: #0f172a;
-    font-family: 'Courier New', 'Microsoft JhengHei', monospace;
+    background: #05070e; color: #e2e8f0;
+    font-family: 'Silkscreen', 'Press Start 2P', 'Courier New', 'Microsoft JhengHei', monospace;
   }
   canvas {
     display: block; width: 100vw; height: 100vh;
     image-rendering: pixelated; image-rendering: crisp-edges; cursor: none;
+    filter: contrast(1.08) brightness(0.9);
   }
-  /* 淺色系明亮街機選單 */
+  /* 街機 CRT 細掃描線與暗角（不影響滑鼠點擊） */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 12;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.14) 0px,
+        rgba(0, 0, 0, 0.14) 1px,
+        transparent 1px,
+        transparent 3px
+      ),
+      radial-gradient(circle at 50% 48%, transparent 56%, rgba(2, 6, 23, 0.62) 100%);
+  }
+  /* 暗色精緻像素風選單（取代原本的亮白背景） */
   .overlay {
     position: fixed; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: flex-start;
     background:
-      linear-gradient(90deg, rgba(15, 23, 42, 0.055) 1px, transparent 1px) 0 0 / 32px 32px,
-      linear-gradient(rgba(15, 23, 42, 0.055) 1px, transparent 1px) 0 0 / 32px 32px,
-      radial-gradient(circle at 50% 15%, #ffffff 0%, #eff6ff 52%, #e2e8f0 100%);
-    z-index: 20; padding: 14px 18px 24px; overflow-y: auto; color: #0f172a;
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px) 0 0 / 24px 24px,
+      radial-gradient(circle at 50% 20%, #172033 0%, #0b101d 55%, #04060c 100%);
+    z-index: 20; padding: 14px 18px 24px; overflow-y: auto; color: #e2e8f0;
   }
   .hidden { display: none !important; }
   .title {
@@ -754,16 +772,19 @@ const FLUX_ULT_COOLDOWN = 20;
 const FLUX_ANTIGRAV_TIME = 3.5;
 const DEVOUR_TYPES = ['sonic_cross', 'grav_orb', 'sqrt_cage', 'ink_dot', 'gold_ball', 'void_orb'];
 
+const PIXEL_SCALE = 2; // 2 = 精細 32-bit 像素，3 = 復古 16-bit 大像素
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
-let W = 1280, H = 720;
+const ctx = canvas.getContext('2d', { alpha: false });
+let W = 640, H = 360;
 function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
+  W = canvas.width = Math.max(320, Math.floor(window.innerWidth / PIXEL_SCALE));
+  H = canvas.height = Math.max(180, Math.floor(window.innerHeight / PIXEL_SCALE));
   ctx.imageSmoothingEnabled = false;
 }
-window.addEventListener('resize', resize);
-resize();
+window.addEventListener('mousemove', (e) => {
+  mouse.x = e.clientX / PIXEL_SCALE;
+  mouse.y = e.clientY / PIXEL_SCALE;
+});
 
 const keys = {};
 const mouse = { x: W / 2, y: H / 2, wx: 0, wy: 0 };
@@ -2478,32 +2499,32 @@ function drawArenaMap(ctx) {
 
   const themes = {
     monolith: {
-      skyTop: '#bae6fd', skyBot: '#f8fafc',
-      backWall: '#f1f5f9', backWallDark: '#e2e8f0', trim: '#0284c7',
-      floorTop: '#ffffff', floorDeep: '#cbd5e1', grid: 'rgba(2,132,199,0.22)',
-      pillar: '#f8fafc', pillarSide: '#94a3b8', wallFace: '#475569', wallBevel: '#94a3b8',
-      accent: '#0284c7', dust: 'rgba(2,132,199,0.45)', lightArena: true
+      skyTop: '#070b14', skyBot: '#162033',
+      backWall: '#1e293b', backWallDark: '#0f172a', trim: '#38bdf8',
+      floorTop: '#243045', floorDeep: '#0d1320', grid: 'rgba(56,189,248,0.2)',
+      pillar: '#334155', pillarSide: '#0f172a', wallFace: '#1e293b', wallBevel: '#475569',
+      accent: '#38bdf8', dust: 'rgba(125,211,252,0.55)', lightArena: false
     },
     dojo: {
-      skyTop: '#070312', skyBot: '#21103d',
-      backWall: '#1b112e', backWallDark: '#120921', trim: '#f472b6',
-      floorTop: '#2e1b44', floorDeep: '#130821', grid: 'rgba(244,114,182,0.34)',
-      pillar: '#4c1d95', pillarSide: '#2e1065', wallFace: '#2e1040', wallBevel: '#f472b6',
-      accent: '#22d3ee', dust: 'rgba(34,211,238,0.65)', lightArena: false
+      skyTop: '#04010a', skyBot: '#150826',
+      backWall: '#120a1f', backWallDark: '#090412', trim: '#ec4899',
+      floorTop: '#1d112b', floorDeep: '#0a0412', grid: 'rgba(236,72,153,0.26)',
+      pillar: '#2e1065', pillarSide: '#170736', wallFace: '#1c0929', wallBevel: '#be185d',
+      accent: '#06b6d4', dust: 'rgba(34,211,238,0.55)', lightArena: false
     },
     foundry: {
-      skyTop: '#160705', skyBot: '#3d130a',
-      backWall: '#271b18', backWallDark: '#170f0d', trim: '#f97316',
-      floorTop: '#362a27', floorDeep: '#1a1210', grid: 'rgba(249,115,22,0.38)',
-      pillar: '#44403c', pillarSide: '#1c1917', wallFace: '#292524', wallBevel: '#ea580c',
-      accent: '#facc15', dust: 'rgba(251,146,60,0.8)', lightArena: false
+      skyTop: '#0c0302', skyBot: '#240b06',
+      backWall: '#1c1210', backWallDark: '#0d0807', trim: '#ea580c',
+      floorTop: '#261c1a', floorDeep: '#0f0908', grid: 'rgba(234,88,12,0.3)',
+      pillar: '#292524', pillarSide: '#0c0a09', wallFace: '#1c1917', wallBevel: '#c2410c',
+      accent: '#f59e0b', dust: 'rgba(251,146,60,0.7)', lightArena: false
     },
     sky: {
-      skyTop: '#0284c7', skyBot: '#e0f2fe',
-      backWall: '#ffffff', backWallDark: '#e2e8f0', trim: '#d97706',
-      floorTop: '#fefce8', floorDeep: '#cbd5e1', grid: 'rgba(217,119,6,0.28)',
-      pillar: '#f8fafc', pillarSide: '#94a3b8', wallFace: '#cbd5e1', wallBevel: '#f59e0b',
-      accent: '#f59e0b', dust: 'rgba(250,204,21,0.75)', lightArena: true
+      skyTop: '#081226', skyBot: '#1e293b',
+      backWall: '#1e293b', backWallDark: '#0f172a', trim: '#f59e0b',
+      floorTop: '#293347', floorDeep: '#101726', grid: 'rgba(245,158,11,0.22)',
+      pillar: '#334155', pillarSide: '#0f172a', wallFace: '#1e293b', wallBevel: '#d97706',
+      accent: '#f59e0b', dust: 'rgba(253,224,71,0.5)', lightArena: false
     }
   };
   const th = themes[mapId] || themes.monolith;
@@ -2927,6 +2948,31 @@ function renderWorld(ctx) {
 
   drawArenaMap(ctx);
 
+ // ★ 額外精細 2.5D 像素強化：地板角色倒影與環境光暈
+  for (const f of game.fighters) {
+    if (f.y < ARENA.floor + 20) {
+      const refAlpha = Math.max(0.06, 0.22 - (ARENA.floor - f.y) / 1400);
+      ctx.save();
+      ctx.globalAlpha = refAlpha;
+      ctx.translate(f.x, ARENA.floor * 2 - f.y + 4);
+      ctx.scale(1, -0.58);
+      draw3DCharacter(ctx, f.activeCharId, {
+        x: 0, y: 0, facing: f.facing,
+        pose: f.attackAnim > 0 ? 'attack' : 'idle',
+        t: game.time, isMimic: f.isAI && f.enemyArchetype === 'ooze',
+        flash: false, elemColor: ELEMS[f.elem].c
+      });
+      ctx.restore();
+    }
+    // 角色腳底微弱像素陣營光環（暗色背景裡 2.5D 立足點更立體）
+    ctx.save();
+    ctx.fillStyle = f.isAI ? 'rgba(244,63,94,0.16)' : 'rgba(250,204,21,0.18)';
+    ctx.beginPath();
+    ctx.ellipse(f.x, ARENA.floor + 3, 34, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   // 0. 我方角色指向滑鼠游標的淡出瞄準引導虛線（大幅強化游標空間辨識度！）
   if (game.state === 'playing' && game.fighters[0]) {
     const p1 = game.fighters[0];
@@ -3214,7 +3260,7 @@ function renderWorld(ctx) {
 
   for (const mp of game.mathParticles) {
     ctx.save(); ctx.globalAlpha = Math.max(0, mp.life / mp.maxLife);
-    ctx.font = `900 ${mp.size}px monospace`; ctx.textAlign = 'center';
+    ctx.font = `bold ${Math.max(8, Math.round(mp.size * 0.65))}px "Press Start 2P", "Silkscreen", monospace`; ctx.textAlign = 'center';
     ctx.fillStyle = '#090d16'; ctx.fillText(mp.sym, mp.x + 1.5, mp.y + 1.5);
     ctx.fillStyle = mp.color; ctx.fillText(mp.sym, mp.x, mp.y);
     ctx.restore();
@@ -3222,7 +3268,7 @@ function renderWorld(ctx) {
 
   for (const pop of game.popups) {
     ctx.save(); ctx.globalAlpha = Math.max(0, pop.life / pop.maxLife);
-    ctx.font = '900 16px "Courier New", monospace'; ctx.textAlign = 'center';
+    ctx.font = 'bold 9px "Press Start 2P", "Silkscreen", monospace'; ctx.textAlign = 'center';
     ctx.fillStyle = '#020617'; ctx.fillText(pop.text, pop.x + 2, pop.y + 2);
     ctx.fillStyle = pop.color; ctx.fillText(pop.text, pop.x, pop.y);
     ctx.restore();
@@ -3236,48 +3282,23 @@ function renderWorld(ctx) {
 // ============================================================================
 let mouseClickPulse = 0;
 
-function drawHighVisCrosshair(ctx) {
-  if (game.state !== 'playing') return;
-  const cx = Math.round(mouse.x);
-  const cy = Math.round(mouse.y);
-  const spread = 14 + mouseClickPulse * 12;
+function drawPixelRectBorder(ctx, x, y, w, h, borderCol = '#020617', innerCol = '#1e293b') {
+  ctx.fillStyle = borderCol;
+  ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, Math.round(w) + 4, Math.round(h) + 4);
+  ctx.fillStyle = innerCol;
+  ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+}
 
-  ctx.save();
-  ctx.translate(cx, cy);
-
-  // 1. 外圈高對比旋轉括號（厚黑邊＋亮黃／螢光紅雙層，亮暗背景皆極度清晰）
-  ctx.save();
-  ctx.rotate(game.time * 1.4);
-  for (let i = 0; i < 4; i++) {
-    ctx.rotate(Math.PI / 2);
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(0, 0, spread + 4, -0.45, 0.45); ctx.stroke();
-    ctx.strokeStyle = mouseClickPulse > 0.05 ? '#ef4444' : '#facc15'; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, spread + 4, -0.45, 0.45); ctx.stroke();
+function drawSegmentedPixelBar(ctx, x, y, w, h, ratio, color, isRight, segW = 6, gap = 2) {
+  const totalSegs = Math.max(1, Math.floor(w / (segW + gap)));
+  const activeSegs = Math.round(Math.max(0, Math.min(1, ratio)) * totalSegs);
+  ctx.fillStyle = color;
+  for (let i = 0; i < activeSegs; i++) {
+    const sx = isRight
+      ? Math.round(x + i * (segW + gap))
+      : Math.round(x + w - (i + 1) * (segW + gap) + gap);
+    ctx.fillRect(sx, Math.round(y), segW, Math.round(h));
   }
-  ctx.restore();
-
-  // 2. 十字瞄準線（黑底描邊＋純白亮芯）
-  const drawTick = (x1, y1, x2, y2) => {
-    ctx.strokeStyle = '#090d16'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-  };
-  drawTick(-spread - 9, 0, -6, 0);
-  drawTick(6, 0, spread + 9, 0);
-  drawTick(0, -spread - 9, 0, -6);
-  drawTick(0, 6, 0, spread + 9);
-
-  // 3. 中心螢光紅實心鎖定點＋白邊
-  ctx.fillStyle = '#090d16';
-  ctx.beginPath(); ctx.arc(0, 0, 5.5, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ff1e56';
-  ctx.beginPath(); ctx.arc(0, 0, 3.8, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(-1.5, -1.5, 2, 2);
-
-  ctx.restore();
 }
 
 function drawHUD(ctx) {
@@ -3285,182 +3306,139 @@ function drawHUD(ctx) {
   const p2 = game.fighters[1];
   if (!p1) return;
 
-  const pad = 22;
-  const barW = Math.min(430, (W - 160) * 0.44);
-  const barH = 26;
-  const topY = 18;
+  const pad = 10;
+  const barW = Math.min(220, Math.floor((W - 84) * 0.44));
+  const barH = 14;
+  const topY = 10;
 
+  // --- 中央點陣倒數計時器 ---
   ctx.save();
-  // 中央計時器
-  ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
-  ctx.fillRect(W / 2 - 44, topY - 4, 88, 52); ctx.strokeRect(W / 2 - 44, topY - 4, 88, 52);
-  ctx.font = '900 28px monospace'; ctx.textAlign = 'center';
+  drawPixelRectBorder(ctx, W / 2 - 26, topY - 2, 52, 28, '#facc15', '#090d16');
+  ctx.font = 'bold 14px "Press Start 2P", "Silkscreen", monospace';
+  ctx.textAlign = 'center';
   ctx.fillStyle = game.roundTimer <= 15 ? '#ef4444' : '#f8fafc';
-  ctx.fillText(game.mode === 'practice' ? '∞' : String(Math.ceil(game.roundTimer)).padStart(2, '0'), W / 2, topY + 28);
-  ctx.font = '900 10px monospace'; ctx.fillStyle = '#38bdf8';
-  ctx.fillText(game.mode === 'practice' ? 'TRAINING' : `ROUND ${game.round}`, W / 2, topY + 43);
+  const timeStr = game.mode === 'practice' ? '∞' : String(Math.ceil(game.roundTimer)).padStart(2, '0');
+  ctx.fillText(timeStr, Math.round(W / 2), topY + 15);
+  ctx.font = 'bold 6px "Silkscreen", monospace';
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillText(game.mode === 'practice' ? 'TRAIN' : `RD ${game.round}`, Math.round(W / 2), topY + 23);
 
   function drawFighterBar(f, isRight, wins) {
-    const bx = isRight ? (W / 2 + 54) : (W / 2 - 54 - barW);
+    const bx = isRight ? Math.round(W / 2 + 30) : Math.round(W / 2 - 30 - barW);
     const ratio = Math.max(0, f.hp / f.maxHp);
     const dispRatio = Math.max(0, f.displayHp / f.maxHp);
     const isRage = ratio <= 0.25 && f.hp > 0;
 
-    ctx.fillStyle = '#020617'; ctx.fillRect(bx - 3, topY - 3, barW + 6, barH + 6);
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(bx, topY, barW, barH);
+    // 像素缺角血條外框
+    drawPixelRectBorder(ctx, bx, topY, barW, barH, isRage ? '#facc15' : '#020617', '#1e293b');
 
-    ctx.fillStyle = '#dc2626';
-    if (isRight) ctx.fillRect(bx, topY, barW * dispRatio, barH);
-    else ctx.fillRect(bx + barW * (1 - dispRatio), topY, barW * dispRatio, barH);
+    // 延遲紅血條（分格像素）
+    drawSegmentedPixelBar(ctx, bx + 2, topY + 2, barW - 4, barH - 4, dispRatio, '#991b1b', isRight, 5, 2);
 
-    const hpGrad = ctx.createLinearGradient(0, topY, 0, topY + barH);
-    if (isRage && Math.floor(game.time * 12) % 2 === 0) {
-      hpGrad.addColorStop(0, '#fef08a'); hpGrad.addColorStop(1, '#ea580c');
-    } else if (isRight) {
-      hpGrad.addColorStop(0, '#fb7185'); hpGrad.addColorStop(1, '#be123c');
-    } else {
-      hpGrad.addColorStop(0, '#4ade80'); hpGrad.addColorStop(1, '#16a34a');
-    }
-    ctx.fillStyle = hpGrad;
-    if (isRight) ctx.fillRect(bx, topY, barW * ratio, barH);
-    else ctx.fillRect(bx + barW * (1 - ratio), topY, barW * ratio, barH);
+    // 實血條（分格像素，瀕死閃爍）
+    const hpColor = (isRage && Math.floor(game.time * 12) % 2 === 0)
+      ? '#facc15'
+      : (isRight ? '#f43f5e' : '#22c55e');
+    drawSegmentedPixelBar(ctx, bx + 2, topY + 2, barW - 4, barH - 4, ratio, hpColor, isRight, 5, 2);
 
-    ctx.fillStyle = 'rgba(255,255,255,0.26)'; ctx.fillRect(bx, topY, barW, 5);
-    ctx.strokeStyle = isRage ? '#facc15' : '#0f172a'; ctx.lineWidth = 2.5; ctx.strokeRect(bx, topY, barW, barH);
+    // 血條頂部 1px 像素高光條
+    ctx.fillStyle = 'rgba(255,255,255,0.28)';
+    ctx.fillRect(bx + 2, topY + 2, barW - 4, 2);
 
-    // 防禦條 GUARD
-    const gy = topY + barH + 5;
-    const gRatio = Math.max(0, f.guard / f.maxGuard);
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(bx, gy, barW * 0.62, 7);
-    ctx.fillStyle = f.guardBrokenTimer > 0 ? '#ef4444' : '#38bdf8';
-    if (isRight) ctx.fillRect(bx, gy, barW * 0.62 * gRatio, 7);
-    else ctx.fillRect(bx + barW * 0.38 + barW * 0.62 * (1 - gRatio), gy, barW * 0.62 * gRatio, 7);
+    // 防禦條（像素分格）
+    const gy = topY + barH + 3;
+    const gw = Math.round(barW * 0.62);
+    const gx = isRight ? bx : bx + barW - gw;
+    drawPixelRectBorder(ctx, gx, gy, gw, 5, '#020617', '#0f172a');
+    drawSegmentedPixelBar(ctx, gx + 1, gy + 1, gw - 2, 3, Math.max(0, f.guard / f.maxGuard), f.guardBrokenTimer > 0 ? '#ef4444' : '#38bdf8', isRight, 4, 1);
 
-    // 角色名稱（帶深色底襯確保在淺色天空也清晰可讀）
+    // 角色名稱與點陣 HP 數字
     const cDef = CHARACTERS.find(c => c.id === f.baseCharId);
     const eDef = ENEMIES.find(e => e.id === f.enemyArchetype);
     const nameStr = isRight ? (eDef ? eDef.name : 'BOSS') : (cDef ? cDef.name : f.activeCharId.toUpperCase());
-    ctx.font = '900 14px "Microsoft JhengHei", monospace';
+    ctx.font = 'bold 7px "Silkscreen", "Microsoft JhengHei", monospace';
     ctx.textAlign = isRight ? 'right' : 'left';
+    const tx = isRight ? bx + barW : bx;
     ctx.fillStyle = '#020617';
-    ctx.fillText(`${nameStr}  ${Math.ceil(f.hp)}/${f.maxHp}`, (isRight ? (bx + barW) : bx) + 1.5, topY + barH + 30.5);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillText(`${nameStr}  ${Math.ceil(f.hp)}/${f.maxHp}`, isRight ? (bx + barW) : bx, topY + barH + 29);
+    ctx.fillText(`${nameStr} ${Math.ceil(f.hp)}`, tx + 1, topY + barH + 17);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillText(`${nameStr} ${Math.ceil(f.hp)}`, tx, topY + barH + 16);
 
+    // BO3 勝場像素方燈
     if (game.mode === 'versus') {
       for (let w = 0; w < 2; w++) {
-        const ox = isRight ? (bx + 12 + w * 22) : (bx + barW - 12 - w * 22);
-        const oy = topY + barH + 23;
-        ctx.fillStyle = w < wins ? '#facc15' : '#1e293b';
-        ctx.strokeStyle = '#020617'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const ox = isRight ? (bx + 4 + w * 11) : (bx + barW - 11 - w * 11);
+        const oy = topY + barH + 10;
+        drawPixelRectBorder(ctx, ox, oy, 7, 7, '#020617', w < wins ? '#facc15' : '#1e293b');
       }
     }
 
+    // 連段數點陣大字
     if (f.dealtCombo >= 2) {
-      const cx = isRight ? W - 36 : 36;
-      ctx.save(); ctx.textAlign = isRight ? 'right' : 'left';
-      ctx.font = '900 34px monospace';
-      ctx.fillStyle = '#020617'; ctx.fillText(`${f.dealtCombo} HITS!`, cx + 3, 134);
-      ctx.fillStyle = '#facc15'; ctx.fillText(`${f.dealtCombo} HITS!`, cx, 131);
-      ctx.font = '900 13px monospace';
-      ctx.fillStyle = '#020617'; ctx.fillText(`TOTAL ${f.dealtComboDmg} DMG`, cx + 1.5, 152.5);
-      ctx.fillStyle = '#38bdf8'; ctx.fillText(`TOTAL ${f.dealtComboDmg} DMG`, cx, 151);
-      ctx.restore();
+      const cx = isRight ? W - 16 : 16;
+      ctx.textAlign = isRight ? 'right' : 'left';
+      ctx.font = 'bold 14px "Press Start 2P", monospace';
+      ctx.fillStyle = '#020617';
+      ctx.fillText(`${f.dealtCombo} HIT`, cx + 2, 74);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText(`${f.dealtCombo} HIT`, cx, 72);
+      ctx.font = 'bold 7px "Press Start 2P", monospace';
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillText(`${f.dealtComboDmg} DMG`, cx, 85);
     }
   }
 
   drawFighterBar(p1, false, game.winsP1);
   if (p2) drawFighterBar(p2, true, game.winsP2);
 
-  // 底部超必殺氣條 + 50% 爆氣脫身分界線
+  // --- 底部像素分格超必殺氣條 ---
   function drawSuperBar(f, isRight) {
-    const sw = Math.min(320, W * 0.34), sh = 19;
+    const sw = Math.min(165, Math.floor(W * 0.34)), sh = 10;
     const sx = isRight ? (W - pad - sw) : pad;
-    const sy = H - 36;
+    const sy = H - 20;
     const r = Math.min(1, f.ult / 100);
     const ready = f.ult >= 100;
 
-    ctx.fillStyle = '#020617'; ctx.fillRect(sx - 3, sy - 3, sw + 6, sh + 6);
-    ctx.fillStyle = '#1e293b'; ctx.fillRect(sx, sy, sw, sh);
-    ctx.fillStyle = ready ? (Math.floor(game.time * 10) % 2 === 0 ? '#facc15' : '#38bdf8') : (isRight ? '#e11d48' : '#0284c7');
-    if (isRight) ctx.fillRect(sx + sw * (1 - r), sy, sw * r, sh);
-    else ctx.fillRect(sx, sy, sw * r, sh);
+    drawPixelRectBorder(ctx, sx, sy, sw, sh, ready ? '#facc15' : '#020617', '#1e293b');
+    const col = ready
+      ? (Math.floor(game.time * 10) % 2 === 0 ? '#facc15' : '#38bdf8')
+      : (isRight ? '#e11d48' : '#0284c7');
+    drawSegmentedPixelBar(ctx, sx + 2, sy + 2, sw - 4, sh - 4, r, col, !isRight, 5, 2);
     // 50% 爆氣刻度
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(sx + sw * 0.5 - 1, sy, 2, sh);
-    ctx.strokeStyle = ready ? '#fef08a' : '#64748b'; ctx.lineWidth = 2; ctx.strokeRect(sx, sy, sw, sh);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(Math.round(sx + sw * 0.5), sy - 1, 2, sh + 2);
 
-    ctx.font = '900 11px monospace'; ctx.textAlign = isRight ? 'right' : 'left';
-    const label = ready ? '★ SUPER [X] / BURST [V] ★' : (f.ult >= 50 ? `SUPER ${Math.floor(f.ult)}% ｜ BURST READY [V]` : `SUPER ${Math.floor(f.ult)}%`);
-    ctx.fillStyle = '#020617'; ctx.fillText(label, (isRight ? (sx + sw) : sx) + 1, sy - 5);
-    ctx.fillStyle = ready ? '#facc15' : (f.ult >= 50 ? '#38bdf8' : '#f8fafc');
-    ctx.fillText(label, isRight ? (sx + sw) : sx, sy - 6);
+    ctx.font = 'bold 6px "Press Start 2P", "Silkscreen", monospace';
+    ctx.textAlign = isRight ? 'right' : 'left';
+    const label = ready ? 'SUPER[X] BURST[V]' : (f.ult >= 50 ? `SP ${Math.floor(f.ult)}% BURST[V]` : `SP ${Math.floor(f.ult)}%`);
+    ctx.fillStyle = '#020617';
+    ctx.fillText(label, (isRight ? sx + sw : sx) + 1, sy - 4);
+    ctx.fillStyle = ready ? '#facc15' : (f.ult >= 50 ? '#38bdf8' : '#e2e8f0');
+    ctx.fillText(label, isRight ? sx + sw : sx, sy - 5);
   }
   drawSuperBar(p1, false);
   if (p2) drawSuperBar(p2, true);
 
-  // 左下角技能冷卻列（含 V 爆氣脫身）
-  const skillSlots = [
-    { k: 'J/左鍵', cd: p1.cdPrimary, max: p1.maxCdPrimary, label: '普攻' },
-    { k: 'E/K',    cd: p1.cdSpecial, max: p1.maxCdSpecial, label: '特技' },
-    { k: '空白',   cd: p1.cdMobility, max: p1.maxCdMobility, label: '衝刺' },
-    { k: 'Q',      cd: p1.cdSmash, max: p1.maxCdSmash, label: '昇龍' },
-    { k: 'F',      cd: p1.cdShield, max: p1.maxCdShield, label: '防禦' },
-    { k: 'V/G',    cd: p1.ult >= 50 ? 0 : 1, max: 1, label: '爆氣' }
-  ];
-  let sx0 = pad; const sy0 = H - 94;
-  for (const sl of skillSlots) {
-    const bw = 58, bh = 30;
-    ctx.fillStyle = sl.cd > 0 ? 'rgba(15,23,42,0.78)' : 'rgba(15,23,42,0.92)';
-    ctx.fillRect(sx0, sy0, bw, bh);
-    if (sl.cd > 0 && sl.max > 0 && sl.k !== 'V/G') {
-      ctx.fillStyle = 'rgba(239,68,68,0.4)';
-      ctx.fillRect(sx0, sy0, bw * Math.min(1, sl.cd / sl.max), bh);
-    }
-    ctx.strokeStyle = sl.cd > 0 ? '#64748b' : '#38bdf8'; ctx.lineWidth = 2;
-    ctx.strokeRect(sx0, sy0, bw, bh);
-    ctx.font = '900 10px monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#facc15'; ctx.fillText(sl.k, sx0 + bw / 2, sy0 + 12);
-    ctx.fillStyle = '#ffffff'; ctx.fillText((sl.cd > 0 && sl.k !== 'V/G') ? sl.cd.toFixed(1) : sl.label, sx0 + bw / 2, sy0 + 25);
-    sx0 += bw + 5;
-  }
-
-  // Painter 元素列 [1-4]
-  if (p1.activeCharId === 'painter') {
-    let ex = pad; const ey = H - 128;
-    for (let i = 0; i < 4; i++) {
-      const e = ELEMS[i];
-      ctx.fillStyle = p1.elem === i ? e.c : '#0f172a';
-      ctx.fillRect(ex, ey, 46, 24);
-      ctx.strokeStyle = e.c; ctx.lineWidth = 2; ctx.strokeRect(ex, ey, 46, 24);
-      ctx.font = '900 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillStyle = p1.elem === i ? '#0f172a' : '#f8fafc';
-      ctx.fillText(`${i + 1}:${e.n}`, ex + 23, ey + 16);
-      ex += 52;
-    }
-  }
-
-  // 超必殺特寫橫幅
+  // --- 超必殺特寫橫幅 ---
   if (game.ultCutin) {
     const u = game.ultCutin;
     ctx.save(); ctx.globalAlpha = Math.min(1, u.timer * 3);
-    ctx.fillStyle = 'rgba(2, 6, 23, 0.9)'; ctx.fillRect(0, H * 0.34, W, 94);
-    ctx.fillStyle = u.color; ctx.fillRect(0, H * 0.34, W, 5); ctx.fillRect(0, H * 0.34 + 89, W, 5);
-    ctx.font = '900 32px "Microsoft JhengHei", monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff'; ctx.fillText(u.name, W / 2, H * 0.34 + 44);
-    ctx.font = '900 14px "Microsoft JhengHei", monospace';
-    ctx.fillStyle = u.color; ctx.fillText(u.sub, W / 2, H * 0.34 + 74);
+    ctx.fillStyle = 'rgba(2, 6, 23, 0.92)'; ctx.fillRect(0, Math.round(H * 0.34), W, 48);
+    ctx.fillStyle = u.color; ctx.fillRect(0, Math.round(H * 0.34), W, 3); ctx.fillRect(0, Math.round(H * 0.34) + 45, W, 3);
+    ctx.font = 'bold 14px "Press Start 2P", "Microsoft JhengHei", monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#ffffff'; ctx.fillText(u.name, Math.round(W / 2), Math.round(H * 0.34) + 22);
+    ctx.font = 'bold 7px "Silkscreen", "Microsoft JhengHei", monospace';
+    ctx.fillStyle = u.color; ctx.fillText(u.sub, Math.round(W / 2), Math.round(H * 0.34) + 36);
     ctx.restore();
   }
 
-  // 回合大字公告
+  // --- 回合大字公告 ---
   if (game.banner) {
     const b = game.banner;
-    const scale = 1 + Math.max(0, (b.t / b.maxT - 0.75) * 1.4);
-    ctx.save(); ctx.translate(W / 2, H * 0.44); ctx.scale(scale, scale);
-    ctx.font = '900 54px monospace'; ctx.textAlign = 'center';
-    ctx.fillStyle = '#020617'; ctx.fillText(b.text, 5, 5);
-    ctx.fillStyle = b.color; ctx.fillText(b.text, 0, 0);
+    ctx.save();
+    ctx.font = 'bold 22px "Press Start 2P", monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#020617'; ctx.fillText(b.text, Math.round(W / 2) + 3, Math.round(H * 0.44) + 3);
+    ctx.fillStyle = b.color; ctx.fillText(b.text, Math.round(W / 2), Math.round(H * 0.44));
     ctx.restore();
   }
 
